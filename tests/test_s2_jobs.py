@@ -12,6 +12,7 @@ import b2cue_jobs as B  # noqa: E402
 import s2_jobs as P  # noqa: E402
 
 BASE = "04191f57400caaa711eac454be79e05eeaabd2b6"
+ROOT = os.path.dirname(HERE)   # pathspecs are read from the repository root
 
 
 def test_file_is_current():
@@ -49,5 +50,60 @@ def test_launch_commit_adds_only_these_files():
     out = subprocess.run(["git", "-C", HERE, "diff", "--name-status", BASE, "HEAD"], capture_output=True, text=True,
                          check=True).stdout.split("\n")
     rows = [r.split("\t") for r in out if r.strip()]
-    own = {"tools/colab_chat/s2_jobs.py", "tools/colab_chat/s2_pilot.json", "tests/test_s2_jobs.py"}
-    assert all(s == "A" and p in own for s, p in rows), rows
+    own = {"tools/colab_chat/s2_jobs.py", "tools/colab_chat/s2_pilot.json", "tests/test_s2_jobs.py",
+           "tests/test_keep_zero_loss_rows.py"} | {f"tools/colab_chat/s2_main_{c}.json" for c in P.COMPONENTS}
+    # the main arms' trainer flag (30 Nov 2026) is the one modified file
+    assert all((s == "A" and p in own) or (s == "M" and p == "tools/mtstudio.cpp") for s, p in rows), rows
+
+
+# ---------------------------------------------------------------------- the main arms (Claude Opus 5.5, 30 Nov 2026)
+def test_main_files_are_current():
+    assert P.main(["--main", "--check"]) == 0
+
+
+def test_main_components_cover_every_run_once():
+    names = []
+    for c in P.COMPONENTS:
+        names += [j["name"] for j in json.load(open(P.main_out(c)))["jobs"]]
+    assert len(names) == len(set(names)) == 54 + 54 + 6
+    for base, s1 in P.BASES.items():
+        for arm in P.MAIN_ARMS:
+            assert P.main_name(arm, base, s1) in names and P.main_name(arm, base, s1 + 6) in names
+        assert P.main_name("CTRL", base, s1) in names
+    a1 = [j["name"] for j in json.load(open(P.main_out("A1")))["jobs"]]
+    assert a1 == [P.main_name(a, "N250", 1) for a in P.MAIN_ARMS]
+
+
+def test_main_specs_differ_from_the_pilot_arm_only_as_registered():
+    for c in P.COMPONENTS:
+        d = json.load(open(P.main_out(c)))
+        assert d["max_parallel"] == 1 and d["_trainer_commit"] == P.MAIN_TRAINER_COMMIT
+        for j in d["jobs"]:
+            _, arm, base, s = j["name"].split("_")
+            seed = int(s[1:])
+            assert seed in (P.BASES[base], P.BASES[base] + 6)
+            if arm == "CTRL":
+                assert seed == P.BASES[base]
+            ref = B.arm_spec("D1", f"{B.U}/sft_tl{base}.safetensors", seed, "P", packet=f"S2M_{arm}.jsonl")
+            got = json.loads(json.dumps(j["spec"]))
+            assert got.pop("export") == {"formats": ["safetensors"]}
+            assert got["train"].pop("steps") == 1400
+            assert got["data"].pop("keep_zero_loss_rows") is True
+            ref.pop("export", None)
+            ref["train"].pop("steps")
+            assert got == ref
+            s = j["spec"]
+            assert (s["train"]["batch"], s["train"]["lr"], s["train"]["accum"]) == (16, 0.0001, 1)
+            assert s["train"]["lr_schedule"] == {"warmup_steps": 64, "decay": "cosine", "min_lr_frac": 0.1}
+            assert "fused_head" not in s["train"] and "twin_loss" not in s["train"]
+            assert "after" not in j and "snapshot_steps" not in j
+
+
+def test_trainer_is_c5295cd1_plus_the_flag_only():
+    out = subprocess.run(["git", "-C", ROOT, "diff", "--name-only", "c5295cd1", P.MAIN_TRAINER_COMMIT, "--", "*.cpp",
+                          "*.h", "*.hpp", "*.cu", "*.cuh", "CMakeLists.txt"], capture_output=True, text=True,
+                         check=True).stdout.split()
+    assert out == ["tools/mtstudio.cpp"]
+    now = subprocess.run(["git", "-C", ROOT, "diff", "--name-only", P.MAIN_TRAINER_COMMIT, "HEAD", "--", "*.cpp", "*.h",
+                          "*.hpp", "*.cu", "*.cuh", "CMakeLists.txt"], capture_output=True, text=True, check=True).stdout
+    assert now.strip() == ""
