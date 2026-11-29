@@ -167,6 +167,10 @@ struct Spec {
     // "rejection_sft" reads rejection-sampler records and keeps accepted ones.
     std::string objective = "lm";
     std::string sft_examples;
+    // data.keep_zero_loss_rows (the transfer programme's Stage 2 pads, off by default): a segments row with no
+    // loss segment is kept at its position with an all-zero mask, so it is drawn like any row and adds nothing
+    // to the loss, its normaliser or the gradient. Off, such a row is refused (or dropped under state tokens).
+    bool keep_zero_loss_rows = false;
     // Conversation rows ({"messages"}, LOCAL_LLM_STACK.md section 3 point 3b): train.sft_loss
     // {"turns": "all" | "final" | "each"}; sft_turns_set when the spec states it (legacy rendered
     // rows then refuse, their loss being fixed by their rendering).
@@ -660,6 +664,9 @@ Spec parse_spec(const std::string& path) {
     s.max_tokens = data.value("max_tokens", s.max_tokens);
     s.T = data.value("T", s.T);
     s.sft_examples = data.value("sft_examples", "");
+    if (data.contains("keep_zero_loss_rows") && !data["keep_zero_loss_rows"].is_boolean())
+        throw std::runtime_error("data.keep_zero_loss_rows must be true or false");
+    s.keep_zero_loss_rows = data.value("keep_zero_loss_rows", false);
     s.grpo_prompts = data.value("grpo_prompts", "");
     s.grpo_eval = data.value("grpo_eval", "");
     s.pref_pairs = data.value("pref_pairs", "");
@@ -1212,6 +1219,26 @@ json grad_map(const nn::Module& m) {
     return out;
 }
 
+// MTSTUDIO_GRAD_DUMP (tests only): <dir>/grads_<step>.json names each parameter and its shape, in order, and
+// <dir>/grads_<step>.f32 holds their gradients, row-major float32, concatenated in that order.
+void dump_grads(const nn::Module& m, const std::string& dir, int step) {
+    std::filesystem::create_directories(dir);
+    const std::string base = dir + "/grads_" + std::to_string(step);
+    std::ofstream bin(base + ".f32", std::ios::binary | std::ios::trunc);
+    json names = json::array();
+    for (const auto& [name, p] : m.named_parameters()) {
+        if (p->grad.rows() == 0) continue;
+        device::materialize(p->grad);
+        names.push_back({name, p->grad.rows(), p->grad.cols()});
+        for (size_t i = 0; i < p->grad.rows(); ++i)
+            for (size_t j = 0; j < p->grad.cols(); ++j) {
+                const float v = p->grad(i, j);
+                bin.write(reinterpret_cast<const char*>(&v), sizeof v);
+            }
+    }
+    std::ofstream(base + ".json", std::ios::trunc) << names.dump() << "\n";
+}
+
 // The frozen reference model for grpo's KL term: the spec's architecture
 // with the weights of train.init_from. Defined after LoadedLM.
 std::function<Var(const std::vector<int>&, size_t)> make_reference(const Spec& s);
@@ -1288,6 +1315,7 @@ struct SftSet {
     // Conversation rows: read, rows written, dropped (first exchange, or under "each" the
     // exchange's prefix, past T + 1), exchanges cut from the end, rows with no trained reply.
     size_t conv_rows = 0, conv_out = 0, conv_over_T = 0, conv_exchanges_cut = 0, conv_untrained = 0;
+    size_t zero_loss_rows = 0;  // data.keep_zero_loss_rows: segments rows with no loss segment, kept
     size_t val_start = 0;
     size_t target_tokens = 0;   // kept targets in the training split
     size_t completion_unk = 0;  // <unk> among kept targets, all splits
@@ -1473,6 +1501,7 @@ SftSet load_sft(const Spec& s, const std::map<std::string, int>& vocab) {
                 throw std::runtime_error(s.sft_examples + ":" + std::to_string(n) + ": segments must be a non-empty array");
             std::vector<int> seq;
             std::vector<uint8_t> lt;  // lt[j] = 1: token j is a trained target
+            bool any_loss = false;
             for (const auto& sg : segs) {
                 if (!sg.is_object() || !sg.contains("text") || !sg.contains("loss") || !sg["text"].is_string() ||
                     !sg["loss"].is_boolean())
@@ -1480,6 +1509,7 @@ SftSet load_sft(const Spec& s, const std::map<std::string, int>& vocab) {
                                              ": each segment needs text (string) and loss (bool)");
                 auto t = tokenize(sg["text"].get<std::string>(), vocab, 100000);
                 const bool loss = sg["loss"].get<bool>();
+                any_loss = any_loss || loss;
                 if (t.empty()) throw std::runtime_error("example " + std::to_string(n) + " has an empty segment");
                 if (loss && eos >= 0) t.push_back(eos);
                 seq.insert(seq.end(), t.begin(), t.end());
@@ -1501,11 +1531,14 @@ SftSet load_sft(const Spec& s, const std::map<std::string, int>& vocab) {
                 trained += m[i];
                 if (m[i] && y[i] == 0) ++d.completion_unk;
             }
-            if (!trained && s.state_k > 0) {
+            const bool keep_zero = !any_loss && s.keep_zero_loss_rows;
+            if (!trained && !keep_zero && s.state_k > 0) {
                 ++d.state_rows_dropped;  // every trained turn was cut
                 continue;
             }
-            if (!trained) throw std::runtime_error("example " + std::to_string(n) + " has no loss segment");
+            if (!trained && !keep_zero)
+                throw std::runtime_error("example " + std::to_string(n) + " has no loss segment");
+            if (keep_zero) ++d.zero_loss_rows;
             d.x.push_back(std::move(x));
             d.y.push_back(std::move(y));
             d.m.push_back(std::move(m));
@@ -2569,6 +2602,14 @@ int run(const Spec& s, bool plan_only, const std::string& spec_path = "") {
                  {"vocab", tokens.size()},
                  {"completion_unk", sd.completion_unk},
                  {"provenance", sd.provenance}});
+        if (s.keep_zero_loss_rows)
+            ev.emit({{"event", "zero_loss_rows"}, {"kept", sd.zero_loss_rows},
+                     {"train_rows_with_targets", [&] {
+                          size_t c = 0;
+                          for (size_t e = 0; e < sd.val_start; ++e)
+                              c += std::find(sd.m[e].begin(), sd.m[e].end(), uint8_t(1)) != sd.m[e].end();
+                          return c;
+                      }()}});
         if (s.state_k > 0)
             ev.emit({{"event", "state_tokens"}, {"k", s.state_k}, {"mask", s.state_mask},
                      {"corpus", "data.sft_examples"}, {"blocks", sd.state_blocks}, {"closed_early", sd.state_closed},
@@ -3330,11 +3371,14 @@ int run(const Spec& s, bool plan_only, const std::string& spec_path = "") {
         // downloads the updated parameters, not every gradient (the grads
         // used to cross the bus twice and the clip loop ran on the host).
         // grad_map and Muon read grads on the host: they close it first.
-        const bool opt_in_window = device::deferring() && opt.muon.empty() && !want_gm;
+        // MTSTUDIO_GRAD_DUMP=<dir> (tests only): every parameter's gradient before clipping, per step.
+        static const char* grad_dump = std::getenv("MTSTUDIO_GRAD_DUMP");
+        const bool opt_in_window = device::deferring() && opt.muon.empty() && !want_gm && !grad_dump;
         if (!opt_in_window) device::step_end();
         mark("step_end");
         json gm;
         if (want_gm) gm = grad_map(model_ref);
+        if (grad_dump) dump_grads(model_ref, grad_dump, step);
         const float total_norm = ops::clip_grad_norm(model_ref.parameters(), s.clip);
         mark("clip");
         const float lr_f = scheduled ? lr_scale(step) : 1.0f;
@@ -5392,13 +5436,13 @@ int sft_dump_cmd(const Spec& s, const std::string& out_path) {
                    .dump()
             << "\n";
     }
-    std::printf("%s\n", json({{"rows", d.x.size()}, {"val_start", d.val_start}, {"target_tokens", d.target_tokens},
+    json summ({{"rows", d.x.size()}, {"val_start", d.val_start}, {"target_tokens", d.target_tokens},
                               {"conversations", d.conv_rows}, {"conversation_rows", d.conv_out},
                               {"dropped_over_T", d.conv_over_T}, {"exchanges_cut_over_T", d.conv_exchanges_cut},
                               {"untrained", d.conv_untrained}, {"state_blocks", d.state_blocks},
-                              {"state_rows_dropped", d.state_rows_dropped}, {"state_turns_cut", d.state_turns_cut}})
-                            .dump()
-                            .c_str());
+                              {"state_rows_dropped", d.state_rows_dropped}, {"state_turns_cut", d.state_turns_cut}});
+    if (s.keep_zero_loss_rows) summ["zero_loss_rows"] = d.zero_loss_rows;
+    std::printf("%s\n", summ.dump().c_str());
     return 0;
 }
 
