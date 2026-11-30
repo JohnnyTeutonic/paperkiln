@@ -2538,8 +2538,11 @@ def store_release(st, jobs, final=False, limit=None, force=False):
         # unlock that failed); one runner makes one release at a time, so it is taken again, not waited out.
         # (takeover, with this call's limit: hf_store.release_report says when a lock of this runner's own name
         # is taken again.)
+        # scope (30 Nov 2026): only this campaign's own branches' removed generations; what another campaign's ledger
+        # also names waits hf_store.SHARED_GRACE_S. A short grace here can never reach another campaign's objects.
+        own = sorted(set(store_branches(jobs).values()))
         r = store_call(lambda: store.release_report(f"home:{NAME}", grace=STORE["release_grace_s"], essential=final,
-                                                    takeover=lim, now=now), lim)
+                                                    takeover=lim, now=now, scope=own), lim)
     except Exception as e:  # noqa: BLE001 a release that fails never ends a driver
         if final and "store call over" in str(e) and not os.path.exists(mark):
             # The call was ended at its limit and its child had not reached the lock's send: nothing was sent.

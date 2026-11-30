@@ -1788,7 +1788,7 @@ def test_a_timed_release_that_did_not_run_is_tried_again_soon_and_a_lost_measure
     answers, asked, vm_ok, sent = [], [], [True], []
 
     class Store:
-        def release_report(self, owner, grace=None, essential=False, takeover=None, now=None):
+        def release_report(self, owner, grace=None, essential=False, takeover=None, now=None, scope=None):
             asked.append((clock.t, essential, takeover, now))
             a = answers.pop(0)
             if isinstance(a, Exception):
@@ -2089,7 +2089,7 @@ def test_a_round_of_the_ends_release_is_counted_before_it_is_made(tmp_path, kind
     made = []
 
     class Store:
-        def release_report(self, owner, grace=None, essential=False, takeover=None, now=None):
+        def release_report(self, owner, grace=None, essential=False, takeover=None, now=None, scope=None):
             made.append(essential)                       # a lock and an unlock have gone out
             return dict(result)
 
@@ -2144,7 +2144,7 @@ def test_a_final_round_that_fails_after_its_lock_is_counted_and_given_five_minut
     outcomes, asked = [], []
 
     class Store:
-        def release_report(self, owner, grace=None, essential=False, takeover=None, now=None):
+        def release_report(self, owner, grace=None, essential=False, takeover=None, now=None, scope=None):
             asked.append(clock.t)
             a = outcomes.pop(0)
             if isinstance(a, Exception):
@@ -2400,7 +2400,7 @@ def test_the_ends_release_starts_no_call_it_cannot_finish_and_counts_no_round_th
     class Store:
         owner = None
 
-        def release_report(self, owner, grace=None, essential=False, takeover=None, now=None):
+        def release_report(self, owner, grace=None, essential=False, takeover=None, now=None, scope=None):
             asked.append(clock.t)
             clock.t += 10                                # the call takes ten seconds
             return {"held": True, "objects": 0, "bytes": 0, "why": "another releaser holds the lock"}

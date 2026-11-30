@@ -183,6 +183,7 @@ MIN_429_WAIT_S = 60       # nothing passes the budget for at least this long aft
 MAX_429_WAIT_S = 1800     # nor for longer than this, whatever wait the hub names
 ESSENTIAL_WAIT_S = 900    # an essential commit waits this long for room in the budget, then is sent anyway
 MIN_RELEASE_GRACE_S = 600  # a release never deletes what a ledger younger than this names
+SHARED_GRACE_S = 7200      # a scoped release: what another campaign's ledger also names waits this long (30 Nov 2026)
 RELEASE_SKEW_S = 120       # added to the grace: a ledger's time is a VM's clock, the release's is home's
 HOST = socket.gethostname()  # in a release lock's record, with the pid of the process that took it
 UNLOCK_TRIES = 2           # an unlock is sent at most this many times; a release is then three commits at the worst
@@ -1477,7 +1478,8 @@ class Store:
         r = self.release_report(owner, grace=grace, now=now)
         return None if r["held"] else r["objects"]
 
-    def release_report(self, owner, grace=RELEASE_GRACE_S, now=None, orphans=False, essential=False, takeover=False):
+    def release_report(self, owner, grace=RELEASE_GRACE_S, now=None, orphans=False, essential=False, takeover=False,
+                       scope=None):
         """Free the storage of removed generations, and nothing else. An LFS object is deleted for good only when
         (a) at least one ledger (pruned/g<step>.json on some branch, written by the commit that removed the
         generation) names it; (b) EVERY ledger that names it is older than `grace` + RELEASE_SKEW_S seconds; and
@@ -1529,6 +1531,14 @@ class Store:
         lock's record) is no longer alive on this host. A bounded() child dies with its parent, so a killed
         runner leaves no release running. Never for a name two people may use at once.
 
+        scope (30 Nov 2026, the coordinator's ruling after the RunPod rehearsal): the branches of the releasing campaign.
+        With it, only the ledgers on those branches are acted on: an object that only another campaign's ledgers name is
+        never deleted, and those ledgers are never counted as finished, whatever their age; and an object that a ledger
+        on another branch ALSO names (shared) is deleted only when every ledger naming it is older than SHARED_GRACE_S
+        (two hours) as well as `grace`. A release's own `grace` (as low as MIN_RELEASE_GRACE_S) then reaches only its
+        own campaign's removed generations, whose one writer is that campaign's own courier. Without it (None: a release
+        by hand, `hf_store.py release`) every ledger is acted on at `grace`, as before.
+
         "malformed" in the result: {"branch:pruned/g<step>.json": the sha256 of that file's bytes} for each ledger
         that was not well formed: the file's own identity (file_sha256 reads it again), which a save on its branch
         does not change.
@@ -1574,11 +1584,18 @@ class Store:
             unread = sorted(k for k, led in ledgers.items() if led is None)
             young = set()  # objects that some ledger younger than the grace names
             ledgered = set()
-            for led in ledgers.values():
+            scoped = None if scope is None else set(scope)
+            foreign = set()        # objects a ledger outside the scope names (scoped releases only)
+            young_shared = set()   # objects some ledger younger than SHARED_GRACE_S names
+            for (lbr, _), led in ledgers.items():
                 for o in (led or {}).get("objects", []):
                     ledgered.add(o["sha256"])
                     if not now - led["at"] > grace + RELEASE_SKEW_S:
                         young.add(o["sha256"])
+                    if not now - led["at"] > max(grace, SHARED_GRACE_S) + RELEASE_SKEW_S:
+                        young_shared.add(o["sha256"])
+                    if scoped is not None and lbr not in scoped:
+                        foreign.add(o["sha256"])
             objs = self.b.lfs_objects()
             by_id = {i: o for o in objs for i in o["ids"]}
             if not named <= set(by_id):
@@ -1587,12 +1604,15 @@ class Store:
             for (br, s), led in sorted(ledgers.items()):
                 if led is None:
                     continue
+                if scoped is not None and br not in scoped:
+                    continue   # another campaign's ledger: never acted on by a scoped release, never counted finished
                 waiting = False
                 for o in led["objects"]:
                     obj = by_id.get(o["sha256"])
                     if obj is None or o["sha256"] in named:
                         continue  # gone already, or named by a tree again: counted where it is named
-                    if o["sha256"] not in young and not unread:
+                    shared_young = o["sha256"] in foreign and o["sha256"] in young_shared
+                    if o["sha256"] not in young and not shared_young and not unread:
                         dead[id(obj)] = (obj, o["bytes"])  # every ledger that names it is old; it goes, once
                     else:
                         pending.setdefault(br, {})[o["sha256"]] = o["bytes"]

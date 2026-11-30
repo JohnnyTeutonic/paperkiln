@@ -1655,6 +1655,46 @@ def _resp(code):
     return r
 
 
+def test_a_scoped_release_never_touches_another_campaigns_objects_and_waits_two_hours_for_shared_ones(tmp_path):
+    """The coordinator's ruling of 30 Nov 2026: a RunPod rehearsal's release, at a grace of 600 s, freed objects that other
+    campaigns' ledgers named (W169's among them). A runner's release is now scoped to its own branches: another campaign's
+    removed generations are never deleted by it, at any age, and its ledgers are never counted finished; an object a
+    ledger on another branch also names waits SHARED_GRACE_S (two hours) as well as the grace."""
+    api = FakeApi()
+    store, _ = hstore(tmp_path, api, clock=lambda: api.now)
+    t0 = api.now
+    for step in (100, 200, 300):
+        store.push_generation("ckpt-A", "pa", step, staged_gen(tmp_path / "A", step))
+    for step in (1100, 1200, 1300):
+        store.push_generation("ckpt-B", "pb", step, staged_gen(tmp_path / "B", step))
+    assert store.prune("ckpt-A", keep=2, verified=[200, 300]) == [100]
+    assert store.prune("ckpt-B", keep=2, verified=[1200, 1300]) == [1100]
+    a100, b1100 = set(map(S.sha, S.state_at(100))), set(map(S.sha, S.state_at(1100)))
+    grace, skew = 600, hf_store.RELEASE_SKEW_S
+    # Campaign A's release, its grace long past for both ledgers: its own removed generation goes, B's stays, at any age.
+    for when in (t0 + grace + skew + 1, t0 + 10 ** 6):
+        r = store.release_report("home:A", grace=grace, now=when, scope=["ckpt-A"])
+        assert b1100 <= set(api.lfs) and not a100 & set(api.lfs)
+        assert "ckpt-B" not in r["pending"] and json.loads(api.branches["main"][hf_store.RELEASED]).get("ckpt-B") is None
+    # Unscoped (by hand), B's goes as before.
+    store.release_report("home", grace=grace, now=t0 + 10 ** 6)
+    assert not b1100 & set(api.lfs)
+    # Shared: the same bytes removed on two campaigns' branches. Old by the grace, young by two hours: kept; then freed.
+    api2 = FakeApi()
+    s2, _ = hstore(tmp_path / "two", api2, clock=lambda: api2.now)
+    t1 = api2.now
+    for branch in ("ckpt-C", "ckpt-D"):
+        for step in (100, 200, 300):
+            s2.push_generation(branch, "pt", step, staged_gen(tmp_path / "two" / branch, step))
+        assert s2.prune(branch, keep=2, verified=[200, 300]) == [100]
+    shared = set(map(S.sha, S.state_at(100)))
+    r = s2.release_report("home:C", grace=grace, now=t1 + grace + skew + 1, scope=["ckpt-C"])
+    assert r["objects"] == 0 and shared <= set(api2.lfs) and set(r["pending"]) == {"ckpt-C"}
+    r = s2.release_report("home:C", grace=grace, now=t1 + hf_store.SHARED_GRACE_S + skew + 1, scope=["ckpt-C"])
+    assert r["objects"] == len(shared) and not shared & set(api2.lfs)
+    assert hf_store.SHARED_GRACE_S == 7200
+
+
 def test_release_with_objects_that_several_ledgers_or_a_mark_name(tmp_path):
     """The rehearsal's interrupted run and its control train the same steps from the same seed: their generations
     are the same bytes, on two branches. And a mark names its generation's weights. The first ledger rule ("no
