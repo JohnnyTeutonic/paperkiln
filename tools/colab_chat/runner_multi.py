@@ -1936,7 +1936,17 @@ def store_cap_release_by_hand():
     import shlex
     cfg = store_by_hand_config()
     return (f"python3 {shlex.quote(os.path.join(HERE, 'hf_store.py'))} release --config {shlex.quote(cfg)} "
-            f"--grace {STORE['release_grace_s']:.0f} --owner {shlex.quote('hand:' + str(NAME))}")
+            f"--grace {STORE['release_grace_s']:.0f} --owner {shlex.quote('hand:' + str(NAME))}{store_scope_args()}")
+
+
+def store_scope_args():
+    """The by-hand release's --scope arguments: this campaign's own branches, as the runner's own release passes them
+    (30 Nov 2026: a by-hand release at a campaign's short grace must not reach another campaign's objects either)."""
+    import shlex
+    own = (STORE or {}).get("own_branches") or []
+    if not own:   # never an unscoped command from the runner
+        raise ValueError("the campaign's own branches are not known: no by-hand release command is given")
+    return "".join(f" --scope {shlex.quote(b)}" for b in own)
 
 
 def store_cap_before_create(st, jobs):
@@ -2425,9 +2435,10 @@ def store_release_turn(now):
 
 
 def store_release(st, jobs, final=False, limit=None, force=False):
-    """Storage release, from home (--store-release-storage): the one releaser of the whole repo. Every
+    """Storage release, from home (--store-release-storage): this campaign's own removed generations only (scoped to its
+    branches since 30 Nov 2026; what another campaign's ledger also names waits hf_store.SHARED_GRACE_S). Every
     --store-release-every-min minutes, and once more at the campaign's end (final), under the store's release lock,
-    by difference over every branch, sparing objects younger than --store-release-grace-s. No VM releases: a
+    sparing objects younger than --store-release-grace-s. No VM releases: a
     release costs two commits (the lock and its removal), and the hub limits commits per repository. Several
     runners on one repo (three arms) each keep this timer; the lock arbitrates, and a timed lock that is not taken
     (held by another, or no room in home's commit budget) is left until the next turn of the timer. A release
@@ -2540,7 +2551,7 @@ def store_release(st, jobs, final=False, limit=None, force=False):
         # is taken again.)
         # scope (30 Nov 2026): only this campaign's own branches' removed generations; what another campaign's ledger
         # also names waits hf_store.SHARED_GRACE_S. A short grace here can never reach another campaign's objects.
-        own = sorted(set(store_branches(jobs).values()))
+        own = STORE.get("own_branches") or sorted(set(store_branches(jobs).values()))
         r = store_call(lambda: store.release_report(f"home:{NAME}", grace=STORE["release_grace_s"], essential=final,
                                                     takeover=lim, now=now, scope=own), lim)
     except Exception as e:  # noqa: BLE001 a release that fails never ends a driver
@@ -2804,7 +2815,7 @@ def store_by_hand(st, note=""):
             return
         cfg = store_by_hand_config()
         cmd = (f"python3 {shlex.quote(os.path.join(HERE, 'hf_store.py'))} release --config {shlex.quote(cfg)} "
-               f"--grace {STORE['release_grace_s']:.0f} --owner {shlex.quote('hand:' + str(NAME))}")
+               f"--grace {STORE['release_grace_s']:.0f} --owner {shlex.quote('hand:' + str(NAME))}{store_scope_args()}")
         bad = " A ledger that is not well formed stops every release, this command's too: read the file named above and " \
               "repair or remove it first." if "not well formed" in why else ""
         # What is known: with no round begun it did not run; with one begun and none recorded as made, a round may
@@ -3421,6 +3432,7 @@ def main():
             pass
     st = State()
     if STORE:
+        STORE["own_branches"] = sorted(set(store_branches(jobs).values()))   # the release's scope, by hand too
         store_owner(st, a.name, jobs)
         if STORE.get("no_progress_min") or STORE.get("no_progress_launches"):
             log(f"store: this arm halts (STORE_NO_PROGRESS) when no new generation of a job reaches the store over "

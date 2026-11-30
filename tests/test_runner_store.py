@@ -1163,7 +1163,7 @@ def test_a_release_at_the_campaigns_end_that_cannot_run_says_so_and_names_the_co
     said = [ln for ln in lines if "THE RELEASE AT THE CAMPAIGN'S END" in ln]
     cfg = work / "state" / "store_release_by_hand.json"
     layout = work / "repo" / "tools" / "colab_chat"
-    command = f"python3 {layout / 'hf_store.py'} release --config {cfg} --grace 7200 --owner hand:pk-store"
+    command = f"python3 {layout / 'hf_store.py'} release --config {cfg} --grace 7200 --owner hand:pk-store --scope ckpt-N"
     assert len(said) == 1 and ("By hand: " + command + " (it prints") in said[0] and "budget: room in " in said[0]
     assert '"released": null means the lock was held and NOTHING was released' in said[0]
     assert lines[-2] == said[0] and lines[-1] == "session stopped; runner exiting"
@@ -1369,7 +1369,7 @@ def test_a_stop_that_is_not_confirmed_does_not_drop_the_release_that_is_owed(tmp
 def owed(tmp_path, home="home", debt="the lock was not taken (another releaser holds the lock)"):
     rm = load_runner(tmp_path / home)
     rm.STORE = {"reclaim": True, "release_grace_s": 7200, "repo": "someone/base2-store", "repo_type": "dataset",
-                "token_file": str(tmp_path / "a token"), "mark_ns": ""}
+                "token_file": str(tmp_path / "a token"), "mark_ns": "", "own_branches": ["ckpt-N"]}
     rm.STORE_FINAL_RELEASE_WAIT_S, rm.STORE_FINAL_RELEASE_NAP_S, rm.STORE_FINAL_RELEASE_MIN_CALL_S = 3, 1, 1
     st = St()
     st.d = {"store_release_final_owed": debt}
@@ -1553,7 +1553,7 @@ def test_the_owed_release_keeps_to_its_bound_spends_no_commits_on_a_ledger_that_
     cmd = line[0].split("By hand: ", 1)[1].split(" (it prints", 1)[0]
     cfg = home / "store_release_by_hand.json"
     assert shlex.split(cmd) == ["python3", str(CC / "hf_store.py"), "release", "--config", str(cfg), "--grace", "7200",
-                                "--owner", "hand:pk-inproc"]
+                                "--owner", "hand:pk-inproc", "--scope", "ckpt-N"]
     assert f"'{cfg}'" in cmd                                                    # quoted, because of the space
     assert '"released": null means the lock was held and NOTHING was released' in line[0]
     assert stat_mod.S_IMODE(cfg.stat().st_mode) == 0o600 and not list(home.glob("*.tmp*"))

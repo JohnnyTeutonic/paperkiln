@@ -1629,7 +1629,20 @@ class Store:
                         dead[id(o)] = (o, o.get("bytes"))
             if dead:
                 self.b.delete_lfs([o for o, _ in dead.values()])
-            done = finished
+            done = dict(finished)
+            if scoped is not None and RELEASED in trees.get("main", {}):
+                # a scoped release says only what it finished; another campaign's list, which its own branch's next save
+                # acts on, is carried over as it was (review of 30 Nov 2026), never dropped
+                with tempfile.TemporaryDirectory(prefix="store_released.") as tmp:
+                    p = os.path.join(tmp, "r")
+                    self.b.fetch("main", RELEASED, p, rev=heads["main"])
+                    try:
+                        prev = json.load(open(p))
+                    except ValueError:
+                        prev = {}
+                for br, steps in (prev if isinstance(prev, dict) else {}).items():
+                    if br not in scoped and isinstance(steps, list):
+                        done.setdefault(br, steps)
             left = [o for o in objs if id(o) not in dead]
             left_orphans = [o for o in orphan if id(o) not in dead]
             unknown = sum(1 for o in left if o.get("bytes") is None)
@@ -2057,7 +2070,11 @@ def main(argv=None):
                      "help": f"seconds: what a younger ledger names is spared (never under {MIN_RELEASE_GRACE_S})"}),
         ("--orphans", {"action": "store_true",
                        "help": "also delete objects that no tree and no ledger names (uploads never committed). RUN "
-                               "WITH NO VM WRITING: beside a writer this can take an upload from under its commit"}))
+                               "WITH NO VM WRITING: beside a writer this can take an upload from under its commit"}),
+        ("--scope", {"action": "append", "default": None,
+                     "help": "a branch of the releasing campaign (repeatable): only its ledgers are acted on, and what "
+                             "another branch's ledger also names waits SHARED_GRACE_S (release_report's scope). The "
+                             "runner's by-hand commands always give it"}))
     cmd("adopt-token", ("--from", {"required": True, "dest": "src"}), ("--dir", req))
     cmd("forget-token", ("--also", {"action": "append", "default": []}), ("--chat", {"default": None}))
     a = ap.parse_args(argv)
@@ -2095,7 +2112,9 @@ def main(argv=None):
                     good.append(s)
             return json.dumps({"branch": a.branch, "verified": sorted(good),
                                "removed": store.prune(a.branch, a.keep, verified=good)})
-        r = store.release_report(a.owner, grace=a.grace, orphans=a.orphans)
+        if a.scope and a.orphans:
+            raise SystemExit("--orphans deletes objects no ledger names, whoever pushed them: it is never scoped")
+        r = store.release_report(a.owner, grace=a.grace, orphans=a.orphans, scope=a.scope)
         return json.dumps({"released": None if r["held"] else r["objects"], "bytes": r["bytes"],
                            "stored_bytes": r.get("stored_bytes"), "orphan_bytes": r.get("orphan_bytes"),
                            "orphan_objects": r.get("orphan_objects"), "pending_bytes": r.get("pending_bytes")})

@@ -1679,6 +1679,27 @@ def test_a_scoped_release_never_touches_another_campaigns_objects_and_waits_two_
     # Unscoped (by hand), B's goes as before.
     store.release_report("home", grace=grace, now=t0 + 10 ** 6)
     assert not b1100 & set(api.lfs)
+    # A scoped release records what it finished and carries another campaign's list over as it was, never dropping it.
+    assert json.loads(api.branches["main"][hf_store.RELEASED]) == {"ckpt-A": [100], "ckpt-B": [1100]}
+    store.release_report("home:A", grace=grace, now=t0 + 10 ** 6, scope=["ckpt-A"])
+    assert json.loads(api.branches["main"][hf_store.RELEASED]) == {"ckpt-A": [100], "ckpt-B": [1100]}
+    # The CLI passes --scope (the runner's by-hand commands always give it), and refuses it beside --orphans.
+    seen = []
+    real = hf_store.Store.release_report
+
+    def spy(self, owner, **kw):
+        seen.append(kw.get("scope"))
+        return real(self, owner, **kw)
+    cfg = tmp_path / "cfg.json"
+    cfg.write_text(json.dumps({"repo": f"dir:{tmp_path / 'cli'}"}))
+    hf_store.Store.release_report = spy
+    try:
+        assert hf_store.main(["release", "--config", str(cfg), "--grace", "600", "--scope", "ckpt-A", "--scope", "ckpt-A2"]) == 0
+        with pytest.raises(SystemExit, match="never scoped"):
+            hf_store.main(["release", "--config", str(cfg), "--orphans", "--scope", "ckpt-A"])
+    finally:
+        hf_store.Store.release_report = real
+    assert seen == [["ckpt-A", "ckpt-A2"]]
     # Shared: the same bytes removed on two campaigns' branches. Old by the grace, young by two hours: kept; then freed.
     api2 = FakeApi()
     s2, _ = hstore(tmp_path / "two", api2, clock=lambda: api2.now)

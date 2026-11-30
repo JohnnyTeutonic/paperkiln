@@ -47,7 +47,7 @@ JOBS = {"jobs": [
      "outputs": ["rung.json"]},
 ]}
 
-WRAP = """import importlib.util, os, sys, time, types
+WRAP = """import importlib.util, json, os, sys, time, types
 spec = importlib.util.spec_from_file_location("runner_multi", sys.argv[1])
 rm = importlib.util.module_from_spec(spec)
 sys.path.insert(0, os.path.dirname(sys.argv[1]))
@@ -73,13 +73,15 @@ if after:   # the deadline passes while a pod is up: after that many status read
             rm.T.deadline = time.time() - 1
         return real_status(jobs)
     rm.vm_status = vm_status
-if os.environ.get("FAKE_RELEASE_UNSCOPED"):   # the control: the release as it was before 30 Nov 2026 (every ledger)
-    import hf_store
-    real_release = hf_store.Store.release_report
-    def unscoped(self, *a, **kw):
+import hf_store
+real_release = hf_store.Store.release_report
+def recorded(self, *a, **kw):   # every release the runner makes, with the scope it passes
+    with open(os.path.join(os.environ["FAKE_ROOT"], "scopes.log"), "a") as f:
+        f.write(json.dumps(kw.get("scope")) + chr(10))
+    if os.environ.get("FAKE_RELEASE_UNSCOPED"):   # the control: the release as it was before 30 Nov 2026 (every ledger)
         kw.pop("scope", None)
-        return real_release(self, *a, **kw)
-    hf_store.Store.release_report = unscoped
+    return real_release(self, *a, **kw)
+hf_store.Store.release_report = recorded
 if os.environ.get("FAKE_NO_CLEANUP_WINDOW"):   # the control: the runner as it would be without the clean-up window
     runpod_transport.RunPodTransport.cleanup = lambda self, seconds=0: None
 sys.argv = ["runner_multi.py"] + sys.argv[2:]
@@ -172,7 +174,7 @@ def drill_jobs():
 
 def other_campaign(store_dir, tmp):
     """Another campaign in the same store: a removed generation whose ledger is a day old (30 Nov 2026 ruling: a
-    campaign's release must never free it). Returns the removed generation's object hashes."""
+    campaign's release must never free it)."""
     import store_standin as S
     old = time.time() - 86400
     other = hf_store.open_store({"repo": f"dir:{store_dir}"}, clock=lambda: old)
@@ -205,6 +207,8 @@ def test_the_store_runs_on_runpod_end_to_end_through_a_lost_pod(tmp_path):
     assert state.get("store_release_final_done") and not state.get("store_release_final_owed"), log[-3000:]
     rel = released(work / "store")
     assert "ckpt-OTHER" not in rel and set(rel) <= {"ckpt-N"}, rel
+    scopes = [json.loads(ln) for ln in (work / "fake" / "scopes.log").read_text().splitlines()]
+    assert scopes and all(s == ["ckpt-N"] for s in scopes), scopes                 # every release: exactly its own branch
     other = hf_store.open_store({"repo": f"dir:{work / 'store'}"})
     assert hf_store.ledger_steps(other.b.tree("ckpt-OTHER")) == [5100]
     # The token went straight into the pod's tmpfs on ssh's stdin, once a launch; never through the volume.
@@ -278,7 +282,7 @@ def test_control_an_unscoped_release_would_finish_another_campaigns_ledger(tmp_p
     2026) finishes the other campaign's day-old ledger, which on the hub would have deleted its objects."""
     work = tmp_path
     other_campaign(work / "store", tmp_path / "other_src")
-    p, _ = run(work, extra=["--store-first-start", "--store-release-storage", "--store-release-grace-s", "600"],
+    p, _ = run(work, jobs=drill_jobs(), extra=["--store-first-start", "--store-release-storage", "--store-release-grace-s", "600"],
                more_env={"FAKE_VM_LEDGER_AGE_S": "7200", "FAKE_RELEASE_UNSCOPED": "1"})
     assert p.returncode == 0, (p.stderr[-2000:], log_of(work)[-2000:])
     assert released(work / "store").get("ckpt-OTHER") == [5100]
