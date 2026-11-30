@@ -33,10 +33,15 @@ import make_ladder as L  # noqa: E402  (the token ladder's builder, unchanged)
 
 # run -> sha256 of the bundle each campaign runs from (the research tree's AI_ML/transfer_programme/stage3a/bundles/);
 # tp_data refuses any other bytes. A campaign is rendered only once its bundle exists.
-DATA_BUNDLES = {"R1A": "07851737417669cbd2a3b94604c8b608dff911c73897d35f58610fd0a4e2ff1b"}
+DATA_BUNDLES = {"R1A": "07851737417669cbd2a3b94604c8b608dff911c73897d35f58610fd0a4e2ff1b",
+                "R2A": "5b3d012a96c9fceafdc5531b775bf68408c2cf654681081209c5bfab3e3834d4"}
 TRAIN_BUNDLES = {"R1A": "3f627aac8d3d4b11e7c735b8b46152c39ffd17d7274a1f382ccb1b0ad85c2ae0"}
 # run -> the reference rung (its trainer seed); the rectangles and packets are in the bundle's design.json and specs/
 RUNS = {"R1A": "N1B", "R1B": "N1B", "R1C": "N1B", "R2A": "N1Bs50", "R2B": "N1Bs50", "R2C": "N1Bs50"}
+# run -> the device its campaigns train on, where it is not Colab's L4 (the research tree's stage3a/AMENDMENTS_R1C_R2.md,
+# 30 Nov 2026): rectangle 2 all on RunPod's RTX 4090 (Secure). Recorded in the jobs file's _base2 block; R1A's files are unchanged.
+DEVICE = {"R2A": "NVIDIA GeForce RTX 4090 (RunPod Secure)", "R2B": "NVIDIA GeForce RTX 4090 (RunPod Secure)",
+          "R2C": "NVIDIA GeForce RTX 4090 (RunPod Secure)"}
 # 12 log-spaced (the simulation's) plus the ladder's 10,000 and 58,500 and the tail's start, 51,000
 MARKS = [1000, 1500, 2500, 4000, 6000, 9000, 10000, 13500, 20000, 27500, 37500, 49000, 51000, 58500, 60000]
 OFFSET_MIN = 40
@@ -66,6 +71,8 @@ def _base(run, sha, what):
              corpus="TP: base 2's N with the run's five-task packet at 15% of each part's training tokens (tp_data)",
              transfer_programme={"stage": "3(a)", "run": run, "campaign": what, "bundle": bundle_name(sha),
                                  "bundle_sha256": sha})
+    if run in DEVICE:
+        b["device"] = DEVICE[run]
     return out
 
 

@@ -80,6 +80,17 @@ def test_training_campaigns():
         assert got["store_release_offset_min"] == 40
 
 
+def test_devices():
+    # rectangle 2 on RunPod's RTX 4090 (stage3a/AMENDMENTS_R1C_R2.md); every other run's _base2 block names no device
+    for name in [f"tp_{r}_data.json" for r in P.DATA_BUNDLES] + [f"tp_{r}.json" for r in P.TRAIN_BUNDLES]:
+        run = name[3:6]
+        got = json.load(open(os.path.join(TOOLS, name)))["_base2"]
+        if run.startswith("R2"):
+            assert got["device"] == "NVIDIA GeForce RTX 4090 (RunPod Secure)"
+        else:
+            assert "device" not in got
+
+
 def test_marks_are_saves_and_log_spaced():
     assert all(m % M.CHECKPOINT_EVERY == 0 for m in P.MARKS)
     assert P.MARKS == sorted(set(P.MARKS)) and P.MARKS[0] == 1000 and P.MARKS[-1] == 60000 and 51000 in P.MARKS
