@@ -257,7 +257,7 @@ def stop_session(st, why, lose=False):
                     os.replace(resolved, os.path.join(HOME, "STOP_RESOLVED"))
                 return True
             log(f"stop ({why}): a pod of {NAME} is still up, or the API did not answer (try {i + 1} of {STOP_TRIES})")
-            time.sleep(min(10, TICK / 24))
+            time.sleep(min(30, TICK / 8))   # a terminated pod can stay listed a little: about a minute and a half in all
         stop_unresolved(st, why, tries=STOP_TRIES)
         log(f"STOP_UNRESOLVED: the stop of {NAME}'s pod ({why}) is not confirmed after {STOP_TRIES} tries. IT MAY STILL BE "
             f"BILLING. Stop it by hand: {stop_by_hand()}")
@@ -1701,7 +1701,26 @@ def store_send(st, jobs):
     if "STORE_OK" not in out:
         log(f"prepare: store config not written: {out.strip()[-120:]}")
         return False
-    if STORE["token_file"]:
+    if STORE["token_file"] and hasattr(T, "put_secret"):
+        # RunPod (30 Nov 2026): /content is the network volume, which outlives the pod, so the token goes straight into the
+        # pod's tmpfs on ssh's stdin (never through the volume), and the config is told where it is.
+        rc, where = T.put_secret(STORE["token_file"])
+        out = ""
+        if rc == 0:
+            rc, out = exec_py(
+                "import json, os\n"
+                f"dst, p = {where!r}, {STORE_CONFIG_VM!r}\n"
+                "ok = os.path.isfile(dst) and (os.stat(dst).st_mode & 0o077) == 0\n"
+                "cfg = json.load(open(p))\n"
+                "cfg['token_dir'], cfg['token_file'] = os.path.dirname(dst), dst\n"
+                "json.dump(cfg, open(p + '.tmp', 'w'), indent=1)\n"
+                "os.replace(p + '.tmp', p)\n"
+                "print('TOKEN_ADOPTED' if ok else 'TOKEN_NOT_PRIVATE')\n")
+        if rc != 0 or "TOKEN_ADOPTED" not in out:
+            store_forget_token("after a failed hand-over")
+            log("prepare: store token file not handed over; will retry")
+            return False
+    elif STORE["token_file"]:
         rc, _ = T.put(STORE["token_file"], STORE_TOKEN_VM, 300)
         out = ""
         if rc == 0:
@@ -2814,7 +2833,7 @@ BRING_HOME = (
     "import base64, glob, json, os\n"
     "c = '/content/chat'\n"
     "names = ['courier.log', 'boot.log', 'courier_status.json', 'store_inputs.json', 'COURIER_FENCED', 'COURIER_CAPPED',\n"
-    "         'COURIER_NOT_WHOLE', 'COURIER_CHECK_UNREAD', 'jobs.log', 'watch/watch.jsonl']\n"
+    "         'COURIER_NOT_WHOLE', 'COURIER_CHECK_UNREAD', 'jobs.log', 'watch/watch.jsonl', 'provider.json']\n"
     "names += sorted('store_restore/' + os.path.basename(p) for p in glob.glob(c + '/store_restore/*.json'))[:24]\n"
     "out = {{}}\n"
     "for n in names:\n"

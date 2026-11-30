@@ -291,6 +291,8 @@ def compat_pod(p):
     net = (p.get("mounts") or {}).get("network") if isinstance(p.get("mounts"), dict) else None
     vid = next((m.get("volumeId") for m in net or [] if isinstance(m, dict) and m.get("volumeId")), None)
     p.setdefault("networkVolumeId", vid)
+    # every mounted volume, which runpod_sweep.py also checks before it deletes one (GPT review, 30 Nov 2026)
+    p.setdefault("networkVolumeIds", [m.get("volumeId") for m in net or [] if isinstance(m, dict) and m.get("volumeId")])
     p.setdefault("networkVolume", {"id": vid} if vid else None)
     return p
 

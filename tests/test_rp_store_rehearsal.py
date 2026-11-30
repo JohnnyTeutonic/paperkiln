@@ -23,7 +23,7 @@ def test_the_training_job_is_the_stage_recipe_but_for_the_registered_differences
     for k in ("lr", "batch", "accum", "clip", "eval_windows", "gradmap_every", "seed", "optimizer", "precision", "attention_kernel"):
         assert spec["train"][k] == ref["train"][k], k
     assert spec["train"]["lr_schedule"] == dict(ref["train"]["lr_schedule"], warmup_steps=60)
-    assert (spec["train"]["steps"], spec["train"]["checkpoint_every"], spec["train"]["eval_every"]) == (600, 200, 200)
+    assert (spec["train"]["steps"], spec["train"]["checkpoint_every"], spec["train"]["eval_every"]) == (1200, 200, 200)
     assert spec["data"]["corpus"].endswith("rehearsal.main.ids") and spec["data"]["anneal"] == {
         "corpus": "/content/chat/data/rehearsal.tail.ids", "from_fraction": 0.5}
     assert spec["export"] == {"formats": ["safetensors"]} and spec["out_dir"] == "/content/chat/pt_rp"

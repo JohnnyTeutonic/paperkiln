@@ -15,9 +15,9 @@ rm -f /content/chat/jobs_vm.pid /content/chat/*.pid /content/chat/STATUS /conten
 # Resume uploads begun for the old pod are void: prepare() decides afresh what goes up, and a stale
 # checkpoint part here would be restored over the newer checkpoint the volume holds.
 find /content/chat/upload -mindepth 2 -maxdepth 2 -type f -delete 2>/dev/null || true
-# The store's token file (runner_multi.STORE_TOKEN_VM) lives on the volume for the seconds until the runner's next call
-# moves it to the pod's tmpfs; a pod lost in those seconds leaves it on the volume, which outlives the pod (30 Nov 2026).
-rm -f /content/chat/upload/store_token /content/chat/upload/store_token.*
+# The store's token never belongs on the volume, which outlives the pod: since 30 Nov 2026 the runner sends it straight to
+# the pod's tmpfs (runpod_transport.put_secret). A token file an older runner left here, or an rsync temporary, is removed.
+rm -f /content/chat/upload/store_token /content/chat/upload/store_token.* /content/chat/upload/.store_token.*
 # A build (and its clone) from another commit on this volume is never reused.
 if [ -d /content/pk/.git ]; then
   head=$(git -C /content/pk rev-parse HEAD 2>/dev/null || echo none)

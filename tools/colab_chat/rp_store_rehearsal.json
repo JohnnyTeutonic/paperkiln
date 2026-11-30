@@ -1,6 +1,6 @@
 {
- "_comment": "The store-backed runner's rehearsal on RunPod and the sm_89 throughput probe (AI_ML/transfer_programme/stage3a/RUNPOD_PORT.md, Claude Opus 5.5, 30 Nov 2026). One campaign a card (L4, RTX 4000 Ada, RTX 4090), each with its own --store-campaign: the store's start-up on a pod, 600 steps of Stage 3(a)'s D1 recipe on the store's small rehearsal corpus, a mark at step 200 pushed by the courier and fetched home from the store, the pod ended at the provider after step 400 and the replacement pod resuming from the store on the same volume, the final generation, the store's release from home, and the runner's clean-up. The throughput is read from the trainer's events. Not admitted: the launch gate is two reviews and a dated ruling line.",
- "_rehearsal": {"steps": 600, "checkpoint_every": 200, "mark": 200, "pod_loss_drill_step": 400, "last_main_step": 300, "first_tail_step": 301, "recipe_of": "tp_R1A.json pt_tp_R1A (D1, 16 rows of 1,024, bf16, flash, AdamW, state tokens k 4)", "differs_from_the_recipe": ["name", "data (main:corpus/rehearsal, tail from half the steps)", "train.steps 600", "train.eval_every 200", "train.checkpoint_every 200", "train.lr_schedule.warmup_steps 60", "export safetensors only", "out_dir"]},
+ "_comment": "The store-backed runner's rehearsal on RunPod and the sm_89 throughput probe (AI_ML/transfer_programme/stage3a/RUNPOD_PORT.md, Claude Opus 5.5, 30 Nov 2026). One campaign a card (L4, RTX 4000 Ada, RTX 4090), each with its own --store-campaign: the store's start-up on a pod, 1,200 steps of Stage 3(a)'s D1 recipe on the store's small rehearsal corpus, a mark at step 200 pushed by the courier and fetched home from the store, the pod ended at the provider after step 400 and the replacement pod resuming from the store on the same volume, the final generation, the store's release from home, and the runner's clean-up. The throughput is read from the trainer's events. Not admitted: the launch gate is two reviews and a dated ruling line.",
+ "_rehearsal": {"steps": 1200, "checkpoint_every": 200, "mark": 200, "pod_loss_drill_step": 400, "last_main_step": 600, "first_tail_step": 601, "recipe_of": "tp_R1A.json pt_tp_R1A (D1, 16 rows of 1,024, bf16, flash, AdamW, state tokens k 4)", "differs_from_the_recipe": ["name", "data (main:corpus/rehearsal, tail from half the steps)", "train.steps 1200", "train.eval_every 200", "train.checkpoint_every 200", "train.lr_schedule.warmup_steps 60", "export safetensors only", "out_dir"]},
  "store_push_cap_gb": 10,
  "store_release_every_min": 20,
  "store_release_grace_s": 600,
@@ -27,7 +27,7 @@
     "data": {"corpus": "/content/chat/data/rehearsal.main.ids", "vocab": "/content/chat/upload/vocab_llama3_bpe.gguf",
              "vocab_cap": 16384, "T": 1024, "max_tokens": 0,
              "anneal": {"corpus": "/content/chat/data/rehearsal.tail.ids", "from_fraction": 0.5}},
-    "train": {"steps": 600, "lr": 0.0005, "batch": 8, "accum": 2, "clip": 1.0, "eval_every": 200, "eval_windows": 32,
+    "train": {"steps": 1200, "lr": 0.0005, "batch": 8, "accum": 2, "clip": 1.0, "eval_every": 200, "eval_windows": 32,
               "checkpoint_every": 200, "gradmap_every": 0, "seed": 1, "optimizer": "adamw", "precision": "bf16",
               "attention_kernel": "flash", "lr_schedule": {"warmup_steps": 60, "decay": "cosine", "min_lr_frac": 0.1}},
     "export": {"formats": ["safetensors"]},

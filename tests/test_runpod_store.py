@@ -62,6 +62,7 @@ runpod_transport.PRELUDE = os.environ["FAKE_RP_PRELUDE"]
 runpod_transport.time = types.SimpleNamespace(time=time.time, monotonic=time.monotonic, strftime=time.strftime,
                                               gmtime=time.gmtime, sleep=lambda s: None)
 rm.TICK = 0
+runpod_transport.AMBIGUOUS_WAIT_S = float(os.environ.get("FAKE_AMBIGUOUS_WAIT_S", "2"))
 after = int(os.environ.get("FAKE_DEADLINE_AFTER_STATUS", "0"))
 if after:   # the deadline passes while a pod is up: after that many status reads the transport's deadline is behind it
     real_status, seen = rm.vm_status, []
@@ -163,10 +164,17 @@ def drill_jobs():
 
 def test_the_store_runs_on_runpod_end_to_end_through_a_lost_pod(tmp_path):
     work = tmp_path
-    p, env = run(work, jobs=drill_jobs(), extra=["--store-first-start"])
+    p, env = run(work, jobs=drill_jobs(), extra=["--store-first-start", "--store-release-storage", "--store-release-grace-s", "600"],
+                 more_env={"FAKE_VM_LEDGER_AGE_S": "7200"})
     log, lines = log_of(work), lines_of(work)
     assert p.returncode == 0, (p.stderr[-3000:], log[-3000:])
     state = state_of(work)
+    # The store's release from home at the campaign's end ran and is recorded, after the pod's confirmed stop.
+    assert state.get("store_release_final_done") and not state.get("store_release_final_owed"), log[-3000:]
+    # The token went straight into the pod's tmpfs on ssh's stdin, once a launch; never through the volume.
+    sent = [json.loads(ln) for ln in (work / "fake" / "secrets.log").read_text().splitlines()]
+    assert [s["to"] for s in sent] == [str(work / "shm" / "token")] * 2
+    assert "store_token" not in (work / "fake" / "calls.log").read_text()
     R = state["runpod"]
     # Two pods on one volume: the drill ended the first at the provider, the second resumed from the store.
     assert state["launches"] == 2 and state["campaign_home"] is True
@@ -212,8 +220,8 @@ def test_the_store_runs_on_runpod_end_to_end_through_a_lost_pod(tmp_path):
     texts = [log, json.dumps(state), (work / "fake" / "api.log").read_text(), vm_log, p.stdout, p.stderr,
              (work / "fake" / "calls.log").read_text()]
     assert not [t for t in texts if TOKEN in t]
-    held = [str(q) for q in [*(work / "fake" / "vm").rglob("*"), *(work / "shm").rglob("*")] if q.is_file()
-            and q.stat().st_size < 4096 and TOKEN.encode() in q.read_bytes()]
+    held = [str(q) for q in [*(work / "fake" / "vm").rglob("*"), *(work / "shm").rglob("*"), *(work / "state").rglob("*"),
+                             *(work / "art").rglob("*")] if q.is_file() and TOKEN.encode() in q.read_bytes()]
     assert held == []
     # The replacement pod's prelude cleared what the lost pod left on the volume (pid files, STATUS), as a real one would.
     assert "prelude done (fake: no packages, no GPU)" in log
@@ -246,6 +254,36 @@ def test_a_stop_runpod_does_not_confirm_is_unresolved_and_the_volume_is_kept(tmp
     assert state["runpod"]["volume"]["id"] == "fakevol1" and state["runpod"]["pod"]["id"] == "fakepod1"
     # the token was still taken off the pod before the stop was tried
     assert "store: courier ended and token removed from the VM (before the session stops)" in lines
+
+
+def test_a_create_whose_answer_is_lost_leaves_no_second_pod_and_its_pod_is_ended_and_paid_for(tmp_path):
+    """RunPod makes the pod and its answer is lost (a 502). The runner records no id, so the pod gets no prelude, no boot and
+    no token. It is found by name: no create is sent while it is up, the next stop ends it, and it enters the ledger."""
+    work = tmp_path
+    p, _ = run(work, {"rp_create_lost": 1}, extra=["--store-first-start"])
+    log = log_of(work)
+    assert p.returncode == 0, (p.stderr[-2000:], log[-2000:])
+    state = state_of(work)
+    calls = api_calls(work)
+    creates = [c for c in calls if c["method"] == "POST" and c["path"] == "/v2/pods"]
+    assert len(creates) == 2 and all(c["live_pods"] == 0 for c in creates)      # never one beside a live pod of the campaign
+    led = state["runpod"]["ledger"]["pods"]
+    lost = [e for e in led if e.get("unrecorded")]
+    assert [e["id"] for e in lost] == ["fakepod1"] and lost[0]["stop"] and lost[0]["usd_per_hr"] == 0.69
+    assert "pod fakepod1 under pk-rp-store, unrecorded (a lost create answer), terminated and entered in the ledger" in log
+    assert [e["id"] for e in led if not e.get("unrecorded")] == ["fakepod2"] and state["campaign_home"] is True
+    assert len((work / "fake" / "secrets.log").read_text().splitlines()) == 1     # the token went to fakepod2 only
+    assert "ambiguous_create" not in state["runpod"]
+
+
+def test_a_terminated_pod_that_stays_listed_a_while_is_still_a_confirmed_stop(tmp_path):
+    work = tmp_path
+    p, _ = run(work, {"rp_linger": 2}, extra=["--store-first-start"])
+    lines = lines_of(work)
+    assert p.returncode == 0, (p.stderr[-2000:], log_of(work)[-2000:])
+    assert not (work / "state" / "STOP_UNRESOLVED").exists() and lines[-1] == "session stopped; runner exiting"
+    assert any("is still up, or the API did not answer (try 1 of 3)" in ln for ln in lines)
+    assert state_of(work)["runpod"]["volume"] is None
 
 
 @pytest.mark.parametrize("window", [True, False])

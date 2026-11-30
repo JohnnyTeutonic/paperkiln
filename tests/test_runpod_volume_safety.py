@@ -92,6 +92,8 @@ def test_failed_provider_creates_keep_used_volume_on_same_dc(setup, monkeypatch,
         attempted.append((body["dataCenterIds"], body["networkVolumeId"]))
         raise rt.api.RunPodError("no stock")
     monkeypatch.setattr(rt.api, "create_pod", no_stock)
+    monkeypatch.setattr(rt, "AMBIGUOUS_WAIT_S", 0)   # each failed create may have made a pod; the wait after it is not this test's
+    monkeypatch.setattr(rt.api, "list_pods", lambda: [])
     for _ in range(4):
         assert transport.create(state)[0] == 1
     assert attempted == [(["A"], "old")] * 4
