@@ -67,7 +67,10 @@ def spec(upload, packet, out_dir, batch, steps, seed, keep, clip=1e9, export=Fal
         s["data"]["keep_zero_loss_rows"] = True
     else:
         s["data"].pop("keep_zero_loss_rows", None)
-    s["train"].update({"steps": steps, "batch": batch, "clip": clip, "eval_every": 100000, "checkpoint_every": 100000})
+    # one evaluation at the last step: its event's eval_device is the trainer's own evidence that it ran on the device
+    # (evaluation draws from its own stream and changes no training draw)
+    s["train"].update({"steps": steps, "batch": batch, "clip": clip, "eval_every": steps, "eval_examples": 2,
+                       "checkpoint_every": 100000})
     s["export"] = {"formats": ["safetensors"] if export else []}
     s["out_dir"] = out_dir
     if TINY:            # a home dry run of this script's logic on CPU only: tiny dimensions, no start weights
@@ -103,6 +106,16 @@ def steps_ok(r, n, hashes=None):
 
 def losses(r):
     return [e["loss"] for e in r["ev"] if e.get("event") == "step"]
+
+
+def data_tokens(r):
+    d = [e for e in r["ev"] if e.get("event") == "data"]
+    return d[0].get("tokens") if len(d) == 1 else None
+
+
+def on_device(r):
+    ev = [e for e in r["ev"] if e.get("event") == "eval"]
+    return bool(ev) and all(e.get("eval_device") is True for e in ev)
 
 
 def kept(r):
@@ -253,9 +266,12 @@ def main(argv=None):
             why.append(f"{k}: exit {r['rc']}, or not steps 1 to {r['steps']} with finite losses and the replayed draws: "
                        f"{r['err'][-200:]}")
     want_kept = {"A": pf["pads_a"], "Arep": pf["pads_a"], "B": 0, "B2": 0, "A3": 0}
+    pkt_of = {"A": "pf_a.jsonl", "Arep": "pf_a.jsonl", "B": "pf_b.jsonl", "B2": "pf_b2.jsonl", "A3": "pf_a3.jsonl"}
     for k, n in want_kept.items():
         if kept(runs[k]) != n:
             why.append(f"{k}: the trainer kept {kept(runs[k])} zero-loss rows, not {n}")
+        if data_tokens(runs[k]) != pf["targets"][pkt_of[k]]:
+            why.append(f"{k}: the trainer loaded {data_tokens(runs[k])} targets, not {pf['targets'][pkt_of[k]]}")
     try:
         g = {k: {t: grads(runs[k]["dir"], t) for t in range(1, runs[k]["steps"] + 1)} for k in runs}
         ab = max(worst_rel(g["A"][t], g["B"][t]) for t in (1, 2))
@@ -283,6 +299,8 @@ def main(argv=None):
             why2.append(f"upd {name}: exit {up[name]['rc']} or not two finite replayed steps: {up[name]['err'][-200:]}")
         if kept(up[name]) != (pf["pads_a"] if name == "A" else 0):
             why2.append(f"upd {name}: the trainer kept {kept(up[name])} zero-loss rows")
+        if data_tokens(up[name]) != pf["targets"][packet]:
+            why2.append(f"upd {name}: the trainer loaded {data_tokens(up[name])} targets, not {pf['targets'][packet]}")
     try:
         if TINY:      # no start weights in a dry run: the start is a learning-rate-0 run's export at the same seed
             d0 = os.path.join(a.out, "upd_W0")
@@ -306,6 +324,7 @@ def main(argv=None):
     rec["a2_pass"], rec["a2_why"] = not why2, why2
     # (b) the flag off against c5295cd1
     why_b = []
+    trace_out = {}
     try:
         if a.ref_bin:
             ref, full = a.ref_bin, None
@@ -314,7 +333,7 @@ def main(argv=None):
         rec["ref_bin"], rec["ref_bin_sha256"], rec["ref_commit"] = ref, sha(ref), full
         if rec["ref_bin_sha256"] == rec["bin_sha256"]:
             why_b.append("the reference binary is the build under test")
-        out = {}
+        out = trace_out
         for name, binary in (("new", a.bin), ("ref", ref)):
             d = os.path.join(a.out, f"trace_{name}")
             batch = 2 if TINY else 16
@@ -334,6 +353,7 @@ def main(argv=None):
                     "draws_replayed": hn == want_hb, "loader_events_equal": lo == lr2, "loader_events": lo}
         ev_ok = (len(lo) == 2 and [e.get("event") for e in lo] == ["data", "state_tokens"] and
                  lo[0].get("examples") == pf["trace_rows_flag_off"] and
+                 lo[0].get("tokens") == pf["targets"]["pf_trace.jsonl (flag off)"] and
                  lo[1].get("rows_dropped_over_T") == len(pf["trace_pad_positions"]))
         if not (diff <= PARITY and hn == hr == want_hb and ev_ok and lo == lr2):
             why_b.append(f"(b): loss difference {diff} nats, or the draws, or the loader's events, differ or are missing")
@@ -343,8 +363,12 @@ def main(argv=None):
     # positive evidence of the launch path: a CUDA build of the trainer on an A40, against the resolved c5295cd1
     cache = os.path.join(os.path.dirname(a.bin), "CMakeCache.txt")
     rec["bin_cuda_build"] = os.path.exists(cache) and "MICROTORCH_CUDA:BOOL=ON" in open(cache).read()
-    rec["launch_path"] = bool(rec["bin_cuda_build"] and "A40" in (rec["gpu"] or "") and len(rec.get("ref_commit") or "") == 40
-                              and rec["ref_commit"].startswith(REF_COMMIT) and not TINY)
+    # the trainer's own evidence that every run of the build under test ran on the device
+    tested = list(runs.values()) + [r for k, r in up.items() if k != "W0"] + ([trace_out["new"]] if "new" in trace_out else [])
+    rec["runs_on_device"] = bool(tested) and all(on_device(r) for r in tested)
+    rec["launch_path"] = bool(rec["bin_cuda_build"] and rec["runs_on_device"] and "A40" in (rec["gpu"] or "") and
+                              len(rec.get("ref_commit") or "") == 40 and rec["ref_commit"].startswith(REF_COMMIT)
+                              and not TINY)
     rec["pass"] = rec["a_pass"] and rec["a2_pass"] and rec["b_pass"] and rec["launch_path"]
     tmp = os.path.join(a.out, "preflight.json.tmp")
     with open(tmp, "w") as f:
