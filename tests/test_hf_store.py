@@ -1697,6 +1697,8 @@ def test_a_scoped_release_never_touches_another_campaigns_objects_and_waits_two_
         assert hf_store.main(["release", "--config", str(cfg), "--grace", "600", "--scope", "ckpt-A", "--scope", "ckpt-A2"]) == 0
         with pytest.raises(SystemExit, match="never scoped"):
             hf_store.main(["release", "--config", str(cfg), "--orphans", "--scope", "ckpt-A"])
+        with pytest.raises(SystemExit, match="at least 7200"):   # unscoped: never under the shared grace
+            hf_store.main(["release", "--config", str(cfg), "--grace", "600"])
     finally:
         hf_store.Store.release_report = real
     assert seen == [["ckpt-A", "ckpt-A2"]]

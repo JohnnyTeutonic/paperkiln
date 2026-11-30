@@ -1784,7 +1784,7 @@ def test_a_timed_release_that_did_not_run_is_tried_again_soon_and_a_lost_measure
     a measurement that did not reach the VM is kept and sent again at each tick."""
     rm = load_runner(tmp_path / "home")
     clock = rm.time = FakeTime()
-    rm.STORE = {"reclaim": True, "release_every_min": 120, "release_grace_s": 7200, "call_limit": 300, "mark_ns": "", "branch_suffix": ""}
+    rm.STORE = {"reclaim": True, "own_branches": ["ckpt-N"], "release_every_min": 120, "release_grace_s": 7200, "call_limit": 300, "mark_ns": "", "branch_suffix": ""}
     answers, asked, vm_ok, sent = [], [], [True], []
 
     class Store:
@@ -1902,7 +1902,7 @@ def test_three_runners_whose_timers_start_together_all_release_and_no_arm_reache
             self.k, self.name, self.steps, self.pushed, self.base, self.peak, self.gen_bytes = k, name, [], 0, 0, 0, 0
             self.rm = load_runner(tmp_path / name)
             self.rm.time, self.rm.NAME = clock, f"pk-{name}"
-            self.rm.STORE = {"reclaim": True, "release_every_min": 120, "release_grace_s": 7200, "call_limit": 300, "mark_ns": "",
+            self.rm.STORE = {"reclaim": True, "own_branches": ["ckpt-N"], "release_every_min": 120, "release_grace_s": 7200, "call_limit": 300, "mark_ns": "",
                              "branch_suffix": "", "repo": "someone/base2-store", "repo_type": "dataset", "token_file": str(tok)}
             self.st, self.jobs = St(), [{"name": f"pt_{name}", "store_branch": f"ckpt-{name}", "spec": {}}]
             budget = hf_store.CommitBudget(12, str(tmp_path / name / "store_commits.json"), clock=clock.time)
@@ -2099,7 +2099,7 @@ def test_a_round_of_the_ends_release_is_counted_before_it_is_made(tmp_path, kind
     def start(home, state, die=False):
         rm = load_runner(tmp_path / home)
         rm.time = FakeTime()
-        rm.STORE = {"reclaim": True, "release_every_min": 120, "release_grace_s": 7200, "call_limit": 300, "mark_ns": "",
+        rm.STORE = {"reclaim": True, "own_branches": ["ckpt-N"], "release_every_min": 120, "release_grace_s": 7200, "call_limit": 300, "mark_ns": "",
                     "branch_suffix": "", "repo": "dir:x", "repo_type": "dataset", "token_file": None}
         rm.store_open = lambda jobs: Store()
 
@@ -2153,7 +2153,7 @@ def test_a_final_round_that_fails_after_its_lock_is_counted_and_given_five_minut
 
     rm = load_runner(tmp_path / "home")
     clock = rm.time = FakeTime()
-    rm.STORE = {"reclaim": True, "release_every_min": 120, "release_grace_s": 7200, "call_limit": 300, "mark_ns": "",
+    rm.STORE = {"reclaim": True, "own_branches": ["ckpt-N"], "release_every_min": 120, "release_grace_s": 7200, "call_limit": 300, "mark_ns": "",
                 "branch_suffix": "", "repo": "dir:x", "repo_type": "dataset", "token_file": None}
     rm.store_open = lambda jobs: Store()
     rm.store_call = lambda fn, limit=None: fn()
@@ -2173,7 +2173,7 @@ def test_a_final_round_that_fails_after_its_lock_is_counted_and_given_five_minut
     # Held through the whole wait: nothing is counted, and the folder's allowance is whole for its next start.
     rm = load_runner(tmp_path / "home2")
     clock = rm.time = FakeTime()
-    rm.STORE = {"reclaim": True, "release_every_min": 120, "release_grace_s": 7200, "call_limit": 300, "mark_ns": "",
+    rm.STORE = {"reclaim": True, "own_branches": ["ckpt-N"], "release_every_min": 120, "release_grace_s": 7200, "call_limit": 300, "mark_ns": "",
                 "branch_suffix": "", "repo": "dir:x", "repo_type": "dataset", "token_file": None}
     rm.store_open = lambda jobs: Store()
     rm.store_call = lambda fn, limit=None: fn()
@@ -2418,7 +2418,7 @@ def test_the_ends_release_starts_no_call_it_cannot_finish_and_counts_no_round_th
 
     rm = load_runner(tmp_path / "home")
     clock = rm.time = FakeTime()
-    rm.STORE = {"reclaim": True, "release_every_min": 60, "release_grace_s": 7200, "call_limit": 300, "mark_ns": "",
+    rm.STORE = {"reclaim": True, "own_branches": ["ckpt-N"], "release_every_min": 60, "release_grace_s": 7200, "call_limit": 300, "mark_ns": "",
                 "branch_suffix": "", "repo": "dir:x", "repo_type": "dataset", "token_file": None}
     store = Store()
     rm.store_open = lambda jobs: store
@@ -2475,7 +2475,7 @@ def test_a_final_round_that_sent_its_lock_and_was_ended_before_it_returned_is_co
     mark before the lock's send."""
     import time
     rm = load_runner(tmp_path / "home")
-    rm.STORE = {"reclaim": True, "release_every_min": 60, "release_grace_s": 7200, "call_limit": 300, "mark_ns": "",
+    rm.STORE = {"reclaim": True, "own_branches": ["ckpt-N"], "release_every_min": 60, "release_grace_s": 7200, "call_limit": 300, "mark_ns": "",
                 "branch_suffix": "", "repo": f"dir:{tmp_path / 'store'}", "repo_type": "dataset", "token_file": None}
     store = hf_store.open_store({"repo": f"dir:{tmp_path / 'store'}"}, delay=0)
     real_unlock = store._unlock
@@ -2957,7 +2957,7 @@ def test_a_capped_arms_release_that_never_runs_halts_by_name_and_a_held_one_wait
     up none of the six."""
     rm = load_runner(tmp_path / "home")
     clock = rm.time = FakeTime()
-    rm.STORE = {"push_cap_bytes": 1000, "reclaim": True, "release_grace_s": 7200, "repo": "dir:x", "repo_type": "dataset",
+    rm.STORE = {"push_cap_bytes": 1000, "reclaim": True, "own_branches": ["ckpt-N"], "release_grace_s": 7200, "repo": "dir:x", "repo_type": "dataset",
                 "token_file": "/t", "mark_ns": "", "branch_suffix": ""}
     outs = iter(["held"] * 30 + ["failed", "ledgers", "held", "failed", "refused", "failed", "failed"])
     tries = []
@@ -3002,7 +3002,7 @@ def test_a_capped_arms_release_held_six_hours_halts_by_name(tmp_path):
     halts STORE_CAP_RELEASE_HELD with the by-hand release."""
     rm = load_runner(tmp_path / "home")
     clock = rm.time = FakeTime()
-    rm.STORE = {"push_cap_bytes": 1000, "reclaim": True, "release_grace_s": 7200, "repo": "dir:x", "repo_type": "dataset",
+    rm.STORE = {"push_cap_bytes": 1000, "reclaim": True, "own_branches": ["ckpt-N"], "release_grace_s": 7200, "repo": "dir:x", "repo_type": "dataset",
                 "token_file": "/t", "mark_ns": "", "branch_suffix": ""}
     rm.store_release = lambda st, jobs, force=False, **k: "held"
     st, jobs = St(), [{"name": "pt", "spec": {}}]

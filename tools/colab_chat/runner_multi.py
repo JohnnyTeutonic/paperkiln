@@ -2830,7 +2830,8 @@ def store_by_hand(st, note=""):
             f"left behind holds the by-hand command too, for up to 30 minutes from that round)")
     except Exception as e:  # noqa: BLE001
         log(f"store: THE RELEASE AT THE CAMPAIGN'S END DID NOT RUN, and its by-hand config could not be written "
-            f"({type(e).__name__}); by hand: hf_store.py release, with a config that names the repo and the token file")
+            f"({type(e).__name__}); by hand: hf_store.py release, with a config that names the repo and the token file, "
+            f"and --scope with each of this campaign's own branches ({', '.join((STORE or {}).get('own_branches') or []) or 'not known: read the jobs file'})")
 
 
 def store_commit_stat(jobs):

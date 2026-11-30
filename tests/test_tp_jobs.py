@@ -96,8 +96,9 @@ def test_trainer_is_the_ladders():
     # The RunPod port (claude/runpod-store-port, Stage 3(a) RUNPOD_PORT.md): the runner, its RunPod transport, client, sweep
     # and prelude, their tests and the rehearsal's jobs file; no trainer source among them.
     port = {f"tools/colab_chat/{f}" for f in ("runner_multi.py", "runpod_transport.py", "runpod_api.py", "runpod_sweep.py",
-                                              "runpod_prelude.sh", "rp_store_rehearsal.json")} \
+                                              "runpod_prelude.sh", "rp_store_rehearsal.json", "hf_store.py")} \
         | {f"tests/{f}" for f in ("test_runpod_api_v2.py", "test_runpod_backend.py", "test_runpod_sweep_volume_safety.py",
                                   "test_runpod_volume_safety.py", "test_runpod_store.py", "test_rp_store_rehearsal.py",
-                                  "test_tp_jobs.py", "runner_multi_equiv/fakecolab.py", "runner_multi_equiv/fakerunpod.py")}
+                                  "test_tp_jobs.py", "runner_multi_equiv/fakecolab.py", "runner_multi_equiv/fakerunpod.py",
+                                  "test_hf_store.py", "test_runner_store.py")}   # and the store release's scope (30 Nov 2026)
     assert all((s == "A" and p in own) or (s in ("A", "M") and p in port) for s, p in rows), rows

@@ -1629,20 +1629,24 @@ class Store:
                         dead[id(o)] = (o, o.get("bytes"))
             if dead:
                 self.b.delete_lfs([o for o, _ in dead.values()])
-            done = dict(finished)
+            merged = dict(finished)
             if scoped is not None and RELEASED in trees.get("main", {}):
                 # a scoped release says only what it finished; another campaign's list, which its own branch's next save
-                # acts on, is carried over as it was (review of 30 Nov 2026), never dropped
-                with tempfile.TemporaryDirectory(prefix="store_released.") as tmp:
-                    p = os.path.join(tmp, "r")
-                    self.b.fetch("main", RELEASED, p, rev=heads["main"])
-                    try:
-                        prev = json.load(open(p))
-                    except ValueError:
-                        prev = {}
+                # acts on, is carried over as it was (reviews of 30 Nov 2026), never dropped. A list that cannot be read
+                # leaves the file as it is (done None: the unlock writes nothing); a malformed entry is not carried.
+                try:
+                    with tempfile.TemporaryDirectory(prefix="store_released.") as tmp:
+                        p = os.path.join(tmp, "r")
+                        self.b.fetch("main", RELEASED, p, rev=heads["main"])
+                        with open(p, encoding="utf-8") as f:
+                            prev = json.load(f)
+                except (OSError, ValueError, StoreError):
+                    prev, merged = None, None
                 for br, steps in (prev if isinstance(prev, dict) else {}).items():
-                    if br not in scoped and isinstance(steps, list):
-                        done.setdefault(br, steps)
+                    if merged is not None and br not in scoped and isinstance(steps, list) and steps \
+                            and all(isinstance(s, int) and not isinstance(s, bool) for s in steps):
+                        merged.setdefault(br, steps)
+            done = merged
             left = [o for o in objs if id(o) not in dead]
             left_orphans = [o for o in orphan if id(o) not in dead]
             unknown = sum(1 for o in left if o.get("bytes") is None)
@@ -2114,6 +2118,9 @@ def main(argv=None):
                                "removed": store.prune(a.branch, a.keep, verified=good)})
         if a.scope and a.orphans:
             raise SystemExit("--orphans deletes objects no ledger names, whoever pushed them: it is never scoped")
+        if not a.scope and a.grace < SHARED_GRACE_S:
+            raise SystemExit(f"an unscoped release acts on every campaign's ledgers: its --grace is at least {SHARED_GRACE_S:.0f} "
+                             "s (give --scope with the releasing campaign's branches for a shorter one)")
         r = store.release_report(a.owner, grace=a.grace, orphans=a.orphans, scope=a.scope)
         return json.dumps({"released": None if r["held"] else r["objects"], "bytes": r["bytes"],
                            "stored_bytes": r.get("stored_bytes"), "orphan_bytes": r.get("orphan_bytes"),
