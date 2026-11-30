@@ -177,8 +177,10 @@ def upd_rel(wa, wb, w0):
         db = wb[k] - (w0[k] if w0 is not None else 0.0)
         if not (np.isfinite(da).all() and np.isfinite(db).all()):
             return float("inf")
-        na = float(np.linalg.norm(da))
+        na, nb = float(np.linalg.norm(da)), float(np.linalg.norm(db))
         if na == 0.0:
+            if nb != 0.0:                 # one run moved a tensor the other did not: never skipped
+                return float("inf")
             continue
         w = max(w, float(np.linalg.norm(da - db)) / na)
     return w
@@ -265,9 +267,9 @@ def main(argv=None):
         rec["a"] = {"grad_worst_relative": ab, "repeat_worst_relative": rep, "loss_worst_relative": lrel,
                     "power_one_row_changed": p_row, "power_supervised_pad": p_pad, "losses_pads_in": la,
                     "losses_pads_removed": lb}
-        if not (ab <= GRAD_TOL and lrel <= LOSS_TOL and finite(p_row) and p_row > POWER_MIN and finite(p_pad)
-                and p_pad > POWER_MIN):
-            why.append(f"(a): grad {ab}, loss {lrel}, power {p_row} and {p_pad}")
+        if not (ab <= GRAD_TOL and lrel <= LOSS_TOL and finite(rep) and rep <= GRAD_TOL and finite(p_row)
+                and p_row > POWER_MIN and finite(p_pad) and p_pad > POWER_MIN):
+            why.append(f"(a): grad {ab}, loss {lrel}, repeat {rep}, power {p_row} and {p_pad}")
     except Exception as e:  # noqa: BLE001
         why.append(f"(a): {type(e).__name__}: {e}")
     rec["a_pass"], rec["a_why"] = not why, why
@@ -279,6 +281,8 @@ def main(argv=None):
         up[name] = run(a.bin, spec(a.upload, packet, os.path.join(d, "out"), batch, 2, seed, True, clip=1.0, export=True), d)
         if not steps_ok(up[name], 2, pf["fnv_a"] if name == "A" else pf["fnv_b"]):
             why2.append(f"upd {name}: exit {up[name]['rc']} or not two finite replayed steps: {up[name]['err'][-200:]}")
+        if kept(up[name]) != (pf["pads_a"] if name == "A" else 0):
+            why2.append(f"upd {name}: the trainer kept {kept(up[name])} zero-loss rows")
     try:
         if TINY:      # no start weights in a dry run: the start is a learning-rate-0 run's export at the same seed
             d0 = os.path.join(a.out, "upd_W0")
@@ -325,14 +329,23 @@ def main(argv=None):
               if e.get("event") in ("data", "state_tokens")]
         lr2 = [{k: v for k, v in e.items() if k != "wall_seconds"} for e in out["ref"]["ev"]
                if e.get("event") in ("data", "state_tokens")]
+        want_hb = pf["fnv_trace_off_b2" if TINY else "fnv_trace_off_b16"]
         rec["b"] = {"losses_new": ln, "losses_ref": lr_, "worst_abs_nats": diff, "draws_equal": hn == hr,
-                    "loader_events_equal": lo == lr2, "loader_events": lo}
-        if not (diff <= PARITY and hn == hr and len(hn) == 3 and len(lo) == 2 and lo == lr2):
-            why_b.append(f"(b): loss difference {diff} nats, or draws or loader events differ or are missing")
+                    "draws_replayed": hn == want_hb, "loader_events_equal": lo == lr2, "loader_events": lo}
+        ev_ok = (len(lo) == 2 and [e.get("event") for e in lo] == ["data", "state_tokens"] and
+                 lo[0].get("examples") == pf["trace_rows_flag_off"] and
+                 lo[1].get("rows_dropped_over_T") == len(pf["trace_pad_positions"]))
+        if not (diff <= PARITY and hn == hr == want_hb and ev_ok and lo == lr2):
+            why_b.append(f"(b): loss difference {diff} nats, or the draws, or the loader's events, differ or are missing")
     except Exception as e:  # noqa: BLE001
         why_b.append(f"(b): {type(e).__name__}: {e}")
     rec["b_pass"], rec["b_why"] = not why_b, why_b
-    rec["pass"] = rec["a_pass"] and rec["a2_pass"] and rec["b_pass"] and not TINY
+    # positive evidence of the launch path: a CUDA build of the trainer on an A40, against the resolved c5295cd1
+    cache = os.path.join(os.path.dirname(a.bin), "CMakeCache.txt")
+    rec["bin_cuda_build"] = os.path.exists(cache) and "MICROTORCH_CUDA:BOOL=ON" in open(cache).read()
+    rec["launch_path"] = bool(rec["bin_cuda_build"] and "A40" in (rec["gpu"] or "") and len(rec.get("ref_commit") or "") == 40
+                              and rec["ref_commit"].startswith(REF_COMMIT) and not TINY)
+    rec["pass"] = rec["a_pass"] and rec["a2_pass"] and rec["b_pass"] and rec["launch_path"]
     tmp = os.path.join(a.out, "preflight.json.tmp")
     with open(tmp, "w") as f:
         json.dump(rec, f, indent=1)
