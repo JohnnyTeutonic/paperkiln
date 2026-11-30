@@ -73,6 +73,14 @@ A campaign without the option makes exactly the calls it made before (tests/test
 
 Stops (12 Nov 2026). Every Colab stop's return code is read and a failed one tried again; a stop that is not
 confirmed writes STATE/STOP_UNRESOLVED, naming the session, creates no session beside it, and the runner exits 4.
+
+The store on RunPod (30 Nov 2026). --ckpt-store hf with --backend runpod: RunPod's REST v2 client (runpod_api.py), and
+the store's rules read RunPod where they read the Colab listing. A stop is confirmed by runpod_transport.absent() (no pod
+of the campaign on the account, the recorded one's GET says it is gone), tried STOP_TRIES times, else STOP_UNRESOLVED and
+exit 4, as on Colab; no pod is created while absent() is False. A folder that is home takes the clean-up path of a start
+on a folder that is home (no pod rented; a pod an earlier runner left is stopped; the store's release that is owed is
+paid). The volume is released only after a confirmed stop. The clean-up at the runner's end runs in a bounded window past
+the deadline and the cap (runpod_transport.cleanup()). A create RunPod rejects is logged as a fault, not a shortage.
 """
 from __future__ import annotations
 
@@ -233,8 +241,27 @@ def stop_session(st, why, lose=False):
     made again."""
     call = T.lose_pod if lose else T.stop
     if getattr(T, "backend", None) != "colab":
-        call(st)
-        return True
+        if not STORE or not hasattr(T, "absent"):
+            call(st)
+            return True
+        # RunPod with the store (30 Nov 2026): a stop is confirmed as Colab's is, by positive evidence that nothing of the
+        # campaign is up (T.absent(): the account's pod list and the recorded pod's own GET), tried STOP_TRIES times.
+        for i in range(STOP_TRIES):
+            try:
+                call(st)
+            except Exception as e:  # noqa: BLE001 a provider failure is a stop not made; absent() decides
+                log(f"stop ({why}) raised {type(e).__name__}: {e}")
+            if T.absent():
+                resolved = os.path.join(HOME, "STOP_UNRESOLVED")
+                if os.path.exists(resolved):
+                    os.replace(resolved, os.path.join(HOME, "STOP_RESOLVED"))
+                return True
+            log(f"stop ({why}): a pod of {NAME} is still up, or the API did not answer (try {i + 1} of {STOP_TRIES})")
+            time.sleep(min(10, TICK / 24))
+        stop_unresolved(st, why, tries=STOP_TRIES)
+        log(f"STOP_UNRESOLVED: the stop of {NAME}'s pod ({why}) is not confirmed after {STOP_TRIES} tries. IT MAY STILL BE "
+            f"BILLING. Stop it by hand: {stop_by_hand()}")
+        return False
     rc = None
     for i in range(STOP_TRIES):
         res = call(st)
@@ -270,6 +297,10 @@ def stop_session(st, why, lose=False):
 
 def stop_by_hand():
     """The by-hand stop, with the adopt step for a session the CLI's local store has lost."""
+    if getattr(T, "backend", "colab") == "runpod":
+        return (f"python3 tools/colab_chat/runpod_api.py status lists the account's pods; terminate every pod named {NAME} "
+                "(RunPod's console, or runpod_sweep.py once this runner has exited: it ends every pod no live runner owns), "
+                "then check the list again")
     return (f"colab stop -s {NAME}; if it says the session was not found while `colab sessions` still lists [{NAME}], "
             f"adopt it first ({COLPY} {ADOPT} --adopt ENDPOINT={NAME}, with the endpoint that line shows) and stop it "
             "again; then check the listing")
@@ -1005,8 +1036,12 @@ def launch(st, commit, jobs_rel, jobs, uploads):
         # below cannot leave a paid create uncounted. It is given back only when the create definitely failed.
         store_noprog_launched(st, jobs)
     rc, out = T.create(st)
-    if rc != 0:
+    if rc == 2 and getattr(T, "backend", "") == "runpod":   # RunPod refused the create request itself (runpod_api.Rejected)
+        log(f"create FAILED, request rejected by RunPod: {out.strip()[:900]}; the same request is sent again next tick, "
+            "so read it before then")
+    elif rc != 0:
         log(f"no {T.gpu} ({out.strip()[-120:]}); retry later")
+    if rc != 0:
         if STORE:
             if rc != 124 and hasattr(T, "absent") and stop_listing_agrees():
                 store_noprog_launched(st, jobs, -1)
@@ -2615,9 +2650,9 @@ def store_release_debt(st):
 def store_release_owed(st, jobs, stopped=True):
     """The release at the campaign's end, when it is still owed at the runner's end: because its first attempt, made
     in the loop BEFORE the session was stopped, did not run; or because an earlier runner died before or during it
-    or before recording it (main() comes here without creating a session). NOT COVERED: a RunPod runner started on a
-    state folder that is home exits earlier, at main()'s "every job is home; nothing to run", and pays no debt; the
-    start-up path is Colab's.
+    or before recording it (main() comes here without creating a session). A RunPod runner with the store started on a
+    state folder that is home comes here as a Colab one does (30 Nov 2026; before then it exited at main()'s "every job
+    is home; nothing to run" and paid no debt).
 
     stopped=True (the session's stop is confirmed, so the wait bills nothing): it is tried now and then every
     STORE_FINAL_RELEASE_NAP_S seconds, for STORE_FINAL_RELEASE_WAIT_S in all and no longer: each call is given what
@@ -3383,10 +3418,12 @@ def main():
     if STORE and bf.get("commit") == a.commit and bf.get("n", 0) >= STORE_BOOT_FAILURES and not halted_unstopped:
         sys.exit(f"{bf['n']} boots failed at {a.commit} (ART/boot.log); refusing to create another session for it "
                  "(remove store_boot_failures from state.json once the cause is fixed)")
-    if a.backend != "colab" and st.d.get("boot_failed_commit") == a.commit:
+    if a.backend != "colab" and st.d.get("boot_failed_commit") == a.commit and not halted_unstopped:
         sys.exit(f"the boot failed at {a.commit} (ART/boot.log); refusing to rent another pod for it")
-    # Nor for a campaign that is home (a restart after the end would otherwise launch a pod and find nothing to do).
-    if a.backend != "colab" and all(st.d["jobs"].get(j["name"], {}).get("home") for j in jobs):
+    # Nor for a campaign that is home (a restart after the end would otherwise launch a pod and find nothing to do). With the
+    # store (30 Nov 2026) a folder that is home goes on to the clean-up of a start on a folder that is home, below, which
+    # rents nothing: a pod an earlier runner left is stopped, the volume released and the store's release that is owed paid.
+    if a.backend != "colab" and not STORE and all(st.d["jobs"].get(j["name"], {}).get("home") for j in jobs):
         sys.exit("every job is home; nothing to run (no pod rented)")
     if not expired:
         try:
@@ -3404,14 +3441,16 @@ def main():
     deadline = a.deadline_utc if expired else resolve_deadline(a.max_hours, a.deadline_utc, time.time())
     T.deadline = deadline  # transport must enforce it while a transfer blocks the main loop
     if halted_unstopped:
+        if hasattr(T, "cleanup"):  # RunPod: the halt's token removal and records run inside the clean-up window
+            T.cleanup()
         finish_halted_stop(st)  # exits
     # With the store, a state folder in which every job is home has nothing to run: a runner started on it (after a
     # crash or a kill at the campaign's end, or by a watchdog) creates NO session. It goes straight to the clean-up
     # below, which stops a session an earlier runner left up, and pays what the campaign's end still owes: the
     # release (store_release_owed).
     # Only a session whose listed endpoint is the one this folder recorded at its launch is this folder's: that one
-    # has its token removed and is stopped. Any other session under the name is left alone. (RunPod is not covered
-    # by this path: its runner exits above, at "every job is home", and pays no debt.)
+    # has its token removed and is stopped. Any other session under the name is left alone. (RunPod with the store takes
+    # this path too, since 30 Nov 2026: its listing is the recorded pod's own GET, and absent() the account's pod list.)
     home_already = bool(STORE) and bool(jobs) and all(st.d["jobs"].get(j["name"], {}).get("home") for j in jobs)
     vm_cleanup, stop_wanted, stop_unknown, left = True, True, False, None
     try:
@@ -3657,7 +3696,18 @@ def main():
                 st.save()
                 break
             sleep_tick(deadline)
+    except Exception as e:
+        # RunPod with the store: a transfer refused at the deadline or the cap (runpod_transport._operation_limit raises
+        # runpod_api.Refused out of whatever exec or rsync was under way) ends the runner as the deadline ends it on Colab:
+        # the clean-up below, then a normal exit. Anything else is raised as before.
+        if not (STORE and getattr(T, "backend", "colab") == "runpod" and type(e).__name__ == "Refused"):
+            raise
+        log(f"RunPod: {e}; the runner ends here (its clean-up follows)")
     finally:
+        if STORE and hasattr(T, "cleanup"):
+            # RunPod: its transfers stop at the deadline and the cap; the clean-up below (the token off the pod, the
+            # session's records home) still runs, inside a bounded window (runpod_transport.CLEANUP_S).
+            T.cleanup()
         if STORE:
             if vm_cleanup:  # not for a start on a state folder that is home and has no session: there is no VM to ask
                 store_forget_token()
@@ -3670,7 +3720,19 @@ def main():
         # A halt's record says whether its stop was confirmed: a start that finds it unconfirmed finishes it.
         if STORE and halt_record().get("stop_confirmed") is not True:
             halt_record_update(stop_confirmed=bool(stopped))
-        if st.d.get("campaign_home"):
+        if st.d.get("campaign_home") and STORE and getattr(T, "backend", "colab") != "colab":
+            # RunPod with the store: the volume is released only after a confirmed stop, and a refusal (a pod still
+            # recorded, a job not home) or a provider failure is said and leaves the volume to runpod_sweep.py's proof
+            # of home; it never keeps the store's release below from being paid.
+            if stopped:
+                try:
+                    T.release(st)
+                except Exception as e:  # noqa: BLE001
+                    log(f"volume release not made ({type(e).__name__}: {e}); runpod_sweep.py deletes it once the campaign "
+                        "is verified home and no runner is alive")
+            else:
+                log("the stop is not confirmed: the volume is kept")
+        elif st.d.get("campaign_home"):
             T.release(st)
         if STORE:
             # The campaign's last release, when it is still owed: tried now that no session bills; with a stop that

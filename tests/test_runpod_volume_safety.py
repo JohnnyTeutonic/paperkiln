@@ -21,8 +21,12 @@ def setup(tmp_path, monkeypatch):
     transport.st = state
     calls = {"deleted": [], "created": []}
     monkeypatch.setattr(rt.api, "delete_volume", lambda i: calls["deleted"].append(i) or True)
-    monkeypatch.setattr(rt.api, "create_volume", lambda name, gb, dc: calls["created"].append(dc) or {"id": "new"})
-    monkeypatch.setattr(transport, "_stocked", lambda: ["B"])
+    # REST v2 (30 Nov 2026): a volume is asked for in a tier, and the placement reads the catalogue once (both faked: no call
+    # leaves the machine)
+    monkeypatch.setattr(rt.api, "create_volume",
+                        lambda name, gb, dc, volume_type=None: calls["created"].append(dc) or {"id": "new", "type": volume_type})
+    monkeypatch.setattr(rt.api, "catalog", lambda: [{"id": d, "networkVolumeTypes": ["STANDARD"]} for d in "AB"])
+    monkeypatch.setattr(transport, "_stocked", lambda cat=None: ["B"])
     return transport, state, calls
 
 

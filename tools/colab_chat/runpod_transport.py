@@ -19,6 +19,19 @@ all jobs are home and release() runs; a replacement pod's successful prelude is 
 The pod is terminated (never just stopped: its container disk would still bill) whenever the runner
 stops it: queue empty, deadline, a fatal error, SIGTERM/SIGINT/SIGHUP, or interpreter exit (atexit).
 A kill -9 leaves it to runpod_sweep.py, which terminates any pod whose runner is not alive.
+
+The store-backed runner on RunPod (30 Nov 2026, paperkiln claude/runpod-store-port). runpod_api.py is the reviewed REST v2
+client of claude/token-ladder-chat (v1 was retired on 15 Nov 2026), and from that branch's transport come: the network
+volume tiers (STANDARD, then HIGH_PERFORMANCE where a data centre has no STANDARD), one catalogue read for the stock filter
+and the tier, the tier and size RunPod answered saved in the ledger, a create RunPod rejects returned as a fault (2) and
+never as a shortage, a pod in ERROR given up at once, a volume recorded as deleted not deleted again. This lineage's own
+rules are kept as they were: a used volume never moves data centre, the volume is released only when every job is home and
+no pod is recorded, transfers stop at the deadline and the cap. Two additions for the store's paths:
+  absent()      positive evidence that no pod of this campaign is up (none recorded and none under its name on the
+                account, or the API answers that the recorded one is gone): the store's confirmed stop and its "no
+                second session beside one that is up" rule read it, as they read the Colab listing;
+  cleanup(s)    a bounded window, opened by the runner once it is ending, in which the token's removal from the pod and
+                the session's records coming home still run past the deadline or the cap (at most CLEANUP_S seconds).
 """
 from __future__ import annotations
 
@@ -59,6 +72,7 @@ ENV_PREAMBLE = (
 UP_SECONDS = 1500  # create -> ssh answering (image pull included) before the pod is given up
 DC_FAILS_MOVE = 2   # failed creates before an UNUSED volume may move
 OPERATION_POLL_S = 2.0  # bound transfer overspend/deadline latency without remote calls
+CLEANUP_S = 900     # the longest clean-up window past the deadline or the cap (cleanup()): about USD 0.22 at USD 0.89 an hour
 MIN_RAM, MIN_VCPU = 32, 6  # per GPU: the host floor (RunPod L4 hosts: 6 vCPU/62 GB in EU-RO-1, 12/100 in EUR-IS-2)
 
 
@@ -115,6 +129,7 @@ class RunPodTransport:
         self._in_stop = False
         self._n = 0
         self.deadline = None  # runner wall-clock deadline, also enforced inside blocking transfers
+        self.cleanup_until = None  # the end of the clean-up window (cleanup()), or None
 
     # ------------------------------------------------------------ state
     def R(self, st=None):
@@ -162,10 +177,23 @@ class RunPodTransport:
                 "-o", "ConnectTimeout=20", "-o", "ServerAliveInterval=30", "-o", "ServerAliveCountMax=4",
                 "-o", "BatchMode=yes", "-o", "LogLevel=ERROR"]
 
+    def cleanup(self, seconds=CLEANUP_S):
+        """The runner is ending (its clean-up: the token off the pod, the session's records home, the stop): transfers run
+        past the deadline and the cap for at most `seconds` (never more than CLEANUP_S) from the first call. A second call
+        never extends the window. Without it, a store campaign that reached its deadline would stop its pod with the token
+        still on it and its records not home, since every exec would be refused."""
+        if getattr(self, "cleanup_until", None) is None:
+            self.cleanup_until = time.time() + max(0.0, min(float(seconds), CLEANUP_S))
+        return self.cleanup_until
+
     def _operation_limit(self):
-        if self.deadline is not None and time.time() >= self.deadline:
+        until, deadline = getattr(self, "cleanup_until", None), getattr(self, "deadline", None)
+        if until is not None:
+            return None if time.time() < until else "the clean-up window has ended"
+        if deadline is not None and time.time() >= deadline:
             return "runner deadline reached during transport operation"
-        return self.over_budget(self.st) if self.st is not None else None
+        st = getattr(self, "st", None)
+        return self.over_budget(st) if st is not None else None
 
     @staticmethod
     def _kill_owned_group(process):
@@ -376,6 +404,28 @@ class RunPodTransport:
         vol = self.R(st).get("volume")
         return bool(vol) and any(v.get("id") == vol["id"] for v in api.list_volumes())
 
+    def absent(self):
+        """True only on positive evidence that no pod of this campaign is up: the account's pod list answers, holds no pod
+        under this campaign's name that is not TERMINATED, and either no pod is recorded or the recorded one is not in the
+        list and its own GET answers that it does not exist (or is TERMINATED). Any API failure, any pod of this name
+        (recorded or not: a create whose answer was lost), or a recorded pod that still exists is not absent. The store's
+        rules read this where they read the Colab listing: a stop is confirmed by it, and no pod is created while it is
+        False, so that two couriers never push to one branch."""
+        pod = (self.R().get("pod") if self.st is not None else None) or {}
+        try:
+            pods = api.list_pods()
+            if any(p.get("status", p.get("desiredStatus")) != "TERMINATED"
+                   and (p.get("name") == self.name or (pod and p.get("id") == pod.get("id"))) for p in pods):
+                return False
+            if pod:
+                p = api.get_pod(pod["id"])
+                if p is not None and p.get("status", p.get("desiredStatus")) != "TERMINATED":
+                    return False
+        except api.RunPodError as e:
+            self.log(f"RunPod API (absent): {e}")
+            return False
+        return True
+
     def release(self, st):
         """The campaign is home: delete its volume(s)."""
         R = self.R(st)
@@ -393,6 +443,8 @@ class RunPodTransport:
         st.save()
 
     def _delete_volume(self, st, v):
+        if v.get("deleted"):   # deleted and recorded already (a restart between two saves): its time is never moved (21 Nov 2026)
+            return True
         try:
             if api.delete_volume(v["id"]):
                 v["deleted"] = time.time()
@@ -406,8 +458,24 @@ class RunPodTransport:
             self.log(f"delete volume {v['id']}: {e}")
         return False
 
-    def _stocked(self):
-        return api.stocked_dcs(self.gpu, MIN_RAM, MIN_VCPU, secure=self.cloud == "SECURE")
+    def _stocked(self, cat=None):
+        # a campaign with a network volume runs only where one of its accepted tiers exists (17 Nov 2026), STANDARD data
+        # centres first (21 Nov 2026)
+        return api.stocked_dcs(self.gpu, MIN_RAM, MIN_VCPU, secure=self.cloud == "SECURE",
+                               volume_type=api.VOLUME_TYPES if self.persistent else None, cat=cat)
+
+    def _listed_tier(self, vol_id):
+        """The volume's tier from RunPod's volume list when it is one the ledger prices, else None. Best effort: any failure to
+        read the list is logged and gives None (the volume is already saved, priced at the dearest rate)."""
+        try:
+            t = next((v.get("type") for v in api.list_volumes() if isinstance(v, dict) and v.get("id") == vol_id), None)
+        except Exception as e:  # noqa: BLE001
+            self.log(f"volume {vol_id}: the volume list could not be read for its tier: {type(e).__name__}: {e}")
+            return None
+        if not api.priced(t):
+            self.log(f"volume {vol_id}: the volume list gives its tier as {t!r}")
+            return None
+        return t
 
     def _volume_used(self, st, vol):
         """A pod reference means potentially irreplaceable progress, including failed boots.
@@ -422,11 +490,15 @@ class RunPodTransport:
 
     def _retire(self, st, vol):
         """The campaign leaves this volume: deleted now when no pod ever ran on it (nothing to lose), else
-        kept until the entire campaign is home (release), never just until a replacement pod is up."""
+        kept until the entire campaign is home (release), never just until a replacement pod is up. A volume that moves is
+        already in retired_volumes, saved there with its replacement (GPT, 21 Nov 2026), and is listed there once."""
         R = self.R(st)
         if not self._volume_used(st, vol) and self._delete_volume(st, vol):
+            R["retired_volumes"] = [v for v in R["retired_volumes"] if v.get("id") != vol["id"]]
+            st.save()
             return
-        R["retired_volumes"].append(vol)
+        if not any(v.get("id") == vol["id"] for v in R["retired_volumes"]):
+            R["retired_volumes"].append(vol)
         st.save()
 
     def _volume_for_create(self, st):
@@ -439,49 +511,109 @@ class RunPodTransport:
                 raise api.RunPodError(f"no {self.gpu} in stock in any data centre")
             return stocked[0], None
         if self.dc:
+            # a used volume never switches data centre: refused first, before any provider call or state change
+            if vol and vol["dc"] != self.dc and self._volume_used(st, vol):
+                raise api.Refused("used volume cannot switch data centre without operator-verified migration; "
+                                  "preserve its checkpoints and resume in " + vol["dc"])
+            cat = api.catalog()
+            # a data centre given by hand is checked before a volume is retired or asked for there (GPT, 17 Nov 2026)
+            tier = api.volume_tier(self.dc, cat)
+            if tier is None:
+                raise api.RunPodError(f"--datacenter {self.dc} offers no network volume of the tiers {list(api.VOLUME_TYPES)}; "
+                                      "choose one that does (runpod_api.volume_dcs) or leave the choice to the stock")
+            # A campaign that moves keeps its old (unused: refused above otherwise) volume as its volume until the new one is
+            # created and recorded: a create that fails retires and deletes nothing (Explore and GPT reviews, 21 Nov 2026).
+            old, stays = None, False
             if vol and vol["dc"] != self.dc:
-                if self._volume_used(st, vol):
-                    raise api.Refused("used volume cannot switch data centre without operator-verified migration; "
-                                      "preserve its checkpoints and resume in " + vol["dc"])
-                self._retire(st, vol)
-                vol = R["volume"] = None
-            dc = self.dc
+                old, vol = vol, None
+            dc, cands = self.dc, [self.dc]
         else:
             if vol and self._volume_used(st, vol):
                 # Stock metadata and repeated create failures cannot authorize losing partial results.
                 # Try the same DC; the provider's no-stock response is a safe retry, never migration.
                 return vol["dc"], vol
-            stocked = self._stocked()
+            cat = api.catalog()   # one read for the stock filter and the tier, so that the two agree (21 Nov 2026)
+            stocked = self._stocked(cat)
             if vol and vol["dc"] in stocked and R.get("dc_fails", 0) < DC_FAILS_MOVE:
                 return vol["dc"], vol
             if not stocked:
-                raise api.RunPodError(f"no {self.gpu} in stock in any data centre")
-            if vol:
+                raise api.RunPodError(f"no {self.gpu} in stock in any data centre that offers a network volume of the tiers "
+                                      f"{list(api.VOLUME_TYPES)}")
+            old, stays = None, False
+            if vol:   # unused (a used one returned above): it may move, and is retired once its replacement is recorded
                 others = [d for d in stocked if d != vol["dc"]]
                 if not others and vol["dc"] in stocked:
                     return vol["dc"], vol
+                stays = vol["dc"] in stocked
                 self.log(f"{vol['dc']}: no {self.gpu} (stock {stocked}, {R.get('dc_fails', 0)} failed creates); "
                          "moving the campaign to a new volume (full prepare)")
-                self._retire(st, vol)
-                vol = R["volume"] = None
+                old, vol = vol, None
                 stocked = others
-            dc = stocked[0]
+            dc, cands, tier = stocked[0], stocked, None
         if vol:
             return dc, vol
-        v = api.create_volume(f"{self.name}-vol", self.volume_gb, dc)
-        vol = {"id": v["id"], "dc": dc, "gb": self.volume_gb, "created": time.time()}
+        # The volume is asked for in each candidate in turn while RunPod rejects it (a rejection creates nothing), so a data
+        # centre that refuses does not hold the campaign back from the next one (GPT, 21 Nov 2026). Any other failure stops
+        # here: RunPod may have created a volume this process did not hear about. The tier is the first accepted one the data
+        # centre offers (STANDARD, then HIGH_PERFORMANCE), recorded in the state and the ledger, which prices it.
+        rejected = None
+        try:
+            for d in cands:
+                t = tier if self.dc else api.volume_tier(d, cat)
+                if t is None:
+                    raise api.RunPodError(f"{d} offers no network volume of the tiers {list(api.VOLUME_TYPES)}")
+                try:
+                    v = api.create_volume(f"{self.name}-vol", self.volume_gb, d, t)
+                    dc, tier = d, t
+                    break
+                except api.Rejected as e:
+                    rejected = e
+                    self.log(f"volume in {d} ({t}) rejected by RunPod: {e}")
+            else:
+                raise rejected
+        except (api.RunPodError, OSError):
+            if stays:
+                # a move away from a data centre that still has stock failed: its failed-create count starts again, so the
+                # next attempts use the campaign's own volume there before a move is tried again (Explore, 21 Nov 2026);
+                # create() saves it with the failure
+                R["dc_fails"] = 0
+                self.log(f"the move failed; the campaign stays on its volume in {old['dc']} for now")
+            raise
+        size = v.get("size")
+        gb = max(self.volume_gb, size) if isinstance(size, int) and not isinstance(size, bool) else self.volume_gb
+        # The size and tier RunPod answered, with the tier asked for, saved at once: the ledger prices the dearer of the two.
+        vol = {"id": v["id"], "dc": dc, "gb": gb, "type": v.get("type"), "type_asked": tier, "created": time.time()}
         R["volume"] = vol
         R["dc_fails"] = 0
         R["ledger"]["volumes"].append(dict(vol, name=v.get("name")))
+        if old:
+            R["retired_volumes"].append(old)   # in the same save as its replacement (GPT, 21 Nov 2026)
         st.save()
-        self.log(f"volume {vol['id']} created in {dc} ({self.volume_gb} GB)")
+        if not api.priced(vol["type"]):
+            # An answer that names no tier the ledger prices (the v2 schema requires one) is checked once against the volume
+            # list, after the volume is saved; if that names none either, it stays priced at the dearest rate
+            # (runpod_api.volume_entry_rate), and the pod is not held back.
+            t = self._listed_tier(vol["id"])
+            if t:
+                vol["type"] = t
+                for e in R["ledger"]["volumes"]:
+                    if e["id"] == vol["id"]:
+                        e["type"] = t
+                st.save()
+        typ = vol["type"]
+        shown = typ if api.priced(typ) else f"tier unconfirmed ({typ!r}), priced at the dearest rate"
+        self.log(f"volume {vol['id']} created in {dc} ({gb} GB, {shown}" + (f", asked for {tier}" if typ != tier else "") + ")")
+        if old:
+            self._retire(st, old)   # unused: deleted now (a used volume never moves)
         return dc, vol
 
     def create(self, st):
         """(0, pod id) once the pod answers over ssh and the prelude has run; (1, why) otherwise
         (the runner logs it and retries next tick). A pod that fails to come up is terminated."""
         R = self.R(st)
-        why = self._operation_limit() or self.over_budget(st)
+        ending = getattr(self, "cleanup_until", None) is not None
+        why = ("the runner is ending (clean-up): no pod is created" if ending else None) \
+            or self._operation_limit() or self.over_budget(st)
         if why:
             return 1, f"refused: {why}"
         try:
@@ -497,14 +629,16 @@ class RunPodTransport:
             else:
                 body["supportPublicIp"] = True
             digest = image_digest(self.image)
+            # the placement takes time and may record a volume: the deadline and the cap again, before the pod (GPT, 21 Nov 2026)
             why = self._operation_limit() or self.over_budget(st)
             if why:
+                st.save()
                 return 1, f"refused: {why}"
             R["creating"] = time.time()
             st.save()
             try:
                 pod = api.create_pod(body)
-            except api.Refused:
+            except (api.Refused, api.Rejected):   # neither says anything about this data centre's stock
                 raise
             except api.RunPodError:
                 if vol:
@@ -518,6 +652,7 @@ class RunPodTransport:
                                         "dc": dc, "volume": vol["id"] if vol else None, "start": time.time(),
                                         "stop": None, "image": self.image, "image_digest": digest})
             R["dc_fails"] = 0
+            R.pop("create_rejected", None)
             st.d["endpoint"] = pod["id"]
             st.save()
             self.log(f"pod {pod['id']} created in {dc} ({self.gpu}, ${float(rate):.3f}/h, {self.cloud}); "
@@ -540,6 +675,12 @@ class RunPodTransport:
         except api.Refused as e:
             st.save()
             return 1, f"refused: {e}"
+        except api.Rejected as e:   # RunPod refused the request itself: a fault to be read, not logged as a shortage
+            n = (R.get("create_rejected") or {}).get("n", 0) + 1
+            R["create_rejected"] = {"n": n, "last": str(e), "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+            st.save()
+            self.log(f"CREATE REJECTED by RunPod ({n} in a row): {e}")
+            return 2, f"rejected: {e}"
         except (api.RunPodError, OSError) as e:
             st.save()
             return 1, f"{type(e).__name__}: {e}"
@@ -553,6 +694,9 @@ class RunPodTransport:
             p = self._fetch()
             if p is None:
                 self.log(f"pod {pod_id} vanished while starting")
+                return None
+            if isinstance(p, dict) and p.get("desiredStatus") == "ERROR":   # REST v2's actual state: it will not come up
+                self.log(f"pod {pod_id} is in ERROR while starting")
                 return None
             if isinstance(p, dict) and p.get("desiredStatus") == "RUNNING" and api.ssh_endpoint(p):
                 rc, out = self.exec("print('SSH_OK')\n", timeout=60)

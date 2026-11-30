@@ -294,8 +294,9 @@ def main():
             return 1
         d["alive"], d["name"] = True, argv[argv.index("-s") + 1]
         d["launches"] += 1
-        shutil.rmtree(VM, ignore_errors=True)
-        os.makedirs(CHAT)
+        if not d.get("keep_vm"):   # "keep_vm" (fakerunpod.py): /content is a network volume that outlives the pod
+            shutil.rmtree(VM, ignore_errors=True)
+        os.makedirs(CHAT, exist_ok=True)
         save(d)
         print("created")
         return 0
