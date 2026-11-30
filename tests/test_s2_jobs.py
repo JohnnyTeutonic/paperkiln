@@ -51,7 +51,7 @@ def test_launch_commit_adds_only_these_files():
                          check=True).stdout.split("\n")
     rows = [r.split("\t") for r in out if r.strip()]
     own = {"tools/colab_chat/s2_jobs.py", "tools/colab_chat/s2_pilot.json", "tests/test_s2_jobs.py",
-           "tests/test_keep_zero_loss_rows.py"} | {f"tools/colab_chat/s2_main_{c}.json" for c in P.COMPONENTS}
+           "tests/test_keep_zero_loss_rows.py", "tools/colab_chat/s2_preflight.py"} | {f"tools/colab_chat/s2_main_{c}.json" for c in P.COMPONENTS}
     # the main arms' trainer flag (30 Nov 2026) is the one modified file
     assert all((s == "A" and p in own) or (s == "M" and p == "tools/mtstudio.cpp") for s, p in rows), rows
 
@@ -64,14 +64,19 @@ def test_main_files_are_current():
 def test_main_components_cover_every_run_once():
     names = []
     for c in P.COMPONENTS:
-        names += [j["name"] for j in json.load(open(P.main_out(c)))["jobs"]]
+        names += [j["name"] for j in json.load(open(P.main_out(c)))["jobs"] if "spec" in j]
     assert len(names) == len(set(names)) == 54 + 54 + 6
     for base, s1 in P.BASES.items():
         for arm in P.MAIN_ARMS:
             assert P.main_name(arm, base, s1) in names and P.main_name(arm, base, s1 + 6) in names
         assert P.main_name("CTRL", base, s1) in names
-    a1 = [j["name"] for j in json.load(open(P.main_out("A1")))["jobs"]]
-    assert a1 == [P.main_name(a, "N250", 1) for a in P.MAIN_ARMS]
+    a1 = json.load(open(P.main_out("A1")))["jobs"]
+    assert [j["name"] for j in a1] == [P.PREFLIGHT] + [P.main_name(a, "N250", 1) for a in P.MAIN_ARMS]
+    # the preflight first; every A1 arm after it; no other component has it
+    assert a1[0] == P.PREFLIGHT_JOB and all(j["after"] == P.PREFLIGHT for j in a1[1:])
+    for c in P.COMPONENTS:
+        if c != "A1":
+            assert all("after" not in j for j in json.load(open(P.main_out(c)))["jobs"])
 
 
 def test_main_specs_differ_from_the_pilot_arm_only_as_registered():
@@ -79,6 +84,8 @@ def test_main_specs_differ_from_the_pilot_arm_only_as_registered():
         d = json.load(open(P.main_out(c)))
         assert d["max_parallel"] == 1 and d["_trainer_commit"] == P.MAIN_TRAINER_COMMIT
         for j in d["jobs"]:
+            if "spec" not in j:
+                continue
             _, arm, base, s = j["name"].split("_")
             seed = int(s[1:])
             assert seed in (P.BASES[base], P.BASES[base] + 6)
@@ -96,7 +103,7 @@ def test_main_specs_differ_from_the_pilot_arm_only_as_registered():
             assert (s["train"]["batch"], s["train"]["lr"], s["train"]["accum"]) == (16, 0.0001, 1)
             assert s["train"]["lr_schedule"] == {"warmup_steps": 64, "decay": "cosine", "min_lr_frac": 0.1}
             assert "fused_head" not in s["train"] and "twin_loss" not in s["train"]
-            assert "after" not in j and "snapshot_steps" not in j
+            assert j.get("after") == (P.PREFLIGHT if c == "A1" else None) and "snapshot_steps" not in j
 
 
 def test_trainer_is_c5295cd1_plus_the_flag_only():

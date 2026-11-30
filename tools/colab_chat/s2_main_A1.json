@@ -6,6 +6,22 @@
  "home_markers": true,
  "jobs": [
   {
+   "name": "s2_preflight",
+   "cmd": [
+    "python3",
+    "tools/colab_chat/s2_preflight.py",
+    "--out",
+    "{out}",
+    "--upload",
+    "{upload}",
+    "--bin",
+    "/content/pk/build_cuda/mtstudio"
+   ],
+   "outputs": [
+    "preflight.json"
+   ]
+  },
+  {
    "name": "S2M_F1I100_N250_s1",
    "spec": {
     "arch": {
@@ -56,7 +72,8 @@
      ]
     }
    },
-   "relay_every_steps": 100000
+   "relay_every_steps": 100000,
+   "after": "s2_preflight"
   },
   {
    "name": "S2M_F3I100_N250_s1",
@@ -109,7 +126,8 @@
      ]
     }
    },
-   "relay_every_steps": 100000
+   "relay_every_steps": 100000,
+   "after": "s2_preflight"
   },
   {
    "name": "S2M_F10I100_N250_s1",
@@ -162,7 +180,8 @@
      ]
     }
    },
-   "relay_every_steps": 100000
+   "relay_every_steps": 100000,
+   "after": "s2_preflight"
   },
   {
    "name": "S2M_F30I100_N250_s1",
@@ -215,7 +234,8 @@
      ]
     }
    },
-   "relay_every_steps": 100000
+   "relay_every_steps": 100000,
+   "after": "s2_preflight"
   },
   {
    "name": "S2M_F100I100_N250_s1",
@@ -268,7 +288,8 @@
      ]
     }
    },
-   "relay_every_steps": 100000
+   "relay_every_steps": 100000,
+   "after": "s2_preflight"
   },
   {
    "name": "S2M_F1I1_N250_s1",
@@ -321,7 +342,8 @@
      ]
     }
    },
-   "relay_every_steps": 100000
+   "relay_every_steps": 100000,
+   "after": "s2_preflight"
   },
   {
    "name": "S2M_F1I3_N250_s1",
@@ -374,7 +396,8 @@
      ]
     }
    },
-   "relay_every_steps": 100000
+   "relay_every_steps": 100000,
+   "after": "s2_preflight"
   },
   {
    "name": "S2M_F1I10_N250_s1",
@@ -427,7 +450,8 @@
      ]
     }
    },
-   "relay_every_steps": 100000
+   "relay_every_steps": 100000,
+   "after": "s2_preflight"
   },
   {
    "name": "S2M_F1I30_N250_s1",
@@ -480,7 +504,8 @@
      ]
     }
    },
-   "relay_every_steps": 100000
+   "relay_every_steps": 100000,
+   "after": "s2_preflight"
   }
  ]
 }

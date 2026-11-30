@@ -98,13 +98,22 @@ def main_spec(arm, base, seed):
     return s
 
 
+# A1's CUDA preflight (the coordinator's ruling of 30 Nov 2026): the first job of A1, and every A1 arm runs after it, so a
+# failed preflight marks them FAILED and the session ends before any arm trains (jobs_vm.py's "after" rule).
+PREFLIGHT = "s2_preflight"
+PREFLIGHT_JOB = {"name": PREFLIGHT, "cmd": ["python3", "tools/colab_chat/s2_preflight.py", "--out", "{out}", "--upload",
+                                            "{upload}", "--bin", B.BIN], "outputs": ["preflight.json"]}
+
+
 def main_render(component):
-    jobs = []
+    jobs = [dict(PREFLIGHT_JOB)] if component == "A1" else []
     for base, seed, what in COMPONENTS[component]:
         for arm in (MAIN_ARMS if what == "arms" else ("CTRL",)):
             j = B.train_job(main_name(arm, base, seed), main_spec(arm, base, seed))
             j.pop("after")
             j.pop("snapshot_steps")
+            if component == "A1":
+                j["after"] = PREFLIGHT
             jobs.append(j)
     return {"_comment": f"Transfer programme Stage 2 main component {component}, rendered by tools/colab_chat/s2_jobs.py "
                         "--main; edit that file.",
