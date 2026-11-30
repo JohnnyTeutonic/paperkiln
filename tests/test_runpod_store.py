@@ -372,6 +372,40 @@ def test_a_create_of_unknown_outcome_is_provisionally_charged_and_closed_when_no
     assert e["provisional"] and e["stop"] and "ambiguous_create" not in R and len(R["ledger"]["pods"]) == 1
 
 
+def test_only_a_create_that_may_have_made_a_pod_is_taken_for_an_unknown_outcome():
+    E = rt.api.RunPodError
+    assert rt._outcome_unknown(E("create pod: HTTP 502: Bad Gateway"))
+    assert rt._outcome_unknown(E("POST https://api.runpod.io/v2/pods: URLError: timed out"))
+    assert rt._outcome_unknown(E("create pod: HTTP 201: {}"))                          # an answer without a pod
+    for definite in ("create pod: HTTP 400: Bad Request: no instances available", "list pods: HTTP 503: x",
+                     "balance: the account's balance or spend rate is not a number", "ssh keys: HTTP 500: x",
+                     "GET https://api.runpod.io/v2/pods: URLError: down", "graphql: HTTP 502: x"):
+        assert not rt._outcome_unknown(E(definite)), definite
+    assert not rt._outcome_unknown(OSError("key file"))
+
+
+def test_an_unrecorded_exited_pod_is_ended_and_a_failed_first_terminate_is_closed_later(tmp_path, monkeypatch):
+    t = bare(tmp_path, [])
+    R = t.st.d["runpod"]
+    listing = [{"id": "u", "name": "pk-x", "status": "EXITED"}]
+    answers = iter([False, True])
+    monkeypatch.setattr(rt.api, "list_pods", lambda: listing)
+    monkeypatch.setattr(rt.api, "terminate_pod", lambda pid: next(answers))
+    t.stop_unrecorded(t.st)
+    assert [(e["id"], e["stop"]) for e in R["ledger"]["pods"]] == [("u", None)]      # entered, still open: not yet ended
+    t.stop_unrecorded(t.st)
+    assert len(R["ledger"]["pods"]) == 1 and R["ledger"]["pods"][0]["stop"]          # closed once the terminate held
+
+
+def test_a_create_cut_short_by_a_signal_is_taken_for_an_unknown_outcome_at_the_next_stop(tmp_path, monkeypatch):
+    t = bare(tmp_path, [])
+    R = t.st.d["runpod"]
+    R["creating"] = time.time() - 10
+    monkeypatch.setattr(rt.api, "list_pods", lambda: [])
+    t.stop_unrecorded(t.st)
+    assert R["creating"] is None and R["ambiguous_create"] and R["ledger"]["pods"][0]["provisional"]
+
+
 def test_a_pod_under_the_name_on_another_campaigns_volume_is_never_ended_here(tmp_path, monkeypatch):
     t = bare(tmp_path, [])
     t.st.d["runpod"]["volume"] = {"id": "mine", "dc": "EU-RO-1"}
