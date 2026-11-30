@@ -35,7 +35,8 @@ import make_ladder as L  # noqa: E402  (the token ladder's builder, unchanged)
 # tp_data refuses any other bytes. A campaign is rendered only once its bundle exists.
 DATA_BUNDLES = {"R1A": "07851737417669cbd2a3b94604c8b608dff911c73897d35f58610fd0a4e2ff1b",
                 "R2A": "5b3d012a96c9fceafdc5531b775bf68408c2cf654681081209c5bfab3e3834d4"}
-TRAIN_BUNDLES = {"R1A": "3f627aac8d3d4b11e7c735b8b46152c39ffd17d7274a1f382ccb1b0ad85c2ae0"}
+TRAIN_BUNDLES = {"R1A": "3f627aac8d3d4b11e7c735b8b46152c39ffd17d7274a1f382ccb1b0ad85c2ae0",
+                 "R2A": "e113ca32da73c0cf61ea175268741081453aa31401efa9e0fe262f657c06b251"}
 # run -> the reference rung (its trainer seed); the rectangles and packets are in the bundle's design.json and specs/
 RUNS = {"R1A": "N1B", "R1B": "N1B", "R1C": "N1B", "R2A": "N1Bs50", "R2B": "N1Bs50", "R2C": "N1Bs50"}
 # run -> the device its campaigns train on, where it is not Colab's L4 (the research tree's stage3a/AMENDMENTS_R1C_R2.md,
