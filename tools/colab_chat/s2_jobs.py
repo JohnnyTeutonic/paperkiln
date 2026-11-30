@@ -80,18 +80,35 @@ COMPONENTS = {
     "X2": [("S250", 9, "arms"), ("S250s2", 10, "arms"), ("S250", 3, "control"), ("S250s2", 4, "control")],
     "X3": [("N1B", 11, "arms"), ("S1B", 12, "arms"), ("N1B", 5, "control"), ("S1B", 6, "control")],
 }
+# Recipe 2 (the research tree's stage2/REGISTRATION_MAIN_R2.md, Claude Opus 5.5, 30 Nov 2026): the same specs on the
+# re-placed packets S2R2_<arm>.jsonl at fresh trainer seeds, base k at 12 + k and its second run at 18 + k (no A1 seed)
+R2_PREFIX = "S2R2"
+R2_COMPONENTS = {
+    "W1": [("N250", 13, "arms")],
+    "W2a": [("N250s2", 14, "arms"), ("S250", 15, "arms"), ("S250s2", 16, "arms")],
+    "W2b": [("N1B", 17, "arms"), ("S1B", 18, "arms")],
+    "XR1": [("N250", 19, "arms"), ("N250s2", 20, "arms"), ("N250", 13, "control"), ("N250s2", 14, "control")],
+    "XR2": [("S250", 21, "arms"), ("S250s2", 22, "arms"), ("S250", 15, "control"), ("S250s2", 16, "control")],
+    "XR3": [("N1B", 23, "arms"), ("S1B", 24, "arms"), ("N1B", 17, "control"), ("S1B", 18, "control")],
+}
+ALL_COMPONENTS = {**COMPONENTS, **R2_COMPONENTS}
+PREFLIGHT_FIRST = ("A1", "W1")          # each recipe's first wave runs the CUDA preflight first
+
+
+def prefix_of(component):
+    return R2_PREFIX if component in R2_COMPONENTS else "S2M"
 
 
 def main_out(component):
     return os.path.join(HERE, f"s2_main_{component}.json")
 
 
-def main_name(arm, base, seed):
-    return f"S2M_{arm}_{base}_s{seed}"
+def main_name(arm, base, seed, prefix="S2M"):
+    return f"{prefix}_{arm}_{base}_s{seed}"
 
 
-def main_spec(arm, base, seed):
-    s = B.arm_spec("D1", f"{U}/sft_tl{base}.safetensors", seed, "P", packet=f"S2M_{arm}.jsonl")
+def main_spec(arm, base, seed, prefix="S2M"):
+    s = B.arm_spec("D1", f"{U}/sft_tl{base}.safetensors", seed, "P", packet=f"{prefix}_{arm}.jsonl")
     s["train"]["steps"] = MAIN_STEPS
     s["data"]["keep_zero_loss_rows"] = True
     s["export"] = {"formats": ["safetensors"]}
@@ -106,16 +123,18 @@ PREFLIGHT_JOB = {"name": PREFLIGHT, "cmd": ["python3", "tools/colab_chat/s2_pref
 
 
 def main_render(component):
-    jobs = [dict(PREFLIGHT_JOB)] if component == "A1" else []
-    for base, seed, what in COMPONENTS[component]:
+    pre = prefix_of(component)
+    jobs = [dict(PREFLIGHT_JOB)] if component in PREFLIGHT_FIRST else []
+    for base, seed, what in ALL_COMPONENTS[component]:
         for arm in (MAIN_ARMS if what == "arms" else ("CTRL",)):
-            j = B.train_job(main_name(arm, base, seed), main_spec(arm, base, seed))
+            j = B.train_job(main_name(arm, base, seed, pre), main_spec(arm, base, seed, pre))
             j.pop("after")
             j.pop("snapshot_steps")
-            if component == "A1":
+            if component in PREFLIGHT_FIRST:
                 j["after"] = PREFLIGHT
             jobs.append(j)
-    return {"_comment": f"Transfer programme Stage 2 main component {component}, rendered by tools/colab_chat/s2_jobs.py "
+    return {"_comment": f"Transfer programme Stage 2 {'R2 ' if component in R2_COMPONENTS else 'main '}component "
+                        f"{component}, rendered by tools/colab_chat/s2_jobs.py "
                         "--main; edit that file.",
             "_trainer_commit": MAIN_TRAINER_COMMIT,
             "max_parallel": 1, "max_parallel_light": 1, "home_markers": True, "jobs": jobs}
@@ -127,7 +146,7 @@ def main_text(component):
 
 def main_files(argv):
     bad = []
-    for c in COMPONENTS:
+    for c in ALL_COMPONENTS:
         t = main_text(c)
         if "--check" in argv:
             if not (os.path.exists(main_out(c)) and open(main_out(c), encoding="utf-8").read() == t):
@@ -138,7 +157,7 @@ def main_files(argv):
     if "--check" in argv:
         print(json.dumps({"check": "equal" if not bad else f"different: {bad}"}))
         return 0 if not bad else 1
-    print(f"s2_main_<component>.json written for {sorted(COMPONENTS)}")
+    print(f"s2_main_<component>.json written for {sorted(ALL_COMPONENTS)}")
     return 0
 
 

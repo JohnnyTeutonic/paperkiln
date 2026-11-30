@@ -51,7 +51,7 @@ def test_launch_commit_adds_only_these_files():
                          check=True).stdout.split("\n")
     rows = [r.split("\t") for r in out if r.strip()]
     own = {"tools/colab_chat/s2_jobs.py", "tools/colab_chat/s2_pilot.json", "tests/test_s2_jobs.py",
-           "tests/test_keep_zero_loss_rows.py", "tools/colab_chat/s2_preflight.py"} | {f"tools/colab_chat/s2_main_{c}.json" for c in P.COMPONENTS}
+           "tests/test_keep_zero_loss_rows.py", "tools/colab_chat/s2_preflight.py"} | {f"tools/colab_chat/s2_main_{c}.json" for c in P.ALL_COMPONENTS}
     # the main arms' trainer flag (30 Nov 2026) is the one modified file
     assert all((s == "A" and p in own) or (s == "M" and p == "tools/mtstudio.cpp") for s, p in rows), rows
 
@@ -114,3 +114,43 @@ def test_trainer_is_c5295cd1_plus_the_flag_only():
     now = subprocess.run(["git", "-C", ROOT, "diff", "--name-only", P.MAIN_TRAINER_COMMIT, "HEAD", "--", "*.cpp", "*.h",
                           "*.hpp", "*.cu", "*.cuh", "CMakeLists.txt"], capture_output=True, text=True, check=True).stdout
     assert now.strip() == ""
+
+
+# ---------------------------------------------------------------------- recipe 2 (Claude Opus 5.5, 30 Nov 2026)
+def test_r2_components_cover_every_run_once_at_fresh_seeds():
+    names, seeds = [], set()
+    for c in P.R2_COMPONENTS:
+        for j in json.load(open(P.main_out(c)))["jobs"]:
+            if "spec" in j:
+                names.append(j["name"])
+                seeds.add(j["spec"]["train"]["seed"])
+    assert len(names) == len(set(names)) == 54 + 54 + 6
+    assert seeds == set(range(13, 25)) and not seeds & set(range(1, 13))       # no A1 seed
+    for base, s1 in P.BASES.items():
+        for arm in P.MAIN_ARMS:
+            assert P.main_name(arm, base, s1 + 12, "S2R2") in names and P.main_name(arm, base, s1 + 18, "S2R2") in names
+        assert P.main_name("CTRL", base, s1 + 12, "S2R2") in names
+    w1 = json.load(open(P.main_out("W1")))["jobs"]
+    assert [j["name"] for j in w1] == [P.PREFLIGHT] + [P.main_name(a, "N250", 13, "S2R2") for a in P.MAIN_ARMS]
+    assert w1[0] == P.PREFLIGHT_JOB and all(j["after"] == P.PREFLIGHT for j in w1[1:])
+    for c in P.R2_COMPONENTS:
+        if c != "W1":
+            assert all("after" not in j for j in json.load(open(P.main_out(c)))["jobs"])
+
+
+def test_r2_specs_are_the_main_specs_on_the_r2_packets():
+    for c in P.R2_COMPONENTS:
+        d = json.load(open(P.main_out(c)))
+        assert d["max_parallel"] == 1 and d["_trainer_commit"] == P.MAIN_TRAINER_COMMIT
+        for j in d["jobs"]:
+            if "spec" not in j:
+                continue
+            pre, arm, base, s = j["name"].split("_")
+            seed = int(s[1:])
+            assert pre == "S2R2" and seed in (P.BASES[base] + 12, P.BASES[base] + 18)
+            if arm == "CTRL":
+                assert seed == P.BASES[base] + 12
+            main = P.main_spec(arm, base, seed)
+            main["data"]["sft_examples"] = main["data"]["sft_examples"].replace("/S2M_", "/S2R2_")
+            assert j["spec"] == main
+            assert j["spec"]["data"]["sft_examples"].endswith(f"/S2R2_{arm}.jsonl")
