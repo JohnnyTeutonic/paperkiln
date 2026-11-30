@@ -304,20 +304,29 @@ class RunPodTransport:
     # The store's token straight into the pod's tmpfs (GPT and Explore reviews, 30 Nov 2026): on RunPod /content is the
     # network volume, which outlives the pod, so the token never lands there. The bytes go on ssh's stdin, never in exec
     # code or on a command line; the file is made mode 600 under umask 077 and renamed into place.
-    SECRET_CMD = ('umask 077 && d="${PK_STORE_TOKEN_DIR:-/dev/shm/pk_store}" && mkdir -p "$d" && chmod 700 "$d" && '
-                  'cat > "$d/token.tmp$$" && mv -f "$d/token.tmp$$" "$d/token" && echo "SECRET_OK $d/token"')
+    # The folder is fixed (the pod's own environment is not consulted), and the write happens only when it, and its parent,
+    # are a tmpfs, it is a real folder and not a link, and the token file is not a link (GPT, round 2, 30 Nov 2026).
+    TOKEN_DIR = "/dev/shm/pk_store"
+
+    def secret_cmd(self):
+        d = shlex.quote(self.TOKEN_DIR)
+        p = shlex.quote(os.path.dirname(self.TOKEN_DIR))
+        return (f'umask 077 && [ "$(stat -f -c %T {p})" = tmpfs ] && mkdir -p {d} && [ -d {d} ] && [ ! -L {d} ] && '
+                f'[ "$(stat -f -c %T {d})" = tmpfs ] && chmod 700 {d} && [ ! -L {d}/token ] && '
+                f'cat > {d}/token.tmp$$ && mv -f {d}/token.tmp$$ {d}/token && echo "SECRET_OK {self.TOKEN_DIR}/token"')
 
     def put_secret(self, src, timeout=120):
-        """(0, path on the pod) once the file's bytes are in the pod's tmpfs, else (rc, output)."""
+        """(0, path on the pod) once the file's bytes are in the pod's tmpfs at TOKEN_DIR/token, else (rc, output)."""
         pod = self.R().get("pod")
         if not pod or not pod.get("ip"):
             return 255, "no pod"
         with open(src) as f:
             data = f.read()
-        rc, out = self._run(["ssh", *self._ssh_opts(pod), f"root@{pod['ip']}", self.SECRET_CMD], timeout, stdin_text=data)
-        m = re.search(r"^SECRET_OK (/\S+)$", out or "", re.M)
+        rc, out = self._run(["ssh", *self._ssh_opts(pod), f"root@{pod['ip']}", self.secret_cmd()], timeout, stdin_text=data)
+        want = f"{self.TOKEN_DIR}/token"
+        ok = rc == 0 and re.search(r"^SECRET_OK " + re.escape(want) + r"$", out or "", re.M)
         tail = (out or "").replace(data.strip(), "[token]") if data.strip() else (out or "")
-        return (0, m.group(1)) if rc == 0 and m else (rc or 1, tail[-300:])
+        return (0, want) if ok else (rc or 1, tail[-300:])
 
     def put(self, src, dst, timeout):
         pod = self.R().get("pod") or {}
@@ -411,19 +420,32 @@ class RunPodTransport:
         p = self._last
         return p is None or (isinstance(p, dict) and p.get("desiredStatus") in ("EXITED", "TERMINATED"))
 
+    def _campaign_pod(self, p, R):
+        """A listed pod is this campaign's: under its name, and mounting no volume or one of this campaign's own (recorded or
+        retired), so that a pod of another folder that happens to share the name is never ended or charged here."""
+        vols = {(R.get("volume") or {}).get("id")} | {v.get("id") for v in R.get("retired_volumes") or []} \
+            | {v.get("id") for v in R["ledger"]["volumes"]}
+        mounted = set(p.get("networkVolumeIds") or []) | ({p.get("networkVolumeId")} - {None})
+        return p.get("name") == self.name and (not mounted or mounted <= vols)
+
     def stop_unrecorded(self, st):
-        """Terminate every pod under this campaign's name that the state does not record (a create whose answer was lost:
-        RunPod made the pod, this runner never heard its id; Explore and GPT reviews, 30 Nov 2026), as `colab stop -s NAME`
-        stops by name. Each goes into the ledger from its createdAt (else the lost create's time) to now, at its rate. Such a
-        pod never had the prelude, the boot or the token. Best effort: an API failure is logged and absent() stays False."""
+        """Terminate every pod of this campaign that the state does not record (a create whose answer was lost: RunPod made
+        the pod, this runner never heard its id; Explore and GPT reviews, 30 Nov 2026), as `colab stop -s NAME` stops by name.
+        Such a pod never had the prelude, the boot or the token. A create whose outcome is unknown has a provisional ledger
+        entry from its POST (create()); the pod found takes it over (its id, its rate), or, when the wait has passed and the
+        list shows none, the entry is closed now and the unknown outcome is cleared. A pod whose id the ledger already holds
+        (one this runner stopped, still listed as it goes) is terminated again if still running, never entered twice. Best
+        effort: an API failure is logged and absent() stays False."""
         R = self.R(st)
         rec = (R.get("pod") or {}).get("id")
+        known = {e.get("id") for e in R["ledger"]["pods"]}
         try:
-            pods = [p for p in api.list_pods() if p.get("name") == self.name and p.get("id") != rec
-                    and p.get("status", p.get("desiredStatus")) != "TERMINATED"]
+            pods = [p for p in api.list_pods() if p.get("id") != rec and self._campaign_pod(p, R)
+                    and p.get("status", p.get("desiredStatus")) not in ("TERMINATED", "EXITED")]
         except (api.RunPodError, OSError) as e:
             self.log(f"RunPod API (pods under {self.name}): {type(e).__name__}: {e}")
             return
+        open_prov = [e for e in R["ledger"]["pods"] if e.get("provisional") and not e.get("stop")]
         for p in pods:
             self._in_stop = True
             try:
@@ -433,20 +455,43 @@ class RunPodTransport:
                 ok = False
             finally:
                 self._in_stop = False
-            if not ok:
+            if p["id"] in known:
+                if ok:
+                    self.log(f"pod {p['id']} (stopped before, still listed) terminated again")
                 continue
-            start = _iso_epoch(p.get("createdAt")) or (R.get("ambiguous_create") or {}).get("at") or time.time() - UP_SECONDS
-            rate = _rate(p.get("costPerHr") or p.get("cost"))
-            R["ledger"]["pods"].append({"id": p["id"], "name": self.name, "gpu": self.gpu, "usd_per_hr": rate,
-                                        "dc": p.get("dataCenterId"), "volume": p.get("networkVolumeId"), "start": start,
-                                        "stop": time.time(), "stopped_by": "runner (unrecorded pod)", "unrecorded": True})
+            if open_prov:   # the lost create's provisional entry becomes this pod's, open until the terminate holds
+                e = open_prov.pop(0)
+                e.update(id=p["id"], provisional=False, unrecorded=True, usd_per_hr=_rate(p.get("costPerHr") or p.get("cost")))
+            else:
+                start = _iso_epoch(p.get("createdAt")) or time.time() - UP_SECONDS
+                e = {"id": p["id"], "name": self.name, "gpu": self.gpu, "usd_per_hr": _rate(p.get("costPerHr") or p.get("cost")),
+                     "dc": p.get("dataCenterId"), "volume": p.get("networkVolumeId"), "start": start, "stop": None,
+                     "unrecorded": True}
+                R["ledger"]["pods"].append(e)
+            known.add(p["id"])
+            if ok:
+                e["stop"], e["stopped_by"] = time.time(), "runner (unrecorded pod)"
             st.save()
-            self.log(f"pod {p['id']} under {self.name}, unrecorded (a lost create answer), terminated and entered in the "
-                     f"ledger (RunPod ledger ${self.spent(st):.2f})")
+            self.log(f"pod {p['id']} under {self.name}, unrecorded (a lost create answer): "
+                     f"{'terminated' if ok else 'NOT terminated yet'}; in the ledger (RunPod ledger ${self.spent(st):.2f})")
+        amb = R.get("ambiguous_create")
+        if amb and not pods and time.time() - amb.get("at", 0) >= AMBIGUOUS_WAIT_S:
+            for e in open_prov:   # the wait has passed and no pod of the campaign is listed: the create made none, or it is gone
+                e["stop"], e["stopped_by"] = time.time(), "runner (no pod appeared)"
+            R.pop("ambiguous_create", None)
+            st.save()
+
+    def _ambiguous(self, st, at, why):
+        """A create whose outcome is unknown: recorded, with a provisional ledger entry from `at` at RATE_UNKNOWN_USD_PER_HR,
+        open until stop_unrecorded() finds its pod (the entry becomes that pod's) or, the wait over, finds none (closed)."""
+        R = self.R(st)
+        R["ambiguous_create"] = {"at": at, "why": why}
+        R["ledger"]["pods"].append({"id": f"unknown-create-{int(at)}", "name": self.name, "gpu": self.gpu,
+                                    "usd_per_hr": RATE_UNKNOWN_USD_PER_HR, "dc": None, "volume": (R.get("volume") or {}).get("id"),
+                                    "start": at, "stop": None, "provisional": True})
 
     def stop(self, st):
-        """Terminate the recorded pod and close its ledger entry, and every unrecorded pod under this campaign's name.
-        Idempotent."""
+        """Terminate the recorded pod and close its ledger entry, and every unrecorded pod of this campaign. Idempotent."""
         R = self.R(st)
         self.stop_unrecorded(st)
         pod = R.get("pod")
@@ -468,6 +513,7 @@ class RunPodTransport:
             for e in R["ledger"]["pods"]:
                 if e["id"] == pod["id"] and not e.get("stop"):
                     e["stop"], e["stopped_by"] = now, "runner"
+            R["last_stopped"] = pod["id"]   # absent() still asks this id's own GET (GPT, 30 Nov 2026)
             R["pod"] = None
             st.d["endpoint"] = None
             st.save()
@@ -485,24 +531,25 @@ class RunPodTransport:
         return bool(vol) and any(v.get("id") == vol["id"] for v in api.list_volumes())
 
     def absent(self):
-        """True only on positive evidence that no pod of this campaign is up: the account's pod list answers, holds no pod
-        under this campaign's name that is not TERMINATED, and either no pod is recorded or the recorded one is not in the
-        list and its own GET answers that it does not exist (or is TERMINATED). Any API failure, any pod of this name
-        (recorded or not: a create whose answer was lost), or a recorded pod that still exists is not absent. The store's
-        rules read this where they read the Colab listing: a stop is confirmed by it, and no pod is created while it is
-        False, so that two couriers never push to one branch."""
-        pod = (self.R().get("pod") if self.st is not None else None) or {}
+        """True only on positive evidence that no pod of this campaign is up: the account's pod list answers and holds no
+        pod of this campaign (by name, or by the recorded or last stopped id) that is not TERMINATED, and the recorded pod and
+        the one this runner stopped last each answer their own GET that they do not exist (or are TERMINATED). Any API
+        failure, or such a pod that still exists is not absent. The store's rules
+        read this where they read the Colab listing: a stop is confirmed by it, and no pod is created while it is False, so
+        that two couriers never push to one branch."""
+        R = self.R() if self.st is not None else {}
+        ids = [i for i in ((R.get("pod") or {}).get("id"), R.get("last_stopped")) if i]
         try:
             pods = api.list_pods()
             if any(p.get("status", p.get("desiredStatus")) != "TERMINATED"
-                   and (p.get("name") == self.name or (pod and p.get("id") == pod.get("id"))) for p in pods):
+                   and (p.get("name") == self.name or p.get("id") in ids) for p in pods):
                 return False
-            if pod:
-                p = api.get_pod(pod["id"])
+            for i in ids:
+                p = api.get_pod(i)
                 if p is not None and p.get("status", p.get("desiredStatus")) != "TERMINATED":
                     return False
-        except api.RunPodError as e:
-            self.log(f"RunPod API (absent): {e}")
+        except (api.RunPodError, OSError) as e:
+            self.log(f"RunPod API (absent): {type(e).__name__}: {e}")
             return False
         return True
 
@@ -636,23 +683,34 @@ class RunPodTransport:
         # centre that refuses does not hold the campaign back from the next one (GPT, 21 Nov 2026). Any other failure stops
         # here: RunPod may have created a volume this process did not hear about. The tier is the first accepted one the data
         # centre offers (STANDARD, then HIGH_PERFORMANCE), recorded in the state and the ledger, which prices it.
-        # After a volume create whose answer was lost (RunPod may have made it; GPT, 30 Nov 2026), a volume under this
-        # campaign's name that the state does not record, in a candidate data centre, is taken as the campaign's volume
-        # rather than left billing beside a second one. A volume recorded or retired is never taken.
-        v = None
-        if R.get("ambiguous_volume"):
+        # After a volume create whose outcome is unknown (its answer lost, or the runner ended during it; GPT and Explore,
+        # 30 Nov 2026), volumes under this campaign's name that the state does not record are looked for in every data
+        # centre: one in a candidate data centre is taken as the campaign's volume, priced from that create's time; any other
+        # is entered in the ledger and retired (no pod ever ran on it, so it is deleted). A volume recorded or retired is
+        # never taken. The intent is saved before every volume POST, so a runner killed during one leaves it to be found.
+        v, amb = None, R.get("ambiguous_volume")
+        if amb:
             known = {x.get("id") for x in R["ledger"]["volumes"]} | {x.get("id") for x in R["retired_volumes"]}
             try:
-                lost = [x for x in api.list_volumes() if x.get("name") == f"{self.name}-vol" and x.get("id") not in known
-                        and x.get("dataCenterId", x.get("dataCenter")) in cands]
+                lost = [x for x in api.list_volumes() if x.get("name") == f"{self.name}-vol" and x.get("id") not in known]
             except api.RunPodError as e:
-                raise api.RunPodError(f"the volume list could not be read after a lost volume create: {e}") from None
-            if lost:
-                v = lost[0]
-                dc = v.get("dataCenterId", v.get("dataCenter"))
-                tier = v.get("type") if api.priced(v.get("type")) else (tier or api.volume_tier(dc, cat))
-                self.log(f"volume {v['id']} ({self.name}-vol, {dc}) is not in the state (a lost create answer): taken as the "
-                         "campaign's volume")
+                raise api.RunPodError(f"the volume list could not be read after a volume create of unknown outcome: {e}") from None
+            for x in lost:
+                xdc = x.get("dataCenterId", x.get("dataCenter"))
+                if v is None and xdc in cands:
+                    v, dc = x, xdc
+                    tier = x.get("type") if api.priced(x.get("type")) else (tier or api.volume_tier(dc, cat))
+                    self.log(f"volume {x['id']} ({self.name}-vol, {dc}) is not in the state (a create of unknown outcome): "
+                             "taken as the campaign's volume")
+                    continue
+                stray = {"id": x["id"], "dc": xdc, "gb": x.get("size") or self.volume_gb, "type": x.get("type"),
+                         "type_asked": x.get("type"), "created": amb}
+                R["ledger"]["volumes"].append(dict(stray, name=x.get("name"), stray=True))
+                R["retired_volumes"].append(stray)
+                st.save()
+                self.log(f"volume {x['id']} ({self.name}-vol, {xdc}) is not in the state and not where the campaign runs: "
+                         "entered in the ledger and retired")
+                self._retire(st, stray)
         rejected = None
         try:
             if v is None:
@@ -660,16 +718,17 @@ class RunPodTransport:
                     t = tier if self.dc else api.volume_tier(d, cat)
                     if t is None:
                         raise api.RunPodError(f"{d} offers no network volume of the tiers {list(api.VOLUME_TYPES)}")
+                    R["ambiguous_volume"] = amb or time.time()   # the intent, saved before the POST
+                    st.save()
                     try:
                         v = api.create_volume(f"{self.name}-vol", self.volume_gb, d, t)
                         dc, tier = d, t
                         break
-                    except api.Rejected as e:
+                    except api.Rejected as e:   # RunPod refused it: nothing was made
                         rejected = e
                         self.log(f"volume in {d} ({t}) rejected by RunPod: {e}")
-                    except api.RunPodError:
-                        R["ambiguous_volume"] = time.time()   # RunPod may have made it: looked for by name next time
-                        raise
+                        if not amb:
+                            R.pop("ambiguous_volume", None)
                 else:
                     raise rejected
         except (api.RunPodError, OSError):
@@ -683,7 +742,9 @@ class RunPodTransport:
         size = v.get("size")
         gb = max(self.volume_gb, size) if isinstance(size, int) and not isinstance(size, bool) else self.volume_gb
         # The size and tier RunPod answered, with the tier asked for, saved at once: the ledger prices the dearer of the two.
-        vol = {"id": v["id"], "dc": dc, "gb": gb, "type": v.get("type"), "type_asked": tier, "created": time.time()}
+        adopted = bool(amb) and v.get("id") not in {x.get("id") for x in R["ledger"]["volumes"]} and "type_asked" not in v
+        vol = {"id": v["id"], "dc": dc, "gb": gb, "type": v.get("type"), "type_asked": tier,
+               "created": amb if adopted else time.time()}
         R["volume"] = vol
         R["dc_fails"] = 0
         R.pop("ambiguous_volume", None)
@@ -736,6 +797,10 @@ class RunPodTransport:
             if why:
                 st.save()
                 return 1, f"refused: {why}"
+            if R.get("creating"):   # a runner that ended during a create (a kill): its outcome is unknown (GPT, 30 Nov 2026)
+                self._ambiguous(st, R["creating"], "a create was under way when the runner ended")
+                R["creating"] = None
+                st.save()
             amb = R.get("ambiguous_create") or {}
             if amb and time.time() - amb.get("at", 0) < AMBIGUOUS_WAIT_S:
                 # an earlier create's outcome is unknown: its pod may still appear (stop() ends any pod under the name)
@@ -753,7 +818,7 @@ class RunPodTransport:
                     R["dc_fails"] = R.get("dc_fails", 0) + 1
                 # No answer, a 5xx or anything else short of a rejection: RunPod may have made the pod. It is looked for
                 # by name at the next stop (stop_unrecorded) and no create is sent for AMBIGUOUS_WAIT_S (GPT, 30 Nov 2026).
-                R["ambiguous_create"] = {"at": t_post, "why": str(e)[:300]}
+                self._ambiguous(st, t_post, str(e)[:300])
                 raise
             finally:
                 R["creating"] = None

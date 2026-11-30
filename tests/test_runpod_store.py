@@ -62,6 +62,7 @@ runpod_transport.PRELUDE = os.environ["FAKE_RP_PRELUDE"]
 runpod_transport.time = types.SimpleNamespace(time=time.time, monotonic=time.monotonic, strftime=time.strftime,
                                               gmtime=time.gmtime, sleep=lambda s: None)
 rm.TICK = 0
+runpod_transport.RunPodTransport.TOKEN_DIR = os.environ["PK_STORE_TOKEN_DIR"]   # the fake pod's tmpfs
 runpod_transport.AMBIGUOUS_WAIT_S = float(os.environ.get("FAKE_AMBIGUOUS_WAIT_S", "2"))
 after = int(os.environ.get("FAKE_DEADLINE_AFTER_STATUS", "0"))
 if after:   # the deadline passes while a pod is up: after that many status reads the transport's deadline is behind it
@@ -270,7 +271,7 @@ def test_a_create_whose_answer_is_lost_leaves_no_second_pod_and_its_pod_is_ended
     led = state["runpod"]["ledger"]["pods"]
     lost = [e for e in led if e.get("unrecorded")]
     assert [e["id"] for e in lost] == ["fakepod1"] and lost[0]["stop"] and lost[0]["usd_per_hr"] == 0.69
-    assert "pod fakepod1 under pk-rp-store, unrecorded (a lost create answer), terminated and entered in the ledger" in log
+    assert "pod fakepod1 under pk-rp-store, unrecorded (a lost create answer): terminated; in the ledger" in log
     assert [e["id"] for e in led if not e.get("unrecorded")] == ["fakepod2"] and state["campaign_home"] is True
     assert len((work / "fake" / "secrets.log").read_text().splitlines()) == 1     # the token went to fakepod2 only
     assert "ambiguous_create" not in state["runpod"]
@@ -283,7 +284,10 @@ def test_a_terminated_pod_that_stays_listed_a_while_is_still_a_confirmed_stop(tm
     assert p.returncode == 0, (p.stderr[-2000:], log_of(work)[-2000:])
     assert not (work / "state" / "STOP_UNRESOLVED").exists() and lines[-1] == "session stopped; runner exiting"
     assert any("is still up, or the API did not answer (try 1 of 3)" in ln for ln in lines)
-    assert state_of(work)["runpod"]["volume"] is None
+    state = state_of(work)
+    assert state["runpod"]["volume"] is None
+    ids = [e["id"] for e in state["runpod"]["ledger"]["pods"]]
+    assert ids == ["fakepod1"] and not any(e.get("unrecorded") for e in state["runpod"]["ledger"]["pods"])   # entered once
 
 
 @pytest.mark.parametrize("window", [True, False])
@@ -334,6 +338,48 @@ def test_absent_is_only_positive_evidence(tmp_path, monkeypatch):
     assert case([], {"id": "p"}, get=None) is True
     assert case([], {"id": "p"}, get={"id": "p", "status": "TERMINATED"}) is True
     assert case([], fail=True) is False                                                           # no answer is not absent
+
+
+def test_after_a_volume_create_of_unknown_outcome_the_lost_volume_is_taken_and_a_stray_one_retired(tmp_path, monkeypatch):
+    t = bare(tmp_path, [])
+    R = t.st.d["runpod"]
+    R["ambiguous_volume"] = 1_000_000.0
+    cat = [{"id": "EU-RO-1", "networkVolumeTypes": ["STANDARD"]}, {"id": "US-X-1", "networkVolumeTypes": ["STANDARD"]}]
+    monkeypatch.setattr(rt.api, "catalog", lambda: cat)
+    monkeypatch.setattr(t, "_stocked", lambda cat=None: ["EU-RO-1"])
+    monkeypatch.setattr(rt.api, "list_volumes", lambda: [
+        {"id": "far", "name": "pk-x-vol", "dataCenterId": "US-X-1", "size": 20, "type": "STANDARD"},
+        {"id": "near", "name": "pk-x-vol", "dataCenterId": "EU-RO-1", "size": 20, "type": "STANDARD"},
+        {"id": "other", "name": "pk-y-vol", "dataCenterId": "EU-RO-1", "size": 20, "type": "STANDARD"}])
+    deleted = []
+    monkeypatch.setattr(rt.api, "delete_volume", lambda i: deleted.append(i) or True)
+    monkeypatch.setattr(rt.api, "create_volume", lambda *a, **k: pytest.fail("a second volume was made"))
+    dc, vol = t._volume_for_create(t.st)
+    assert (dc, vol["id"], vol["created"]) == ("EU-RO-1", "near", 1_000_000.0) and "ambiguous_volume" not in R
+    assert deleted == ["far"] and R["retired_volumes"] == []
+    led = {e["id"]: e for e in R["ledger"]["volumes"]}
+    assert set(led) == {"near", "far"} and led["far"]["deleted"] and led["far"]["created"] == 1_000_000.0
+
+
+def test_a_create_of_unknown_outcome_is_provisionally_charged_and_closed_when_no_pod_appears(tmp_path, monkeypatch):
+    t = bare(tmp_path, [])
+    R = t.st.d["runpod"]
+    t._ambiguous(t.st, time.time() - rt.AMBIGUOUS_WAIT_S - 5, "a 502")
+    assert t.spent() > 0                                                            # charged from the POST at the unknown rate
+    monkeypatch.setattr(rt.api, "list_pods", lambda: [{"id": "z", "name": "pk-x-other", "status": "RUNNING"}])
+    t.stop_unrecorded(t.st)
+    e = R["ledger"]["pods"][0]
+    assert e["provisional"] and e["stop"] and "ambiguous_create" not in R and len(R["ledger"]["pods"]) == 1
+
+
+def test_a_pod_under_the_name_on_another_campaigns_volume_is_never_ended_here(tmp_path, monkeypatch):
+    t = bare(tmp_path, [])
+    t.st.d["runpod"]["volume"] = {"id": "mine", "dc": "EU-RO-1"}
+    monkeypatch.setattr(rt.api, "list_pods", lambda: [{"id": "q", "name": "pk-x", "status": "RUNNING",
+                                                       "networkVolumeId": "theirs", "networkVolumeIds": ["theirs"]}])
+    monkeypatch.setattr(rt.api, "terminate_pod", lambda pid: pytest.fail("another campaign's pod was ended"))
+    t.stop_unrecorded(t.st)
+    assert t.st.d["runpod"]["ledger"]["pods"] == []
 
 
 def test_the_cleanup_window_is_bounded_never_extended_and_creates_nothing(tmp_path, monkeypatch):

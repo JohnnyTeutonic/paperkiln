@@ -1695,6 +1695,8 @@ def store_send(st, jobs):
                       "    old = {}\n"
                       "if old.get('token_file'):\n"
                       "    cfg['token_file'] = old['token_file']  # adopted by an earlier call on this VM\n"
+                      "if old.get('token_dir'):\n"
+                      "    cfg['token_dir'] = old['token_dir']  # where forget-token looks (GPT, 30 Nov 2026)\n"
                       "json.dump(cfg, open(p + '.tmp', 'w'), indent=1)\n"
                       "os.replace(p + '.tmp', p)\n"
                       "print('STORE_OK')\n")
@@ -1710,11 +1712,13 @@ def store_send(st, jobs):
             rc, out = exec_py(
                 "import json, os\n"
                 f"dst, p = {where!r}, {STORE_CONFIG_VM!r}\n"
-                "ok = os.path.isfile(dst) and (os.stat(dst).st_mode & 0o077) == 0\n"
-                "cfg = json.load(open(p))\n"
-                "cfg['token_dir'], cfg['token_file'] = os.path.dirname(dst), dst\n"
-                "json.dump(cfg, open(p + '.tmp', 'w'), indent=1)\n"
-                "os.replace(p + '.tmp', p)\n"
+                "ok = (os.path.isfile(dst) and not os.path.islink(dst) and (os.stat(dst).st_mode & 0o077) == 0\n"
+                "      and not os.path.realpath(dst).startswith('/content/'))\n"
+                "if ok:\n"
+                "    cfg = json.load(open(p))\n"
+                "    cfg['token_dir'], cfg['token_file'] = os.path.dirname(dst), dst\n"
+                "    json.dump(cfg, open(p + '.tmp', 'w'), indent=1)\n"
+                "    os.replace(p + '.tmp', p)\n"
                 "print('TOKEN_ADOPTED' if ok else 'TOKEN_NOT_PRIVATE')\n")
         if rc != 0 or "TOKEN_ADOPTED" not in out:
             store_forget_token("after a failed hand-over")

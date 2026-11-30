@@ -820,8 +820,9 @@ def test_a_volume_whose_answer_names_no_tier_is_saved_first_then_checked_against
         dc, vol = t._volume_for_create(st)
         assert len(at_list) == 1 and at_list[0] and at_list[0][-1]["volume"]["id"] == "volnew"         # saved before the list
         assert at_list[0][-1]["ledger"]["volumes"][-1]["id"] == "volnew"
-        assert saved[0]["volume"]["id"] == "volnew" and saved[0]["ledger"]["volumes"][0]["type"] is None
-        assert len(saved) == (2 if want_type else 1) and saved[-1]["ledger"]["volumes"][0]["type"] == want_type   # a confirmed tier is saved
+        vs = [s for s in saved if s["volume"]]   # the saves once the volume is recorded (the one before is the POST's intent)
+        assert vs[0]["volume"]["id"] == "volnew" and vs[0]["ledger"]["volumes"][0]["type"] is None
+        assert len(vs) == (2 if want_type else 1) and saved[-1]["ledger"]["volumes"][0]["type"] == want_type   # a confirmed tier is saved
         assert len([c for c in f.calls if c[:2] == ("GET", "/v2/network-volumes")]) == 1               # asked once
         e = R["ledger"]["volumes"][0]
         assert (vol["type"], e["type"], e["type_asked"]) == (want_type, want_type, "STANDARD") and api.volume_entry_rate(e) == rate
