@@ -37,6 +37,7 @@ def test_the_campaign_is_n250s_but_for_the_name_and_the_shape():
     for j in back["jobs"]:          # scheduling only: each score job waits for both training jobs
         if j["name"].startswith("score_"):
             assert j["after"] == ["TL_N250_1", "TL_N250_2"], "a score job must wait for both training jobs"
+            assert j.pop("after_terminal") is True
             j["after"] = j["name"][len("score_"):]
     changed = []
     for a, b in zip(back["jobs"], ref["jobs"]):

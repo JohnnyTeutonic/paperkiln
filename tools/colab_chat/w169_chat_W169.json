@@ -478,7 +478,8 @@
     "scores.jsonl",
     "score.json",
     "attempts.txt"
-   ]
+   ],
+   "after_terminal": true
   },
   {
    "name": "score_TL_W169_2",
@@ -496,7 +497,8 @@
     "scores.jsonl",
     "score.json",
     "attempts.txt"
-   ]
+   ],
+   "after_terminal": true
   }
  ]
 }

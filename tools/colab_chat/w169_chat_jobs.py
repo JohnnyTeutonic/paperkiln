@@ -16,7 +16,8 @@ and not edited) with two things changed and nothing else:
 Everything else (steps, rates, batches, packets, seeds, the early readouts, the watch, the scoring jobs and their limits) is N250's.
 Scheduling, and only scheduling: each scoring job waits for both training jobs (its `after` names both), so a GPU
 scoring process never runs beside a training process at 2.4 times D1's parameters on the 48 GB card (Explore and GPT
-reviews of the W169 chat package, 2 Dec 2026). No spec, input or command changes.
+reviews of the W169 chat package, 2 Dec 2026), once both are terminal (finished or failed), so a failed seed
+never strands the other seed's score (GPT's delta review). No spec, input or command changes.
 """
 import argparse
 import copy
@@ -59,6 +60,7 @@ def render():
     for j in d["jobs"]:
         if j["name"] in ('score_TL_W169_1', 'score_TL_W169_2'):
             j["after"] = ['TL_W169_1', 'TL_W169_2']
+            j["after_terminal"] = True     # a failed seed never strands the other seed's score
     out.update(d)
     return out
 
