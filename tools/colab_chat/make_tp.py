@@ -35,7 +35,8 @@ import make_ladder as L  # noqa: E402  (the token ladder's builder, unchanged)
 # tp_data refuses any other bytes. A campaign is rendered only once its bundle exists.
 DATA_BUNDLES = {"R1A": "07851737417669cbd2a3b94604c8b608dff911c73897d35f58610fd0a4e2ff1b",
                 "R2A": "5b3d012a96c9fceafdc5531b775bf68408c2cf654681081209c5bfab3e3834d4",
-                "R2B": "709e82652b17ddbccd738a021bade1cb9a7f376b9befcbc9fe115327950e1a26"}
+                "R2B": "709e82652b17ddbccd738a021bade1cb9a7f376b9befcbc9fe115327950e1a26",
+                "R2C": "9e7a9111af74661da4b56a02ef58ad4511110d6dd07c5908d60d7798b9d97743"}
 TRAIN_BUNDLES = {"R1A": "3f627aac8d3d4b11e7c735b8b46152c39ffd17d7274a1f382ccb1b0ad85c2ae0",
                  "R2A": "e113ca32da73c0cf61ea175268741081453aa31401efa9e0fe262f657c06b251",
                  "R2B": "d1a7e870847a7a1b57e000c7f88b9b8a997c56530f8f1d9c3a47d968963fb319"}
