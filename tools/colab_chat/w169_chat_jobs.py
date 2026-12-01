@@ -14,6 +14,9 @@ and not edited) with two things changed and nothing else:
                W169's instead: D1's with arch.custom set to W169's four numbers. The reproduction job repro_A keeps A's shape: it
                checks the trainer on base A, as in every ladder campaign.
 Everything else (steps, rates, batches, packets, seeds, the early readouts, the watch, the scoring jobs and their limits) is N250's.
+Scheduling, and only scheduling: each scoring job waits for both training jobs (its `after` names both), so a GPU
+scoring process never runs beside a training process at 2.4 times D1's parameters on the 48 GB card (Explore and GPT
+reviews of the W169 chat package, 2 Dec 2026). No spec, input or command changes.
 """
 import argparse
 import copy
@@ -53,6 +56,9 @@ def render():
     out = {"_comment": f"W169's chat campaign (lane base2/w169/REGISTRATION.md sections 3 and 6): the token ladder's campaign "
                        f"on base {LIKE} with the base's name and shape changed, rendered by tools/colab_chat/w169_chat_jobs.py; "
                        "edit that file, not this one."}
+    for j in d["jobs"]:
+        if j["name"] in ('score_TL_W169_1', 'score_TL_W169_2'):
+            j["after"] = ['TL_W169_1', 'TL_W169_2']
     out.update(d)
     return out
 

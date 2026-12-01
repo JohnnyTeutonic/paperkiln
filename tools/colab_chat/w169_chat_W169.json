@@ -465,7 +465,10 @@
   {
    "name": "score_TL_W169_1",
    "light": true,
-   "after": "TL_W169_1",
+   "after": [
+    "TL_W169_1",
+    "TL_W169_2"
+   ],
    "cmd": [
     "bash",
     "-c",
@@ -480,7 +483,10 @@
   {
    "name": "score_TL_W169_2",
    "light": true,
-   "after": "TL_W169_2",
+   "after": [
+    "TL_W169_1",
+    "TL_W169_2"
+   ],
    "cmd": [
     "bash",
     "-c",
