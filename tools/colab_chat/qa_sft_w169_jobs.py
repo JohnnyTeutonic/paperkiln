@@ -14,7 +14,8 @@ and nothing else:
                to W169's four numbers (12 layers, width 1,024, 16 heads, d_ff 2,752). repro_A keeps A's shape.
 Scheduling, and only scheduling: each scoring job waits for both training jobs (its `after` names both), so a GPU
 scoring process never runs beside a training process at 2.4 times D1's parameters on the 48 GB card (Explore and GPT
-reviews of the W169 chat package, 2 Dec 2026). No spec, input or command changes.
+reviews of the W169 chat package, 2 Dec 2026), once both are terminal (finished or failed), so a failed seed
+never strands the other seed's score (GPT's delta review). No spec, input or command changes.
 """
 import argparse
 import copy
@@ -57,6 +58,7 @@ def render():
     for j in d["jobs"]:
         if j["name"] in ('score_QA_W169_1', 'score_QA_W169_2'):
             j["after"] = ['QA_W169_1', 'QA_W169_2']
+            j["after_terminal"] = True     # a failed seed never strands the other seed's score
     out.update(d)
     return out
 
