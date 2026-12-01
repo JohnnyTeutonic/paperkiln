@@ -24,6 +24,10 @@ def test_the_campaign_is_n250s_but_for_the_name_and_the_shape():
     got, ref = W.render(), Q.render()
     got.pop("_comment"), ref.pop("_comment")
     back = json.loads(json.dumps(got).replace("W169", "N250"))
+    for j in back["jobs"]:          # scheduling only: each score job waits for both training jobs
+        if j["name"].startswith("score_"):
+            assert j["after"] == ["QA_N250_1", "QA_N250_2"], "a score job must wait for both training jobs"
+            j["after"] = j["name"][len("score_"):]
     changed = []
     for a, b in zip(back["jobs"], ref["jobs"]):
         if a != b:
@@ -64,3 +68,9 @@ def test_a_d1_spec_left_unchanged_refuses(monkeypatch):
     except ValueError:
         return
     raise AssertionError("a third D1 spec was rendered")
+
+
+def test_each_score_job_waits_for_both_training_jobs():
+    by = {j["name"]: j for j in W.render()["jobs"]}
+    for s in (1, 2):
+        assert by["score_QA_W169_%d" % s]["after"] == ["QA_W169_1", "QA_W169_2"]

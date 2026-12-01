@@ -12,6 +12,9 @@ and nothing else:
                occurs in N250's file only inside those names (checked here and in tests/test_qa_sft_w169_package.py);
   the shape    every spec that carries D1's architecture (the two QA stages) carries W169's instead: D1's with arch.custom set
                to W169's four numbers (12 layers, width 1,024, 16 heads, d_ff 2,752). repro_A keeps A's shape.
+Scheduling, and only scheduling: each scoring job waits for both training jobs (its `after` names both), so a GPU
+scoring process never runs beside a training process at 2.4 times D1's parameters on the 48 GB card (Explore and GPT
+reviews of the W169 chat package, 2 Dec 2026). No spec, input or command changes.
 """
 import argparse
 import copy
@@ -51,6 +54,9 @@ def render():
     out = {"_comment": f"W169's QA-SFT campaign (lane base2/w169/REGISTRATION.md sections 3 and 6): the QA-SFT arm's campaign on "
                        f"{LIKE} with the base's name and shape changed, rendered by tools/colab_chat/qa_sft_w169_jobs.py; edit "
                        "that file, not this one."}
+    for j in d["jobs"]:
+        if j["name"] in ('score_QA_W169_1', 'score_QA_W169_2'):
+            j["after"] = ['QA_W169_1', 'QA_W169_2']
     out.update(d)
     return out
 

@@ -196,7 +196,10 @@
   {
    "name": "score_QA_W169_1",
    "light": true,
-   "after": "QA_W169_1",
+   "after": [
+    "QA_W169_1",
+    "QA_W169_2"
+   ],
    "cmd": [
     "bash",
     "-c",
@@ -211,7 +214,10 @@
   {
    "name": "score_QA_W169_2",
    "light": true,
-   "after": "QA_W169_2",
+   "after": [
+    "QA_W169_1",
+    "QA_W169_2"
+   ],
    "cmd": [
     "bash",
     "-c",
