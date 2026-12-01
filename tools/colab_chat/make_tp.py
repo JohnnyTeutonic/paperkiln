@@ -37,7 +37,8 @@ DATA_BUNDLES = {"R1A": "07851737417669cbd2a3b94604c8b608dff911c73897d35f58610fd0
                 "R2A": "5b3d012a96c9fceafdc5531b775bf68408c2cf654681081209c5bfab3e3834d4",
                 "R2B": "709e82652b17ddbccd738a021bade1cb9a7f376b9befcbc9fe115327950e1a26"}
 TRAIN_BUNDLES = {"R1A": "3f627aac8d3d4b11e7c735b8b46152c39ffd17d7274a1f382ccb1b0ad85c2ae0",
-                 "R2A": "e113ca32da73c0cf61ea175268741081453aa31401efa9e0fe262f657c06b251"}
+                 "R2A": "e113ca32da73c0cf61ea175268741081453aa31401efa9e0fe262f657c06b251",
+                 "R2B": "d1a7e870847a7a1b57e000c7f88b9b8a997c56530f8f1d9c3a47d968963fb319"}
 # run -> the reference rung (its trainer seed); the rectangles and packets are in the bundle's design.json and specs/
 RUNS = {"R1A": "N1B", "R1B": "N1B", "R1C": "N1B", "R2A": "N1Bs50", "R2B": "N1Bs50", "R2C": "N1Bs50"}
 # run -> the device its campaigns train on, where it is not Colab's L4 (the research tree's stage3a/AMENDMENTS_R1C_R2.md,
