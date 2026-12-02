@@ -25,8 +25,12 @@ def test_each_base_is_n1bs_seed_1_campaign_but_for_the_name():
     by = {j["name"]: j for j in got["jobs"]}
     assert [j["name"] for j in got["jobs"][:2]] == ["repro_A", "gate"]
     assert got["jobs"][:2] == [j for j in ref["jobs"] if j["name"] in T.SHARED]
-    for b in T.BASES:
-        mine = [j for j in got["jobs"] if b in j["name"]]
+    for i, b in enumerate(T.BASES):
+        mine = json.loads(json.dumps([j for j in got["jobs"] if b in j["name"]]))
+        for j in mine:      # scheduling only: a later base's watch also waits for the previous base's chat stage
+            if j["name"] == f"watch_sft_tl{b}" and i:
+                assert j["after"] == ["gate", f"TL_{T.BASES[i - 1]}_1"] and j["after_terminal"] is True
+                j["after"] = ["gate"]
         assert json.loads(json.dumps(mine).replace(b, "N1B")) == want_ref
     assert {k: got[k] for k in got if k not in ("jobs", "_comment")} == {k: ref[k] for k in ref if k != "jobs"}
     names = [j["name"] for j in got["jobs"]]

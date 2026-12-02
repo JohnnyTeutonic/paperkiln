@@ -10,6 +10,8 @@ base 2's natural corpus mixed with the transfer programme's task text. Each base
 base_tl<B>.safetensors, the jobs sft_tl<B> and TL_<B>_1), at chat seed 1 only: the seed-2 stage, its early readouts and its
 scoring job are left out. The four campaigns share one reproduction job and its gate, which every ladder campaign runs first.
 Nothing else changes: the shape, steps, rates, batches, packets, the early readouts, the watch and the scoring jobs are N1B's.
+Scheduling, and only scheduling: a later base's stage-1 watch waits for the previous base's chat stage to be terminal, so
+four watches never hold both light slots while only one base trains (the Explore and GPT reviews, 2 Dec 2026).
 """
 import argparse
 import json
@@ -49,10 +51,15 @@ def render():
     if [j["name"] for j in shared] != list(SHARED):
         raise ValueError("N1B's file does not open with the reproduction job and its gate")
     jobs = list(shared)
-    for b in BASES:
+    for i, b in enumerate(BASES):
         d, own = base_jobs(b)
         if {k: v for k, v in d.items() if k != "jobs"} != {k: v for k, v in ref.items() if k != "jobs"}:
             raise ValueError("the campaigns' settings differ")
+        if i:   # scheduling only: a later base's watch starts once the previous base's chat stage is terminal (WATCH_AFTER)
+            w = next(j for j in own if j["name"] == f"watch_sft_tl{b}")
+            if w.get("after") != ["gate"] or w.get("after_terminal") is not True:
+                raise ValueError(f"watch_sft_tl{b} is not N1B's watch (after the gate, terminal)")
+            w["after"] = ["gate", f"TL_{BASES[i - 1]}_1"]
         jobs += own
     out = {"_comment": "Stage 3(a)'s chat fine-tune (stage3a/chat/AMENDMENT_CHAT.md): the token ladder's N1B campaign on R1A, "
                        "R2A, R2B and R2C with the base's name changed, chat seed 1, one pod; rendered by "

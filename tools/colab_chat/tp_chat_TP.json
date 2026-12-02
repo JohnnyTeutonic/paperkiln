@@ -395,7 +395,8 @@
    "name": "watch_sft_tlR2A",
    "light": true,
    "after": [
-    "gate"
+    "gate",
+    "TL_R1A_1"
    ],
    "after_terminal": true,
    "cmd": [
@@ -644,7 +645,8 @@
    "name": "watch_sft_tlR2B",
    "light": true,
    "after": [
-    "gate"
+    "gate",
+    "TL_R2A_1"
    ],
    "after_terminal": true,
    "cmd": [
@@ -893,7 +895,8 @@
    "name": "watch_sft_tlR2C",
    "light": true,
    "after": [
-    "gate"
+    "gate",
+    "TL_R2B_1"
    ],
    "after_terminal": true,
    "cmd": [
