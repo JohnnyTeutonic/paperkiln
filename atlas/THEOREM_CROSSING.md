@@ -3,7 +3,7 @@
 *Why S1c-budget-reversal looks the way it does, what it forbids, and
 the one assumption that can break — which is a runnable experiment,
 not a philosophical caveat. Written 31 Aug 2026 against the banked
-S1c / S1e data; the long-budget test is
+S1c / S1e data; the long-budget test, run on 10 Oct 2026, is
 experiments/sparse_s1_longbudget/.*
 
 ## The object
@@ -34,20 +34,33 @@ Then
 
     Delta(b) = A + [G_swa(b) - G_exact(b)],     A := L*_swa - L*_exact.
 
-## Assumption (i): NESTING — and it is a fact here, not an assumption
+## Assumption (i): NESTING — an assumption, not a fact
 
-Sliding-window attention with window `w >= T` and `sinks = 0` computes
-exactly what causal full attention computes: it visits the same range
-in the same order. This repo pins that BITWISE
-(`tests/test_swa.cpp`, the SWA equivalence pin). Hence the SWA family
-is a subclass of the exact family, and
+What the repo pins: sliding-window attention with window `w >= T` and
+`sinks = 0` computes exactly what causal full attention computes; it
+visits the same range in the same order (`tests/test_swa.cpp`, the SWA
+equivalence pin, bitwise). That makes full attention a member of the
+windowed family. It is the opposite inclusion from the one needed here,
+and it says nothing about a fixed narrow window (`w = 64` in these
+studies).
 
-    A = L*_swa - L*_exact >= 0.
+The theorem's limit ordering needs
 
-The asymptotic winner is therefore fixed **by construction, before any
-experiment**: dense wins or ties in the limit. Any finite-budget
-result in which sparse "wins" is a statement about `G`, not about
-representational power.
+    A = L*_swa - L*_exact >= 0,
+
+that is, that the dense architecture can do at least as well as the
+narrow-window one. Dense softmax attention cannot put exactly zero
+weight on the tokens a window excludes; at best it approximates the
+mask with attention scores that penalise distance, which depends on the
+position scheme and spends capacity. So `A >= 0` holds if the dense
+class can approximate the windowed computation arbitrarily well (then
+the infimum over the dense class is no worse), and that needs its own
+argument, which is not given here. Until it is, `A >= 0` is assumption
+(i).
+
+What depends on it: only conclusion 3 (dense wins or ties in the
+limit). Conclusions 1, 2 and 4 follow from (iii) alone, and the zone
+corollary uses neither.
 
 ## Assumptions (ii) and (iii)
 
@@ -59,11 +72,15 @@ representational power.
 the larger unclosed gap — more parameters to fit, more variance to
 average down — and that this disadvantage only ever shrinks. It is
 exactly the classical bias/variance intuition, stated as a monotonicity
-condition on the difference rather than on each term.
+condition on the difference rather than on each term. It also carries
+the theorem: conclusions 1, 2 and 4 below are (iii) restated about
+`Delta`, so their content lies in whether (iii) holds. That is why it
+has a falsifier (below).
 
 ## Theorem (sketch)
 
-*Assume (i), (ii), (iii). Then:*
+*Assume (ii) and (iii) for conclusions 1, 2 and 4; add (i) for
+conclusion 3. Then:*
 
 1. `Delta(b) = A - D(b)` is **non-decreasing** in `b`.
 2. `Delta` has **at most one sign change**, and if it has one it runs
@@ -214,22 +231,37 @@ So the theorem's falsifier is sharp and cheap:
 
 That is a conditional prediction with real content — it names both the
 consequence AND the condition, so it can fail in two distinguishable
-ways. It is pre-registered and under test in
+ways. It was pre-registered and run in
 `experiments/sparse_s1_longbudget/` (12000 steps, ~30 epochs of the
-corpus, both lanes, 10 seeds).
+corpus, both lanes, 10 seeds; `RESULTS.md`, 10 Oct 2026):
+
+- **No second crossing to 12000 steps.** Pooled `Delta` keeps rising,
+  from -0.052 at 1000 to about +0.21 by 9000; (iii) survived a real
+  chance to fail, at this protocol.
+- **The condition did not occur either.** Every seed overfit (held-out
+  minimum between 3800 and 5800 steps), but the exact lane reached its
+  minimum first in only 2 of 10 seeds; the swa lane was first in 7, one
+  tied. So the premise above, that the larger class overfits first, was
+  wrong at this protocol, and the "if" half of the prediction was not
+  tested. The consequence and its absence agree.
+- **The zone closed:** the comparison is undetermined at 2000 and 3000
+  steps and determined (dense ahead) from 4000 on.
 
 ## Scope and honesty
 
 This is a statement about EXPECTED held-out loss under a decomposition,
 not a finite-sample guarantee about any single run — per-seed
 trajectories are noisy and S1e shows their crossings scatter across
-1600->never. It assumes the comparison is between nested classes; it
-says nothing about non-nested mechanism swaps (Kimi, SSM, gating),
-where `A` has no sign by construction and a basin IS admissible. And
-it is a sketch: (1)-(4) are elementary once the decomposition is
-granted, and the decomposition is the modelling step, not a derivation.
+1600->never. It is a conditional model of crossover behaviour, not an
+established property of sparse against dense attention. Conclusion 3
+needs the dense class to match the windowed one (assumption (i), not
+proven here); for mechanism swaps with no plausible inclusion (Kimi,
+SSM, gating) `A` has no sign and a basin IS admissible. And it is a
+sketch: (1)-(4) are elementary once the decomposition is granted, and
+the decomposition is the modelling step, not a derivation.
 
 The contribution is not the algebra. It is that the algebra **forbids a
-shape** (the basin), **predicts a specific reversal condition** (larger
-class overfits first), and **quantifies the zone** where no experiment
-of a given size can answer the question at all.
+shape** (the basin), **names a reversal condition** (the larger class
+overfitting first; it did not occur at this protocol), and **quantifies
+the zone** where no experiment of a given size can answer the question
+at all.
