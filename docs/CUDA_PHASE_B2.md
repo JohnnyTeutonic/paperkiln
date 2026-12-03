@@ -687,3 +687,184 @@ Raw log hashes, source/binary identities, exact commands and test logs are in
 strict offline tamper checks are in its `cleanup.json`. Replay with
 `python3 tools/colab_chat/audit_layernorm_gate.py --home RAW_HOME --stage STAGE`.
 The normal watchdog fetched every artifact and deleted the owned pod and volume.
+
+
+### Structural coherence (4 December 2026; branch `claude/structural-coherence`)
+
+An independent GPT review of 4 Dec 2026 ranked host/device freshness the top
+platform risk: which copy of a tensor is current was decided by calls spread
+through the code, so correctness rested on every call site remembering them.
+This section is the audit, the change, and the GPU gate the change still needs.
+
+**Audit: where freshness is read, written, marked and synced** (counts at
+`b083498c`, `src/`, `include/` and `tools/`):
+
+| Primitive | What it does | Sites |
+|---|---|---|
+| `vc_output` (through `Out`, `FOut`, `DOut`, `step_resident_gemm`) | device write; marks the entry device-fresh when deferring, else writes through | every devop output (`cuda_ops.cu`, `cuda_flash.cu`, `cuda_depth_attend.cu`) and every step-window GEMM |
+| `vc_operand`, `step_operand`, `window_operand` | device read: value cache, then slot or B1 table, then a temporary upload | every devop input; every GEMM operand |
+| `materialize(m)` | sync device to host before a host read | ops.cpp 181, device.cpp 8, autograd.cpp 6, depth_attend.cpp 6, recurrence.cpp 5, nn.cpp 4, mtstudio 4, llama.cpp 2, srd.cpp 1, moe.cpp 1 |
+| `materialize_all`, `step_end`, `step_end_keeping` | sync everything at a window edge | mtstudio (7 window calls), autograd/ops tests, bench_b2 |
+| `discard(m)` | drop a device copy unread (lifetime rule) | ops.cpp 18, `~Variable`, `backward()`, `accumulate(Matrix&&)`, `cached()`, mtstudio 1 |
+| `release(m)` | free a device-only activation; later reads throw | llama.cpp 6, llama_attnres.cpp 2, ops.cpp 2 |
+| `host_stale(m)` | routing: stay on the device when an input is device-fresh | autograd.cpp 4, ops.cpp 4 |
+| `make_resident` / `invalidate` | B1 table upload / drop | tests only (no production caller) |
+| `MT_DEVCHECK_HOST_READ` | debug assert at a host read | ops.cpp 48, parity_model.hpp 19, nn.cpp 13, autograd.cpp 6, depth_attend.cpp 6, others 7 |
+
+Device-side writes to tensor storage were already funnelled: every one goes
+through `vc_output`, and every device read through `vc_operand`/`window_operand`
+(the remaining raw `cudaMemcpy` calls move auxiliary vectors and scalars, not
+cached storage). The scattered part is the host side.
+
+**The invariant at `b083498c`.** Host storage is authoritative except for a
+value-cache entry marked `stale` (the device copy is fresher until a download),
+or `released` (neither copy holds the value). DevState slots are trusted for the
+window that stamped them; B1 copies until `invalidate()`. Deferral happens only
+inside a step window with the device op set live, and `step_end()` downloads
+everything not kept.
+
+**Sites that rely on the caller remembering.**
+1. Every host loop over a tensor a device op may have written: the 218
+   `materialize()` calls above (181 in ops.cpp, 37 elsewhere). A missing one reads the stale host bytes
+   silently (the class behind the B2.3 flat-loss bug). DEVCHECK asserts about
+   100 of them.
+2. mtstudio's 14 raw `->data(0, 0)` reads of loss and auxiliary scalars. They
+   are correct because `ops::mean`, `ops::scale` and the cross-entropy losses
+   return host scalars; a device path added to any of them would make these
+   reads stale without any error.
+3. The lifetime rule: a deferred temporary that dies without `discard()` leaves
+   an entry keyed by freed memory (defect D1). Four enforcement points exist;
+   any new op that defers a temporary must add its own.
+4. `step_end_keeping`: mtstudio keeps parameters only for the llama family and
+   only when no evaluation, checkpoint or final step follows (`host_next`); the
+   gpt2 family is excluded because its forward reads raw parameter storage.
+5. B1: host mutation needs `invalidate()`; DevState slots: no host mutation of
+   a slotted operand inside the window that stamped it.
+6. Switch changes inside a window: turning off the op set, deferral or the CUDA
+   device did not flush (the LayerNorm fallback class of 31 Oct 2026).
+
+**Defects found.** No production path was observed to hit one. Five latent
+defects in the bookkeeping itself, each reproduced on CPU by
+`tests/test_coherence.cpp` against a line-for-line port of the `b083498c`
+bookkeeping (`LegacyTable`); four are fixed and the fifth (D-e) narrowed:
+- D-a: an in-place device write (`vc_output` with `need_current`) to a released
+  value uploaded never-written host storage instead of throwing.
+- D-b: `set_defer_downloads(false)` inside a window made `step_end()` skip the
+  flush; the stranded entry was then hidden by the next epoch and device ops
+  read the old host value.
+- D-c: `materialize()` downloaded the entry's element count without comparing
+  it with the tensor's, so a dead larger tensor's entry at a reused address
+  overflowed the new tensor.
+- D-d: a device op that wrote a kept parameter through to the host between two
+  windows was overwritten by the kept device copy at the next `step_begin()`.
+- D-e: a dead stale entry at an address `out_matrix` handed to a new tensor was
+  served to the new tensor's device readers and downloaded over its host value
+  at `step_end()`. Narrowed, not closed: the hook covers `out_matrix`
+  allocations only, so a plain `Matrix(r, c)` at a reused address, or an entry
+  whose freed memory is never reused, still depends on `discard()`
+  (`materialize_all` would still write into freed memory).
+
+**The change.** All bookkeeping (the B1 table, slots, the value cache, the
+window) moved into one class, `coherence::Table<Backend>` in
+`include/microtorch/coherence.hpp`, which states the invariant and owns every
+transition. `src/cuda_resident.cu` keeps the kernels, a four-function CUDA
+backend and one never-destroyed table; the public API in `device_cache.hpp`
+is unchanged (one internal hook, `detail::forget_dead`, is added in its
+CUDA-only block). Structural rules, in every build:
+- `step_end()` and `step_end_keeping()` always flush, whatever the defer
+  switch says (D-b);
+- a write-through output downloads a stale entry for its key first, so the
+  host is current before the write and before any later operand fetch (D-d);
+- in-place writes to released values throw (D-a); `materialize()` refuses an
+  entry larger than the tensor (D-c; a smaller entry downloads as before);
+- `out_matrix()` drops any stale, released or B1 entry at the new buffer's
+  address (D-e, narrowed).
+
+The vendored Matrix has no hook on host access, so host reads and writes
+cannot be routed through an accessor without changing it or the public
+`Variable::data` member. Instead MICROTORCH_DEVCHECK builds make the common
+failures self-reporting at the table, so no call site needs instrumenting:
+- host storage of every device-fresh value is filled with the signalling-NaN
+  pattern `0x7fbadbad`, so a host read that skipped `materialize()` computes
+  NaN (the flat-loss bug would have shown NaN at step 1, not ln(vocab));
+- a parameter kept on the device between windows must still hold that pattern
+  when `step_begin()` adopts it; a host write there (which the kept copy
+  would silently override) throws;
+- slot and B1 copies record a fingerprint of the uploaded host bytes; a hit
+  whose host bytes changed throws;
+- `out_matrix()` throws instead of dropping a dead entry (D-e), to find the
+  owner that skipped `discard()`.
+
+Host writes over an ordinary device-fresh value are not checked: the GPU
+materialization tests (`test_fallback_materialization`,
+`test_layernorm_materialization`, `test_host_helper_gate` and seven others)
+write their own poison there on purpose, to prove the path under test
+downloads it. The switches (`set_device_ops`, `set_defer_downloads`,
+`device::set`) deliberately do not flush either: those tests turn the op set
+off inside a window to stand in for a per-op decline, and a flush would hide
+a missing call-site `materialize()` from them.
+
+What stays unenforced in Release builds: reliance sites 1, 2 and 5 above
+(detected only in DEVCHECK builds), site 3 outside `out_matrix`, and raw host
+access to kept parameters (site 4). DEVCHECK cost: an O(n) host write per
+deferred output and an O(n) hash per slot or B1 hit (every weight, every
+GEMM); size gate jobs' timeouts for it.
+
+**What runs on CPU.** `tests/test_coherence.cpp` (ctest `coherence`) drives the
+table with a host-memory fake backend that counts transfers: the five defects
+against the legacy port and the fix; the B2.3 shape (a deferred activation
+feeding a slotted GEMM operand is served from the cache with no upload); a
+kept parameter's slot freed at its first stale hit; the release rules; every
+debug guard, including that a throwing `step_begin()` changes nothing; and a
+randomised comparison of 300 operation sequences (about 119,000 operations)
+that avoid the defects' triggers, requiring the legacy and new tables to agree
+on every served value, host byte, staleness flag, throw and transfer count.
+Four seeded mutations of the table are each caught. The CUDA translation units
+compile with nvcc 12.6 (compile only) with and without MICROTORCH_DEVCHECK.
+Not compiled into any CPU test: the CUDA backend wiring and the `out_matrix`
+hook.
+
+**GPU gate before merge** (not run: no GPU is available; the laptop GPU is
+never used):
+1. `tools/colab_cuda_validate.sh` in full on an L4, Release: every leg passes
+   (the deferred-download legs exercise the moved bookkeeping).
+2. The same with `-DMICROTORCH_DEVCHECK=ON` added to its configure line: every
+   leg passes with poisoning live. A failure here is either a real missed
+   `materialize()`/`discard()` (fix the call site) or a host read of a
+   device-fresh value that the tests had tolerated; neither may be waived.
+3. On that DEVCHECK build, the GPU materialization tests, each with its own
+   GPU flag: `test_devcheck_host_read`,
+   `test_fallback_materialization`, `test_layernorm_materialization`,
+   `test_add_bias_materialization`, `test_host_helper_gate`,
+   `test_optimizer_host_boundary`, `test_gemm_fallback_materialization`,
+   `test_legacy_matmul_materialization`, `test_studio_grpo_materialization`,
+   `test_selective_scan_cuda`, `test_embedding_fallback`, plus `test_gpt2_device`
+   and `test_llama_attnres` (`stale_count()` 0 after a NoGrad forward).
+4. `test_cuda_ops` leg 8 and `test_device_rope` flat-memory checks: pool live
+   bytes flat (the class moved, so a missed free would show here), and one
+   deferred training step under `compute-sanitizer --tool memcheck`.
+5. mtstudio runs under `MICROTORCH_DEVICE_OPS=1 MICROTORCH_STEP_RESIDENCY=1
+   MICROTORCH_DEFER_DOWNLOADS=1`, at least 20 steps across two evaluation and
+   checkpoint boundaries, each bit-identical in loss trajectory to `b083498c`
+   on the same spec and seed: llama with kept parameters (the default),
+   llama with `MICROTORCH_KEEP_PARAMS=0`, gpt2, and an SFT spec with on-device
+   evaluation. The llama kept-parameter spec then repeated on the DEVCHECK
+   build must finish with finite losses and no DEVCHECK throw, inside the
+   gate's time limits.
+Gate tooling that records source hashes (as `devcheck_host_read_vm.py` does)
+must list `include/microtorch/coherence.hpp` alongside `src/cuda_resident.cu`.
+
+**Independent review** (a fresh `Explore` agent given only the code diff and
+the audit above, 4 Dec 2026; run under Claude Opus 5.5). Its blocker: the first
+version also checked the poison whenever a device-fresh copy was consumed, which
+would have thrown in the ten GPU materialization tests that write their own host
+poison on purpose; that check now runs only at `step_begin()` adoption of kept
+parameters. Its majors: the switch flushes hollowed those tests out in Release
+(removed); D-e was claimed fixed but is only narrowed to `out_matrix` (claims
+corrected); DEVCHECK cost (recorded above). Its minors, all taken: write-through
+retirement now downloads instead of clearing the flag (an operand fetched after
+the output for the same storage would have uploaded un-downloaded host bytes);
+the element-count check throws only on overflow; `step_begin()` checks before
+changing state; the table is never destroyed (static teardown order); the
+legacy port now includes the slot and B1 paths, and the randomised equivalence
+comparison and the slot-freeing check were added.

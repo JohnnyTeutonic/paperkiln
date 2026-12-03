@@ -53,8 +53,13 @@ bool out_matrix_uninit() {
 }
 
 Matrix out_matrix(size_t rows, size_t cols) {
-    if (out_matrix_uninit()) return make_uninit<Matrix>(rows, cols, 0);
-    return Matrix(rows, cols);
+    Matrix m = out_matrix_uninit() ? make_uninit<Matrix>(rows, cols, 0) : Matrix(rows, cols);
+#ifdef MICROTORCH_CUDA
+    // A new buffer has no device copy: drop any cache entry left at its
+    // address by a tensor that died without discard() (coherence.hpp).
+    if (rows * cols != 0) detail::forget_dead(m.get_data());
+#endif
+    return m;
 }
 
 bool cuda_compiled() {

@@ -130,6 +130,10 @@ as of 2 Nov 2026.
 ## 6. Engine
 
 - **CUDA** (records: `docs/CUDA_PHASE_B2.md`):
+  - Merge gate for branch `claude/structural-coherence` (host/device freshness in one
+    class, `include/microtorch/coherence.hpp`; CPU suite green): the five GPU checks in
+    `docs/CUDA_PHASE_B2.md`, "Structural coherence", above all `colab_cuda_validate.sh`
+    on a `MICROTORCH_DEVCHECK=ON` build, where missed `materialize()` calls show as NaN or a throw.
   - Finish the host-read boundary audit in ops.cpp/mtstudio and other unreviewed
     host loops outside the listed helper audit (`docs/receipts/host_helper_audit_20261031/`).
     Generic unary/binary host wrappers, selection/reduction/broadcast and supported
