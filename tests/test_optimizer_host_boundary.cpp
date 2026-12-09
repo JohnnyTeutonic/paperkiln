@@ -1,13 +1,15 @@
 
-// Causal CPU authority emulation, not a CUDA execution result.
+// Independent numerical reference for fresh, synthetic and actual CUDA authority.
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <iostream>
 #include <map>
+#include <stdexcept>
 #include <string>
 #include <vector>
 #include "microtorch/device.hpp"
+#include "microtorch/device_cache.hpp"
 #include "microtorch/nn.hpp"
 using namespace microtorch;
 namespace {
@@ -17,7 +19,14 @@ void poison(Matrix& m) {
     pending[p] = std::vector<float>(p, p + 4);
     std::fill(p, p + 4, 19.f);
 }
-bool run(int kind, int mode) {
+void defer(Matrix& dst) {
+    Matrix source(dst.rows(), dst.cols());
+    const size_t n = dst.rows() * dst.cols();
+    std::copy_n(dst.get_data(), n, source.get_data());
+    if (!device::devops::scale(source, 1.0f, dst) || !device::host_stale(dst))
+        throw std::runtime_error("optimizer test requires a device-authoritative operand");
+}
+bool run(int kind, int mode, bool cuda) {
     pending.clear();
     Matrix m(2, 2);
     const std::array<float, 4> init{.25f, -.5f, .75f, -1.f};
@@ -28,17 +37,33 @@ bool run(int kind, int mode) {
     std::array<double, 4> truth{}, moment{}, v{};
     std::copy(init.begin(), init.end(), truth.begin());
     bool correct = true;
+    p->grad = Matrix(2, 2);
+    if (cuda) {
+        device::step_begin();
+        if (!device::deferring()) throw std::runtime_error("optimizer test requires deferred downloads");
+    }
     for (int step = 0; step < 2; ++step) {
         const std::array<float, 4> g = step == 0 ? std::array<float, 4>{.125f, -.25f, .375f, -.5f}
                                                  : std::array<float, 4>{-.2f, .1f, -.3f, .4f};
-        p->grad = Matrix(2, 2);
         std::copy(g.begin(), g.end(), p->grad.get_data());
-        if (mode & 1) poison(p->data);
-        if (mode & 2) poison(p->grad);
+        if (cuda) {
+            device::set_device_ops(true);
+            if (mode & 1) defer(p->data);
+            if (mode & 2) defer(p->grad);
+            // Decline the optimizer's device path while leaving the real cache entries live.
+            device::set_device_ops(false);
+            if ((mode & 1 && !device::host_stale(p->data)) || (mode & 2 && !device::host_stale(p->grad)))
+                throw std::runtime_error("optimizer inputs lost device authority before host fallback");
+        } else {
+            if (mode & 1) poison(p->data);
+            if (mode & 2) poison(p->grad);
+        }
         if (kind == 2)
             adam.step();
         else
             sgd.step();
+        if (cuda && (device::host_stale(p->data) || device::host_stale(p->grad)))
+            throw std::runtime_error("optimizer fallback did not materialize its operands");
         for (int i = 0; i < 4; ++i) {
             if (kind == 2) {
                 moment[i] = .9 * moment[i] + .1 * double(g[i]);
@@ -56,6 +81,10 @@ bool run(int kind, int mode) {
         // Do not let synthetic authority survive destruction or change later inputs.
         pending.clear();
     }
+    if (cuda) {
+        device::step_end();
+        if (device::stale_count() != 0) throw std::runtime_error("optimizer left stale values after step_end");
+    }
     return correct;
 }
 }  // namespace
@@ -69,13 +98,28 @@ extern "C" void __wrap__ZN10microtorch6device11materializeERK6Matrix(const Matri
     __real__ZN10microtorch6device11materializeERK6Matrix(m);
 }
 int main(int argc, char** argv) {
-    bool deferred = argc == 2 && std::string(argv[1]) == "--deferred";
+    const bool cuda = argc == 2 && std::string(argv[1]) == "--require-cuda";
+    const bool deferred = cuda || (argc == 2 && std::string(argv[1]) == "--deferred");
+    if (argc > 2 || (argc == 2 && !deferred)) return 2;
+#if !defined(MICROTORCH_DEVCHECK) || defined(OPTIMIZER_HOST_BASELINE)
+    if (cuda) {
+        std::cerr << "optimizer CUDA mode requires the fixed DEVCHECK build\n";
+        return 2;
+    }
+#endif
+    if (cuda && !device::cuda_compiled()) {
+        std::cerr << "optimizer CUDA mode requires actual CUDA\n";
+        return 2;
+    }
     int failures = 0, cases = 0, unexpected = 0;
-    device::set(device::Device::CPU);
-    device::set_device_ops(false);
+    device::set(cuda ? device::Device::CUDA : device::Device::CPU);
+    device::set_device_ops(cuda);
+    device::set_step_residency(cuda);
+    device::set_defer_downloads(cuda);
     for (int kind = 0; kind < 3; ++kind)
         for (int mode = deferred ? 1 : 0; mode <= (deferred ? 3 : 0); ++mode) {
-            bool okay = run(kind, mode);
+            bool okay = run(kind, mode, cuda);
+            if (cuda) device::set_device_ops(true);
             ++cases;
             if (!okay) ++failures;
 #ifdef OPTIMIZER_HOST_BASELINE
@@ -88,6 +132,7 @@ int main(int argc, char** argv) {
                       << ",\"numerical_match\":" << (okay ? "true" : "false") << "}\n";
         }
     std::cout << "{\"cases\":" << cases << ",\"numerical_failures\":" << failures
-              << ",\"unexpected\":" << unexpected << ",\"cpu_emulation_only\":true}\n";
+              << ",\"unexpected\":" << unexpected << ",\"cpu_emulation_only\":" << (cuda ? "false" : "true")
+              << ",\"cuda_integration\":" << (cuda ? "true" : "false") << "}\n";
     return unexpected ? 1 : 0;
 }

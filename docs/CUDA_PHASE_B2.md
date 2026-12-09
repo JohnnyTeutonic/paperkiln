@@ -828,18 +828,21 @@ hook.
 never used):
 1. `tools/colab_cuda_validate.sh` in full on an L4, Release: every leg passes
    (the deferred-download legs exercise the moved bookkeeping).
-2. The same with `-DMICROTORCH_DEVCHECK=ON` added to its configure line: every
-   leg passes with poisoning live. A failure here is either a real missed
+2. Run `bash tools/colab_cuda_validate.sh --devcheck` on the same L4: every
+   leg passes with poisoning live. This mode uses a separate build directory
+   and records the coherence header and resident source hashes. A failure here is either a real missed
    `materialize()`/`discard()` (fix the call site) or a host read of a
    device-fresh value that the tests had tolerated; neither may be waived.
 3. On that DEVCHECK build, the GPU materialization tests, each with its own
    GPU flag: `test_devcheck_host_read`,
    `test_fallback_materialization`, `test_layernorm_materialization`,
    `test_add_bias_materialization`, `test_host_helper_gate`,
-   `test_optimizer_host_boundary`, `test_gemm_fallback_materialization`,
-   `test_legacy_matmul_materialization`, `test_studio_grpo_materialization`,
-   `test_selective_scan_cuda`, `test_embedding_fallback`, plus `test_gpt2_device`
-   and `test_llama_attnres` (`stale_count()` 0 after a NoGrad forward).
+   `optimizer_host_fixed`, `gemm_fallback_fixed`, `legacy_matmul_fixed`,
+   `test_studio_grpo_materialization`, `test_selective_scan_cuda` and
+   `test_embedding_fallback` are invoked by `--devcheck`. This calls
+   `optimizer_host_fixed --require-cuda` with device-authoritative
+   parameters, gradients, or both before forcing the host optimizer path.
+   It also runs the existing `test_gpt2_device` and `test_llama_attnres` checks.
 4. `test_cuda_ops` leg 8 and `test_device_rope` flat-memory checks: pool live
    bytes flat (the class moved, so a missed free would show here), and one
    deferred training step under `compute-sanitizer --tool memcheck`.
