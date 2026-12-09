@@ -428,6 +428,11 @@ add_test(NAME devcheck_host_read COMMAND test_devcheck_host_read)
 add_executable(test_devcheck_disabled tests/test_devcheck_disabled.cpp)
 target_include_directories(test_devcheck_disabled PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include ${MICROTORCH_TCPP_DIR}/include)
 add_test(NAME devcheck_disabled COMMAND test_devcheck_disabled)
+# Host/device coherence bookkeeping (include/microtorch/coherence.hpp) against
+# a fake device backend: the value-cache rules the CUDA build uses, on CPU.
+add_executable(test_coherence tests/test_coherence.cpp)
+target_include_directories(test_coherence PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+add_test(NAME coherence COMMAND test_coherence)
 
 
 # Word tokenizer pins: end-of-text as one token, legacy vocabs unchanged.
