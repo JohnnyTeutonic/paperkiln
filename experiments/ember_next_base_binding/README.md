@@ -2,6 +2,21 @@
 
 10 December 2026 · Data and evaluation preparation
 
+## Matched prose pretraining pair
+
+The matched pretraining comparison uses a separate natural-prose curriculum. The chat generator below remains available for follow-up experiments and evaluation. The control reproduces the archived N250 corpus bytes. The treatment replaces complete prose passages at equal token lengths while preserving the main validation slice and dialogue state-token positions.
+
+| Verified preparation | Main | Annealing tail |
+| --- | ---: | ---: |
+| Planned sampled positions per arm | 3,481,600,000 | 614,400,000 |
+| Inserted binding tokens in the treatment pool | 3,061,283 | 595,734 |
+| Complete binding documents in the treatment pool | 22,492 | 3,135 |
+| Treatment binding targets contributing to loss in sampler replay | 3,483,561 | 635,030 |
+
+Both arms use the same seed, architecture and 4.096 billion-position budget. The full-corpus scan found zero matching 13-word passages containing a held-out name across the four sealed panels. Two added short name–value proximity flags crossed document boundaries. Training has not started.
+
+## Chat curriculum and evaluation
+
 Builds 18,432 synthetic training documents using the Paperkiln chat renderer. In each scene the questions cover both named people, and their values are exchanged independently of their order. The topics are clothing colours, carried items and drinks.
 
 | Source | Documents | Mix placement |
