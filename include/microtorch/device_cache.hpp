@@ -3,8 +3,13 @@
 // Opt-in table of host->device tensor copies, keyed by the host data
 // pointer. Nothing becomes resident implicitly. Contract: a resident
 // matrix must not resize/reallocate while resident, and host mutation
-// requires invalidate() or a fresh make_resident() — there is no
-// automatic staleness detection, by design (no silent wrongness class).
+// requires invalidate() or a fresh make_resident(). Release builds do not
+// detect a missed invalidate(); MICROTORCH_DEVCHECK builds do (a fingerprint
+// of the uploaded host bytes, checked at every hit).
+//
+// Which copy of a tensor is authoritative, and every transition between
+// them, is decided in one place: microtorch/coherence.hpp (the invariant is
+// stated there, and tests/test_coherence.cpp runs it on CPU).
 //
 // CPU-only builds: every call is a no-op (residency_enabled() == false),
 // so callers never need #ifdefs.
@@ -59,7 +64,7 @@ void pooled_matmul(const Matrix& a, const Matrix& b, Matrix& c);
 // so the staleness class is killed by scope, not by discipline — code
 // that never opens a window gets today's behaviour unchanged.
 
-struct DevState;  // opaque; defined by the CUDA TU, owned by a Variable
+struct DevState;  // opaque here; defined in coherence.hpp, owned by a Variable
 
 void set_step_residency(bool on);  // master switch (default off)
 bool step_residency_enabled();
@@ -69,10 +74,14 @@ void step_end();    // close it: caches are ignored until the next begin
 // optimizer just updated on the device) on the device instead of
 // downloading them: the next step_begin() adopts them as that window's
 // values, so the parameters never cross the bus between two training steps.
-// Until then their host storage is STALE: the caller guarantees nothing
-// reads it raw before the next window (materialize() still works, and a
-// plain step_end()/materialize_all() brings them home). mtstudio uses it
-// only when the next thing to run is another training step.
+// Until then their host storage is STALE: nothing may read it raw before
+// the next window (materialize() still works, and a plain
+// step_end()/materialize_all() brings them home). Device ops between the
+// windows read the kept copy, and a device op that writes one through to
+// the host retires it first, so only raw host access needs the caller's
+// care; MICROTORCH_DEVCHECK builds poison that storage so a raw read
+// computes NaN and a raw write throws at the next step_begin(). mtstudio
+// uses it only when the next thing to run is another training step.
 void step_end_keeping(const std::vector<const Matrix*>& keep);
 
 // Device bytes currently allocated (total - free, via cudaMemGetInfo);
@@ -243,7 +252,13 @@ inline void zero_if_uninit(Matrix& m) {
 // a materialize boundary in B2.1b (the optimizer still host-mutates between
 // windows), so cross-window staleness cannot exist — the same
 // killed-by-scope rule as B2.0. Outside a window, or with the switch off,
-// every op writes through exactly as B2.1a.
+// every op writes through exactly as B2.1a. step_end() flushes whatever the
+// switch says (since 4 Dec 2026), so turning it off inside a window cannot
+// strand a stale value past the window.
+//
+// MICROTORCH_DEVCHECK builds fill the host storage of every device-fresh
+// value with a signalling-NaN pattern (coherence::kPoisonBits), so a host
+// read that skipped materialize() computes NaN instead of a stale value.
 
 // TWO INVARIANTS THE WHOLE CACHE RESTS ON — break either and every
 // pointer key silently means something else:
@@ -334,6 +349,11 @@ namespace detail {
 float* vc_operand(const float* key, size_t n, bool& owned);
 float* vc_output(const float* key, size_t n, bool& deferred, bool need_current,
                  const float* host_src);
+// out_matrix's hook: a freshly allocated host buffer cannot have a device-
+// fresh or resident copy, so any entry at its address belongs to a tensor
+// that died without discard()/invalidate(). Dropped (MICROTORCH_DEVCHECK:
+// thrown, to find the dead owner). See coherence.hpp forget_dead.
+void forget_dead(const float* key);
 // A GEMM operand as step_resident_gemm fetches it: inside an open step
 // window its value-cache copy or its Variable's DevState slot (uploaded
 // once per window); outside one, vc_operand. owned: the caller frees it.

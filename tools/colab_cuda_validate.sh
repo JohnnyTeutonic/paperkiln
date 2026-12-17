@@ -7,6 +7,8 @@
 #   !git clone <transformer_cpp remote> transformer_cpp
 #   !bash microtorch/tools/colab_cuda_validate.sh
 #
+# Pass --devcheck for a separate build and the additional materialization checks.
+#
 # Pass = the SAME gradcheck suite that gates the CPU path passes with
 # device::matmul dispatching to CudaMatrix::matmul. That is the whole
 # contract: numerics agree with the finite-difference oracle on GPU.
@@ -14,14 +16,41 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
-echo "== 1/3 configure (MICROTORCH_CUDA=ON) =="
-mkdir -p "$ROOT/build_cuda" && cd "$ROOT/build_cuda"
-cmake .. -DCMAKE_BUILD_TYPE=Release -DMICROTORCH_CUDA=ON
+devcheck=OFF
+build="$ROOT/build_cuda"
+if [[ $# -eq 1 && $1 == --devcheck ]]; then
+    devcheck=ON
+    build="$ROOT/build_cuda_devcheck"
+elif [[ $# -ne 0 ]]; then
+    echo "Usage: $0 [--devcheck]" >&2
+    exit 2
+fi
+
+echo "== 1/3 configure (MICROTORCH_CUDA=ON, MICROTORCH_DEVCHECK=$devcheck) =="
+mkdir -p "$build" && cd "$build"
+cmake .. -DCMAKE_BUILD_TYPE=Release -DMICROTORCH_CUDA=ON -DMICROTORCH_DEVCHECK="$devcheck"
 
 echo "== 2/3 build =="
 make microtorch test_gradcheck test_nn test_lora_quant test_resident_parity \
      test_step_residency test_cuda_ops test_recursion test_mor test_state_tokens test_llama_attnres test_mixed_precision \
      test_pooled_gemm test_gpt2_device test_thirdparty_ops test_fused_head test_score_batch -j"$(nproc)"
+
+if [[ "$devcheck" == ON ]]; then
+    materialization_tests=(
+        test_devcheck_host_read test_fallback_materialization test_layernorm_materialization
+        test_add_bias_materialization test_host_helper_gate optimizer_host_fixed
+        gemm_fallback_fixed legacy_matmul_fixed test_studio_grpo_materialization
+        test_selective_scan_cuda test_embedding_fallback
+    )
+    make "${materialization_tests[@]}" test_device_rope -j"$(nproc)"
+    git -C "$ROOT" rev-parse HEAD
+    (cd "$ROOT" && sha256sum CMakeLists.txt include/microtorch/coherence.hpp src/cuda_resident.cu)
+    # The first test rejects CPU fallback and a build without DEVCHECK before the main suite.
+    for test in "${materialization_tests[@]}"; do
+        "./$test" --require-cuda
+    done
+    MICROTORCH_DEVICE=cuda MICROTORCH_DEVICE_OPS=1 ./test_device_rope
+fi
 
 echo "== 3/3 run gradchecks on CUDA =="
 # device::set(CUDA) is process-wide; MICROTORCH_DEVICE=cuda is read by the

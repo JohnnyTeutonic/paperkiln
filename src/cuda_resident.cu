@@ -26,6 +26,7 @@
 #include <utility>
 #include <vector>
 
+#include "microtorch/coherence.hpp"
 #include "microtorch/device_cache.hpp"
 
 // transformer_core's shared cuBLAS handle (src/cuda/matrix_ops.cu, namespace
@@ -38,17 +39,6 @@ cublasHandle_t get_cublas_handle();
 namespace microtorch {
 namespace device {
 
-// Phase B2.0 (docs/CUDA_PHASE_B2.md): Variable-owned device state.
-// Epoch-scoped: the buffer is trusted only inside the step window that
-// stamped it. Buffers are REUSED across windows when dims match (params
-// reach a realloc-free steady state; only the H2D refresh remains until
-// B2.3 moves the optimizer on-device).
-struct DevState {
-    float* d = nullptr;
-    size_t rows = 0, cols = 0;
-    unsigned long long epoch = 0;
-};
-
 namespace {
 
 void cuda_check(cudaError_t e, const char* what) {
@@ -57,44 +47,41 @@ void cuda_check(cudaError_t e, const char* what) {
                                  cudaGetErrorString(e));
 }
 
-struct DevBuf {
-    float* d = nullptr;
-    size_t rows = 0, cols = 0;
+// The coherence bookkeeping (the B1 table, DevState slots, the B2.1b value
+// cache, the step window) lives in microtorch/coherence.hpp, where the CPU
+// suite runs it against a fake backend (tests/test_coherence.cpp). This TU
+// supplies only the device: the pool and cudaMemcpy, with the error labels
+// the inline code used to pass.
+struct CudaBackend {
+    float* alloc(size_t n, const char* what) {
+        float* d = nullptr;
+        cuda_check(pool::dmalloc(&d, n * sizeof(float)), what);
+        return d;
+    }
+    void free(float* d) { pool::dfree(d); }
+    void h2d(float* d, const float* h, size_t n, const char* what) {
+        cuda_check(cudaMemcpy(d, h, n * sizeof(float), cudaMemcpyHostToDevice), what);
+    }
+    void d2h(float* h, const float* d, size_t n, const char* what) {
+        cuda_check(cudaMemcpy(h, d, n * sizeof(float), cudaMemcpyDeviceToHost), what);
+    }
+    // Deferral requires the device op set to be live: with devops off, the
+    // tape's CPU loops are the compute path, and they read host storage —
+    // deferring gemm outputs under them would serve stale host bytes.
+    bool ops_live() const { return device_ops_enabled(); }
 };
 
-bool g_residency = false;
-std::unordered_map<const float*, DevBuf> g_table;  // key: host data ptr
+#ifdef MICROTORCH_DEVCHECK
+constexpr bool kDevcheck = true;
+#else
+constexpr bool kDevcheck = false;
+#endif
 
-bool g_step_residency = false;         // B2 master switch
-bool g_in_step = false;                // inside step_begin()/step_end()
-unsigned long long g_epoch = 0;        // window stamp; 0 = never opened
-
-// ---- Phase B2.1b: the value cache -----------------------------------
-// Device-fresh op outputs, keyed by host data pointer. `stale` means the
-// device copy is FRESHER than host storage. Buffers are retained across
-// windows for reuse (dims permitting); staleness never survives a window
-// because step_end() materializes when defer is on.
-bool g_defer_downloads = false;
-struct VBuf {
-    float* d = nullptr;
-    size_t n = 0;
-    unsigned long long epoch = 0;
-    bool stale = false;
-    bool kept = false;  // stale across a step_end_keeping() boundary (see there)
-    bool released = false;  // device-only value freed by release(): reads throw
-};
-
-[[noreturn]] void released_read(const char* where) {
-    throw std::runtime_error(std::string("device: read of a released activation at ") + where +
-                             " (device::release was called on a tensor that is still read)");
-}
-std::unordered_map<const float*, VBuf> g_vcache;
-
-// Deferral requires the device op set to be live: with devops off, the
-// tape's CPU loops are the compute path, and they read host storage —
-// deferring gemm outputs under them would serve stale host bytes.
-bool defer_active() {
-    return g_defer_downloads && g_in_step && device_ops_enabled();
+// Never destroyed: a Variable destroyed during static teardown still calls
+// discard(), and device buffers were never freed at exit before either.
+coherence::Table<CudaBackend>& table() {
+    static auto* t = new coherence::Table<CudaBackend>(CudaBackend{}, kDevcheck);
+    return *t;
 }
 
 constexpr int TILE = 32;
@@ -125,103 +112,10 @@ __global__ void gemm_tiled(const float* __restrict__ A,
     if (row < M && col < N) C[row * N + col] = acc;
 }
 
-float* upload(const float* host, size_t bytes) {
-    float* d = nullptr;
-    cuda_check(pool::dmalloc(&d, bytes), "malloc");
-    cuda_check(cudaMemcpy(d, host, bytes, cudaMemcpyHostToDevice), "H2D");
-    return d;
-}
-
-// Device pointer for an operand: table hit, or temp upload (owned=true).
-float* operand(const Matrix& m, bool& owned) {
-    auto it = g_table.find(m.get_data());
-    if (it != g_table.end() && it->second.rows == m.rows() &&
-        it->second.cols == m.cols()) {
-        owned = false;
-        return it->second.d;
-    }
-    owned = true;
-    return upload(m.get_data(), m.rows() * m.cols() * sizeof(float));
-}
-
-// B2.1b: stale-value hit — the device copy of this host storage is
-// fresher than host memory, so it is the ONLY correct operand source.
-// The epoch guard kills the recycled-address class across windows: a
-// host allocation reusing a dead matrix's address cannot inherit its
-// stale entry, because step_end() materialized (un-staled) everything
-// and a prior window's stamp no longer matches. Within a window, tape
-// temporaries that die early are always materialized first by the
-// accumulate() choke point, so no stale entry outlives its matrix.
-float* vcache_hit(const float* key, size_t n) {
-    auto it = g_vcache.find(key);
-    if (it != g_vcache.end() && it->second.released && it->second.n == n) released_read("device operand");
-    if (it != g_vcache.end() && it->second.stale &&
-        it->second.epoch == g_epoch && it->second.n == n)
-        return it->second.d;
-    return nullptr;
-}
-
-// B2 operand under an open window. THE VALUE CACHE OUTRANKS EVERYTHING:
-// a stale hit means the device holds the authoritative value and host is
-// behind, so uploading host would inject staleness. This check is
-// UNIVERSAL — slotted or not.
-//
-// It used to sit inside the slotless branch only, and that was the
-// B2.3 flat-loss bug (30 Aug 2026): every Variable's data passes a slot
-// (ops call gemm with &var->dev), so under deferral a gemm on a deferred
-// activation took the slot path and uploaded the untouched host buffer —
-// zeros. Logits came out exactly 0, loss exactly ln(vocab), at every
-// width and depth, while gpu/ops/residency-without-defer were perfect.
-// The suite missed it because its shapes are tiny and its legs test ops
-// in isolation, not a deferred activation feeding a slotted gemm.
-//
-// Otherwise: slot hit iff stamped by THIS window; else upload and (when
-// a slot is given) cache + stamp it. Falls back to the B1 table before
-// uploading so explicitly-resident params are never duplicated.
+// B2 operand under an open window (coherence.hpp window_operand: the value
+// cache outranks the slot, the B2.3 flat-loss rule).
 float* window_operand(const Matrix& m, DevState** slot, bool& owned) {
-    const size_t bytes = m.rows() * m.cols() * sizeof(float);
-    if (float* v = vcache_hit(m.get_data(), m.rows() * m.cols())) {
-        // A parameter the optimizer updated on the device and kept across
-        // the step boundary (step_end_keeping) lives here from now on: its
-        // slot copy, uploaded on the first step, is dead weight.
-        if (slot != nullptr && *slot != nullptr && (*slot)->d != nullptr) {
-            pool::dfree((*slot)->d);
-            (*slot)->d = nullptr;
-            (*slot)->epoch = 0;
-        }
-        owned = false;
-        return v;
-    }
-    if (slot == nullptr) {
-        auto it = g_table.find(m.get_data());
-        if (it != g_table.end() && it->second.rows == m.rows() &&
-            it->second.cols == m.cols()) {
-            owned = false;
-            return it->second.d;
-        }
-        owned = true;
-        return upload(m.get_data(), bytes);
-    }
-    DevState*& s = *slot;
-    if (s != nullptr && s->epoch == g_epoch && s->rows == m.rows() &&
-        s->cols == m.cols()) {
-        owned = false;
-        return s->d;  // stamped by this window: host has not mutated
-    }
-    if (s == nullptr) s = new DevState{};
-    if (s->d != nullptr && (s->rows != m.rows() || s->cols != m.cols())) {
-        pool::dfree(s->d);
-        s->d = nullptr;
-    }
-    if (s->d == nullptr)
-        cuda_check(pool::dmalloc(&s->d, bytes), "malloc devstate");
-    cuda_check(cudaMemcpy(s->d, m.get_data(), bytes, cudaMemcpyHostToDevice),
-               "H2D devstate");
-    s->rows = m.rows();
-    s->cols = m.cols();
-    s->epoch = g_epoch;
-    owned = false;
-    return s->d;
+    return table().window_operand(m.get_data(), m.rows(), m.cols(), slot, owned);
 }
 
 // Transpose-flag GEMM: logical C(M,N) = op(A) * op(B). TA/TB pick the
@@ -315,44 +209,17 @@ __global__ void gemm_tiled_acc(const float* __restrict__ A,
 
 }  // namespace
 
-void set_residency(bool on) { g_residency = on; }
-bool residency_enabled() { return g_residency; }
+void set_residency(bool on) { table().set_residency(on); }
+bool residency_enabled() { return table().residency(); }
 
-void make_resident(const Matrix& m) {
-    const float* key = m.get_data();
-    const size_t bytes = m.rows() * m.cols() * sizeof(float);
-    auto it = g_table.find(key);
-    if (it != g_table.end()) {
-        // Refresh in place if the shape still matches; else realloc.
-        if (it->second.rows == m.rows() && it->second.cols == m.cols()) {
-            cuda_check(cudaMemcpy(it->second.d, key, bytes,
-                                  cudaMemcpyHostToDevice), "H2D refresh");
-            return;
-        }
-        pool::dfree(it->second.d);
-        g_table.erase(it);
-    }
-    g_table[key] = DevBuf{upload(key, bytes), m.rows(), m.cols()};
-}
-
-void invalidate(const Matrix& m) {
-    auto it = g_table.find(m.get_data());
-    if (it == g_table.end()) return;
-    pool::dfree(it->second.d);
-    g_table.erase(it);
-}
-
-void evict_all() {
-    for (auto& kv : g_table) pool::dfree(kv.second.d);
-    g_table.clear();
-    // B2.1b value cache goes with it. Anything still stale is lost by
-    // explicit request — evict_all() is the caller saying "device state
-    // is disposable"; materialize first if the values matter.
-    for (auto& kv : g_vcache) pool::dfree(kv.second.d);
-    g_vcache.clear();
-}
-
-size_t resident_count() { return g_table.size(); }
+// Refresh in place if the shape still matches; else realloc.
+void make_resident(const Matrix& m) { table().make_resident(m.get_data(), m.rows(), m.cols()); }
+void invalidate(const Matrix& m) { table().invalidate(m.get_data()); }
+// The B2.1b value cache goes with the B1 table. Anything still stale is lost
+// by explicit request: evict_all() is the caller saying "device state is
+// disposable"; materialize first if the values matter.
+void evict_all() { table().evict_all(); }
+size_t resident_count() { return table().resident_count(); }
 
 size_t device_bytes_in_use() {
     size_t free_b = 0, total_b = 0;
@@ -442,161 +309,52 @@ std::vector<std::pair<std::string, size_t>> gpu_profile_counts() { return g_last
 
 // ---- Phase B2.0 ----
 
-void set_step_residency(bool on) { g_step_residency = on; }
-bool step_residency_enabled() { return g_step_residency; }
-void step_begin() {
-    ++g_epoch;
-    g_in_step = true;
-    // Entries kept across the last boundary join this window as its own
-    // device-fresh values, so every epoch check downstream is unchanged.
-    for (auto& kv : g_vcache)
-        if (kv.second.kept) {
-            kv.second.kept = false;
-            if (kv.second.stale) kv.second.epoch = g_epoch;
-        }
-}
-void step_end() {
-    // B2.1b: the window edge is a materialize boundary — the optimizer,
-    // eval, and checkpointing still read host storage between windows.
-    if (g_defer_downloads) materialize_all();
-    g_in_step = false;
-}
+void set_step_residency(bool on) { table().set_step_residency(on); }
+bool step_residency_enabled() { return table().step_residency(); }
+void step_begin() { table().step_begin(); }
+// The window edge is a materialize boundary (unconditionally since 4 Dec
+// 2026: a defer switch turned off inside the window used to strand stale
+// entries past it).
+void step_end() { table().step_end(); }
 void step_end_keeping(const std::vector<const Matrix*>& keep) {
-    if (g_defer_downloads) {
-        for (const Matrix* m : keep) {
-            auto it = g_vcache.find(m->get_data());
-            if (it != g_vcache.end() && it->second.stale) it->second.kept = true;
-        }
-        for (auto& kv : g_vcache) {
-            if (!kv.second.stale || kv.second.kept) continue;
-            cuda_check(cudaMemcpy(const_cast<float*>(kv.first), kv.second.d, kv.second.n * sizeof(float),
-                                  cudaMemcpyDeviceToHost),
-                       "D2H step_end_keeping");
-            kv.second.stale = false;
-        }
-    }
-    g_in_step = false;
+    std::vector<const float*> keys;
+    keys.reserve(keep.size());
+    for (const Matrix* m : keep) keys.push_back(m->get_data());
+    table().step_end_keeping(keys);
 }
 
 // ---- Phase B2.1b ----
 
-void set_defer_downloads(bool on) { g_defer_downloads = on; }
-bool defer_downloads_enabled() { return g_defer_downloads; }
+void set_defer_downloads(bool on) { table().set_defer(on); }
+bool defer_downloads_enabled() { return table().defer(); }
 
-bool deferring() { return defer_active(); }
+bool deferring() { return table().defer_active(); }
 
-bool host_stale(const Matrix& m) {
-    auto it = g_vcache.find(m.get_data());
-    return it != g_vcache.end() && it->second.stale;
-}
-
-void materialize(const Matrix& m) {
-    auto it = g_vcache.find(m.get_data());
-    if (it != g_vcache.end() && it->second.released) released_read("materialize");
-    if (it == g_vcache.end() || !it->second.stale) return;
-    cuda_check(cudaMemcpy(const_cast<float*>(m.get_data()), it->second.d,
-                          it->second.n * sizeof(float),
-                          cudaMemcpyDeviceToHost), "D2H materialize");
-    it->second.stale = false;
-}
-
-void materialize_all() {
-    for (auto& kv : g_vcache) {
-        if (!kv.second.stale) continue;
-        cuda_check(cudaMemcpy(const_cast<float*>(kv.first), kv.second.d,
-                              kv.second.n * sizeof(float),
-                              cudaMemcpyDeviceToHost), "D2H materialize_all");
-        kv.second.stale = false;
-        kv.second.kept = false;
-    }
-}
-
-size_t stale_count() {
-    size_t n = 0;
-    for (const auto& kv : g_vcache) n += kv.second.stale ? 1 : 0;
-    return n;
-}
-
-void discard(const Matrix& m) {
-    auto it = g_vcache.find(m.get_data());
-    if (it == g_vcache.end()) return;
-    pool::dfree(it->second.d);
-    g_vcache.erase(it);
-}
-
-void release(const Matrix& m) {
-    if (!defer_active()) return;
-    auto it = g_vcache.find(m.get_data());
-    if (it == g_vcache.end() || it->second.released) return;
-    if (!it->second.stale) {  // host holds the value: the device copy is a spare
-        pool::dfree(it->second.d);
-        g_vcache.erase(it);
-        return;
-    }
-    pool::dfree(it->second.d);
-    it->second.d = nullptr;
-    it->second.stale = false;
-    it->second.kept = false;
-    it->second.released = true;  // kept (n too) until the Variable's destructor discards it
-}
+bool host_stale(const Matrix& m) { return table().host_stale(m.get_data()); }
+void materialize(const Matrix& m) { table().materialize(m.get_data(), m.rows() * m.cols()); }
+void materialize_all() { table().materialize_all(); }
+size_t stale_count() { return table().stale_count(); }
+void discard(const Matrix& m) { table().discard(m.get_data()); }
+void release(const Matrix& m) { table().release(m.get_data()); }
 
 void devcheck_host_read(const Matrix& m, const char* where) {
-    const auto it = g_vcache.find(m.get_data());
-    const bool present = it != g_vcache.end();
-    detail::check_host_read_state(present && it->second.stale,
-                                  present && it->second.released, where);
+    bool stale = false, released = false;
+    table().host_read_state(m.get_data(), stale, released);
+    detail::check_host_read_state(stale, released, where);
 }
 
 namespace detail {
 
-float* vc_operand(const float* key, size_t n, bool& owned) {
-    if (float* v = vcache_hit(key, n)) {
-        owned = false;
-        return v;
-    }
-    auto it = g_table.find(key);
-    if (it != g_table.end() && it->second.rows * it->second.cols == n) {
-        owned = false;
-        return it->second.d;
-    }
-    owned = true;
-    return upload(key, n * sizeof(float));
+float* vc_operand(const float* key, size_t n, bool& owned) { return table().operand(key, n, owned); }
+
+float* vc_output(const float* key, size_t n, bool& deferred, bool need_current, const float* host_src) {
+    return table().output(key, n, deferred, need_current, host_src);
 }
 
-float* vc_output(const float* key, size_t n, bool& deferred,
-                 bool need_current, const float* host_src) {
-    if (!defer_active()) {
-        deferred = false;
-        return nullptr;
-    }
-    VBuf& v = g_vcache[key];
-    v.released = false;  // written again: a value once more
-    const bool had_fresh =
-        (v.d != nullptr && v.stale && v.epoch == g_epoch && v.n == n);
-    if (v.d != nullptr && v.n != n) {
-        pool::dfree(v.d);
-        v.d = nullptr;
-    }
-    if (v.d == nullptr) {
-        cuda_check(pool::dmalloc(&v.d, n * sizeof(float)), "malloc vcache");
-        v.n = n;
-    }
-    if (need_current && !had_fresh)
-        cuda_check(cudaMemcpy(v.d, host_src, n * sizeof(float),
-                              cudaMemcpyHostToDevice), "H2D vcache inout");
-    v.epoch = g_epoch;
-    v.stale = true;
-    deferred = true;
-    return v.d;
-}
+void forget_dead(const float* key) { table().forget_dead(key); }
 
-}  // namespace detail
+void release_devstate_impl(DevState* s) { table().release_slot(s); }
 
-namespace detail {
-void release_devstate_impl(DevState* s) {
-    if (s->d != nullptr) pool::dfree(s->d);
-    delete s;
-}
 }  // namespace detail
 
 namespace {
@@ -702,7 +460,7 @@ const char* gemm_profile_name(bool bf16) {
 bool step_resident_gemm(const Matrix& A, DevState** devA, Trans tA,
                         const Matrix& B, DevState** devB, Trans tB,
                         Matrix& C, Precision prec) {
-    if (!g_step_residency || !g_in_step) return false;
+    if (!table().step_residency() || !table().in_step()) return false;
     const int M = static_cast<int>(C.rows());
     const int N = static_cast<int>(C.cols());
     const int K = static_cast<int>((tA == Trans::T) ? A.rows() : A.cols());
@@ -755,8 +513,7 @@ bool step_resident_gemm(const Matrix& A, DevState** devA, Trans tA,
 namespace detail {
 
 float* step_operand(const Matrix& m, DevState** slot, bool& owned) {
-    if (g_step_residency && g_in_step) return window_operand(m, slot, owned);
-    return vc_operand(m.get_data(), m.rows() * m.cols(), owned);
+    return table().step_operand(m.get_data(), m.rows(), m.cols(), slot, owned);
 }
 
 void gemm_raw(const float* dA, bool ta, const float* dB, bool tb, float* dC, int M, int N, int K, Precision prec,
@@ -801,7 +558,7 @@ void gemm_raw(const float* dA, bool ta, const float* dB, bool tb, float* dC, int
 }  // namespace detail
 
 bool resident_matmul(const Matrix& a, const Matrix& b, Matrix& c) {
-    if (!g_residency) return false;
+    if (!table().residency()) return false;
     if (a.cols() != b.rows())
         throw std::runtime_error("resident_matmul: inner dims mismatch");
     const int M = static_cast<int>(a.rows());
@@ -809,8 +566,8 @@ bool resident_matmul(const Matrix& a, const Matrix& b, Matrix& c) {
     const int N = static_cast<int>(b.cols());
 
     bool own_a = false, own_b = false;
-    float* dA = operand(a, own_a);
-    float* dB = operand(b, own_b);
+    float* dA = table().b1_operand(a.get_data(), a.rows(), a.cols(), own_a);
+    float* dB = table().b1_operand(b.get_data(), b.rows(), b.cols(), own_b);
     float* dC = nullptr;
     cuda_check(pool::dmalloc(&dC, static_cast<size_t>(M) * N * sizeof(float)),
                "malloc C");
