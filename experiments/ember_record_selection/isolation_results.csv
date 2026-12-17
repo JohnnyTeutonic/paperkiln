@@ -1,0 +1,61 @@
+condition,code,checkpoint,free_hits_128,free_both_64,free_families_16,gold_anywhere_128,gold_only_stated_value_128,free_review_128,rank_six_hits_128,rank_six_old_target_128,rank_six_old_rival_128,rank_six_count_128,rank_two_hits_128,rank_two_both_64,rank_two_same_64,gained_vs_familiar,lost_vs_familiar
+Familiar vocabulary and wording,-----,rec_repeat_1,123,59,13,123,123,0,123,0,0,0,123,59,5,0,0
+Familiar vocabulary and wording,-----,rec_switch_1,126,62,14,126,126,0,126,0,0,0,126,62,2,0,0
+Familiar vocabulary and wording,-----,rec_switch_2,122,58,11,122,122,0,122,0,0,0,122,58,6,0,0
+Familiar vocabulary and wording,-----,rec_repeat_2,122,58,12,122,122,0,122,0,0,0,122,58,6,0,0
+Transfer vocabulary only,D----,rec_repeat_1,13,3,0,80,75,64,122,0,0,0,122,58,6,0,110
+Transfer vocabulary only,D----,rec_switch_1,10,2,0,74,63,70,123,0,0,0,123,59,5,0,116
+Transfer vocabulary only,D----,rec_switch_2,50,22,3,103,103,47,113,0,0,0,113,49,15,1,73
+Transfer vocabulary only,D----,rec_repeat_2,53,21,2,110,110,45,115,0,0,0,115,51,13,1,70
+Transfer wording only,-IUCQ,rec_repeat_1,0,0,0,2,2,32,1,58,14,54,64,7,50,0,123
+Transfer wording only,-IUCQ,rec_switch_1,0,0,0,3,2,30,1,70,20,36,65,8,49,0,126
+Transfer wording only,-IUCQ,rec_switch_2,0,0,0,1,1,48,0,53,16,59,67,9,49,0,122
+Transfer wording only,-IUCQ,rec_repeat_2,0,0,0,1,1,39,0,52,20,56,66,8,50,0,122
+Original transfer,DIUCQ,rec_repeat_1,0,0,0,15,12,80,0,46,16,66,64,6,52,0,123
+Original transfer,DIUCQ,rec_switch_1,0,0,0,17,11,78,0,54,16,58,64,5,54,0,126
+Original transfer,DIUCQ,rec_switch_2,0,0,0,24,13,51,1,26,12,88,67,5,57,0,122
+Original transfer,DIUCQ,rec_repeat_2,0,0,0,22,14,46,0,26,12,90,67,5,57,0,122
+Initial wording,-I---,rec_repeat_1,121,57,11,121,121,0,122,0,0,0,122,58,6,1,3
+Initial wording,-I---,rec_switch_1,121,57,11,121,121,0,123,1,0,0,124,60,4,0,5
+Initial wording,-I---,rec_switch_2,121,57,10,121,121,0,121,0,0,0,121,57,7,3,4
+Initial wording,-I---,rec_repeat_2,121,57,10,121,121,0,121,0,0,0,121,57,7,2,3
+Revision wording,--U--,rec_repeat_1,2,0,0,2,2,0,3,80,40,0,65,9,47,0,121
+Revision wording,--U--,rec_switch_1,2,0,0,2,2,0,2,87,38,0,65,8,49,0,124
+Revision wording,--U--,rec_switch_2,1,0,0,1,1,0,4,78,43,0,66,7,52,0,121
+Revision wording,--U--,rec_repeat_2,2,0,0,2,2,0,2,76,48,0,64,10,44,0,120
+Count wording,---C-,rec_repeat_1,113,53,11,120,120,8,122,0,0,4,124,60,4,1,11
+Count wording,---C-,rec_switch_1,116,56,12,123,123,8,127,0,0,0,127,63,1,1,11
+Count wording,---C-,rec_switch_2,113,53,12,121,121,8,121,0,0,3,123,59,5,2,11
+Count wording,---C-,rec_repeat_2,109,51,12,117,117,8,117,0,0,10,124,60,4,3,16
+Question wording,----Q,rec_repeat_1,85,41,9,85,85,41,125,0,0,0,125,61,3,2,40
+Question wording,----Q,rec_switch_1,85,41,8,85,85,41,126,0,0,0,126,62,2,1,42
+Question wording,----Q,rec_switch_2,77,37,8,77,77,48,121,0,0,0,121,57,7,0,45
+Question wording,----Q,rec_repeat_2,76,36,8,76,76,48,122,0,0,0,122,58,6,0,46
+Revision record first,--R--,rec_repeat_1,5,0,0,5,5,0,5,80,40,0,67,10,47,0,118
+Revision record first,--R--,rec_switch_1,2,0,0,2,2,0,2,89,36,0,64,7,50,0,124
+Revision record first,--R--,rec_switch_2,2,0,0,2,2,0,5,76,45,0,67,8,51,0,120
+Revision record first,--R--,rec_repeat_2,2,0,0,2,2,0,2,76,48,0,68,9,50,0,120
+Original with familiar revisions,DI-CQ,rec_repeat_1,36,16,2,69,69,75,119,1,0,5,123,59,5,0,87
+Original with familiar revisions,DI-CQ,rec_switch_1,38,18,3,69,68,76,119,0,0,2,121,57,7,1,89
+Original with familiar revisions,DI-CQ,rec_switch_2,60,25,4,92,87,49,106,2,0,13,117,53,11,1,63
+Original with familiar revisions,DI-CQ,rec_repeat_2,61,25,5,91,84,46,96,0,0,23,116,52,12,1,62
+Original with record first,DIRCQ,rec_repeat_1,0,0,0,14,9,80,6,44,17,54,66,4,58,0,123
+Original with record first,DIRCQ,rec_switch_1,0,0,0,18,10,73,8,52,18,45,64,5,54,0,126
+Original with record first,DIRCQ,rec_switch_2,0,0,0,26,22,79,4,26,12,80,67,5,57,0,122
+Original with record first,DIRCQ,rec_repeat_2,0,0,0,23,19,86,3,27,12,82,65,5,55,0,122
+Original with familiar revisions and count,DI--Q,rec_repeat_1,24,7,1,73,73,90,118,0,0,0,118,54,10,1,100
+Original with familiar revisions and count,DI--Q,rec_switch_1,31,11,1,75,75,91,119,0,0,0,119,55,9,1,96
+Original with familiar revisions and count,DI--Q,rec_switch_2,55,20,3,93,90,59,113,1,0,0,113,49,15,0,67
+Original with familiar revisions and count,DI--Q,rec_repeat_2,59,21,2,89,84,50,112,1,0,0,113,49,15,0,63
+Both revision verbs,--V--,rec_repeat_1,124,60,13,124,124,0,124,0,0,0,124,60,4,2,1
+Both revision verbs,--V--,rec_switch_1,120,56,9,120,120,0,120,3,0,0,123,59,5,0,6
+Both revision verbs,--V--,rec_switch_2,119,55,11,119,119,0,119,0,0,0,119,55,9,0,3
+Both revision verbs,--V--,rec_repeat_2,118,54,10,118,118,0,118,0,0,0,118,54,10,1,5
+Record A verb,--1--,rec_repeat_1,120,56,11,120,120,0,120,0,0,0,120,56,8,1,4
+Record A verb,--1--,rec_switch_1,115,51,9,115,115,0,115,0,0,0,115,51,13,0,11
+Record A verb,--1--,rec_switch_2,118,54,10,118,118,0,118,0,0,0,118,54,10,1,5
+Record A verb,--1--,rec_repeat_2,113,49,8,113,113,0,113,0,0,0,113,49,15,1,10
+Record B verb,--2--,rec_repeat_1,121,57,11,121,121,0,121,0,0,0,121,57,7,3,5
+Record B verb,--2--,rec_switch_1,114,50,7,114,114,0,114,0,0,0,114,50,14,1,13
+Record B verb,--2--,rec_switch_2,119,55,11,119,119,0,119,0,0,0,119,55,9,0,3
+Record B verb,--2--,rec_repeat_2,121,57,12,121,121,0,121,0,0,0,121,57,7,2,3

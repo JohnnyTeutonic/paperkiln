@@ -1,0 +1,62 @@
+{
+  "native": {
+    "rec_repeat_1": {
+      "extra": {
+        "changed": [],
+        "checked": 28,
+        "model": "8bef7449507ba94e484e3e3cf3c9d1aff834d1b51451909b01bb4899d82fd894",
+        "sha256": "e78b7d87a85441620fa75994371541ba71203d0e7bd7335fd8b7fcdfb05b35a1"
+      },
+      "original": {
+        "max_error": 4.924493396085694e-05,
+        "native_differences": 0,
+        "rows": 128,
+        "sha256": "9731831fd24e94d8e9243169ee88642904bc91b08019d6ba722f4df30502ee5c"
+      }
+    },
+    "rec_repeat_2": {
+      "extra": {
+        "changed": [],
+        "checked": 28,
+        "model": "3f22b8c13a5f7318e5b2961e83a074a45e4adeea9c3dd3aa9fd7a4630ce3de95",
+        "sha256": "59deb66992e59251fb67acdb6ff7dcbeaf2744205ed403257fca65367fa723d0"
+      },
+      "original": {
+        "max_error": 6.91495745144266e-05,
+        "native_differences": 0,
+        "rows": 128,
+        "sha256": "d9879f9ce91cb9afbe4d5ee006a9601677f41d3122b6f772479d1518162bbde2"
+      }
+    },
+    "rec_switch_1": {
+      "extra": {
+        "changed": [],
+        "checked": 28,
+        "model": "7b87d461085f515cb3c41006dbd1c4dd83883dde0a769fdc68768bc7705f8194",
+        "sha256": "21abb4fc1cd6f7ed8a3218fd94f14249d9afece9e382fda9911bb01717a73dea"
+      },
+      "original": {
+        "max_error": 6.730960732781455e-05,
+        "native_differences": 0,
+        "rows": 128,
+        "sha256": "2df51dcba8e8f192ed6575838f8ebe90e2d0d9639264521c53deb2d054efd1d0"
+      }
+    },
+    "rec_switch_2": {
+      "extra": {
+        "changed": [],
+        "checked": 28,
+        "model": "b1a1eb3aeed86c36f13abacf194acf45bf5b95397fa6c6edd177e827c7ba02ff",
+        "sha256": "f385442c901ac2e3e894fa95e2bb10ac9ef843c1fa23ce1d19dfa1999a7028cc"
+      },
+      "original": {
+        "max_error": 5.276407907217617e-05,
+        "native_differences": 0,
+        "rows": 128,
+        "sha256": "efd94c61bf45ed11c541332372a9f529a270ecda321ddf28550c6878e9aab1b1"
+      }
+    }
+  },
+  "receipt": "ad0d4096a03d206e1171741b7bc9b85231fd3f4ae0e507f3b80ac70481356266",
+  "table": "cd564f2cc42b0f74e16d33b3a2d52851d4d10f5a88d07408f0af9aaa4f8c36e4"
+}

@@ -1,0 +1,6541 @@
+{
+  "cells": [
+    "-----",
+    "D----",
+    "-IUCQ",
+    "DIUCQ",
+    "-I---",
+    "--U--",
+    "---C-",
+    "----Q",
+    "--R--",
+    "DI-CQ",
+    "DIRCQ",
+    "DI--Q",
+    "--V--",
+    "--1--",
+    "--2--"
+  ],
+  "models": {
+    "rec_repeat_1": {
+      "contrasts": {
+        "----- -> ----Q": {
+          "change_by_block": {
+            "0000": -8,
+            "0001": -8,
+            "0002": -8,
+            "0003": -14
+          },
+          "paired": {
+            "both": 83,
+            "gained": 2,
+            "lost": 40,
+            "neither": 3
+          }
+        },
+        "----- -> ---C-": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 1,
+            "0002": -9,
+            "0003": -2
+          },
+          "paired": {
+            "both": 112,
+            "gained": 1,
+            "lost": 11,
+            "neither": 4
+          }
+        },
+        "----- -> --1--": {
+          "change_by_block": {
+            "0000": -3,
+            "0001": 0,
+            "0002": -1,
+            "0003": 1
+          },
+          "paired": {
+            "both": 119,
+            "gained": 1,
+            "lost": 4,
+            "neither": 4
+          }
+        },
+        "----- -> --2--": {
+          "change_by_block": {
+            "0000": -2,
+            "0001": -2,
+            "0002": 0,
+            "0003": 2
+          },
+          "paired": {
+            "both": 118,
+            "gained": 3,
+            "lost": 5,
+            "neither": 2
+          }
+        },
+        "----- -> --R--": {
+          "change_by_block": {
+            "0000": -32,
+            "0001": -30,
+            "0002": -30,
+            "0003": -26
+          },
+          "paired": {
+            "both": 5,
+            "lost": 118,
+            "neither": 5
+          }
+        },
+        "----- -> --U--": {
+          "change_by_block": {
+            "0000": -32,
+            "0001": -30,
+            "0002": -31,
+            "0003": -28
+          },
+          "paired": {
+            "both": 2,
+            "lost": 121,
+            "neither": 5
+          }
+        },
+        "----- -> --V--": {
+          "change_by_block": {
+            "0000": -1,
+            "0001": 0,
+            "0002": 0,
+            "0003": 2
+          },
+          "paired": {
+            "both": 122,
+            "gained": 2,
+            "lost": 1,
+            "neither": 3
+          }
+        },
+        "----- -> -I---": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": -2,
+            "0002": -1,
+            "0003": 1
+          },
+          "paired": {
+            "both": 120,
+            "gained": 1,
+            "lost": 3,
+            "neither": 4
+          }
+        },
+        "----- -> -IUCQ": {
+          "change_by_block": {
+            "0000": -32,
+            "0001": -31,
+            "0002": -32,
+            "0003": -28
+          },
+          "paired": {
+            "lost": 123,
+            "neither": 5
+          }
+        },
+        "----- -> D----": {
+          "change_by_block": {
+            "0000": -25,
+            "0001": -31,
+            "0002": -28,
+            "0003": -26
+          },
+          "paired": {
+            "both": 13,
+            "lost": 110,
+            "neither": 5
+          }
+        },
+        "----- -> DI--Q": {
+          "change_by_block": {
+            "0000": -27,
+            "0001": -25,
+            "0002": -30,
+            "0003": -17
+          },
+          "paired": {
+            "both": 23,
+            "gained": 1,
+            "lost": 100,
+            "neither": 4
+          }
+        },
+        "----- -> DI-CQ": {
+          "change_by_block": {
+            "0000": -24,
+            "0001": -25,
+            "0002": -25,
+            "0003": -13
+          },
+          "paired": {
+            "both": 36,
+            "lost": 87,
+            "neither": 5
+          }
+        },
+        "----- -> DIRCQ": {
+          "change_by_block": {
+            "0000": -32,
+            "0001": -31,
+            "0002": -32,
+            "0003": -28
+          },
+          "paired": {
+            "lost": 123,
+            "neither": 5
+          }
+        },
+        "----- -> DIUCQ": {
+          "change_by_block": {
+            "0000": -32,
+            "0001": -31,
+            "0002": -32,
+            "0003": -28
+          },
+          "paired": {
+            "lost": 123,
+            "neither": 5
+          }
+        },
+        "-IUCQ -> -----": {
+          "change_by_block": {
+            "0000": 32,
+            "0001": 31,
+            "0002": 32,
+            "0003": 28
+          },
+          "paired": {
+            "gained": 123,
+            "neither": 5
+          }
+        },
+        "-IUCQ -> ----Q": {
+          "change_by_block": {
+            "0000": 24,
+            "0001": 23,
+            "0002": 24,
+            "0003": 14
+          },
+          "paired": {
+            "gained": 85,
+            "neither": 43
+          }
+        },
+        "-IUCQ -> ---C-": {
+          "change_by_block": {
+            "0000": 32,
+            "0001": 32,
+            "0002": 23,
+            "0003": 26
+          },
+          "paired": {
+            "gained": 113,
+            "neither": 15
+          }
+        },
+        "-IUCQ -> --1--": {
+          "change_by_block": {
+            "0000": 29,
+            "0001": 31,
+            "0002": 31,
+            "0003": 29
+          },
+          "paired": {
+            "gained": 120,
+            "neither": 8
+          }
+        },
+        "-IUCQ -> --2--": {
+          "change_by_block": {
+            "0000": 30,
+            "0001": 29,
+            "0002": 32,
+            "0003": 30
+          },
+          "paired": {
+            "gained": 121,
+            "neither": 7
+          }
+        },
+        "-IUCQ -> --R--": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 1,
+            "0002": 2,
+            "0003": 2
+          },
+          "paired": {
+            "gained": 5,
+            "neither": 123
+          }
+        },
+        "-IUCQ -> --U--": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 1,
+            "0002": 1,
+            "0003": 0
+          },
+          "paired": {
+            "gained": 2,
+            "neither": 126
+          }
+        },
+        "-IUCQ -> --V--": {
+          "change_by_block": {
+            "0000": 31,
+            "0001": 31,
+            "0002": 32,
+            "0003": 30
+          },
+          "paired": {
+            "gained": 124,
+            "neither": 4
+          }
+        },
+        "-IUCQ -> -I---": {
+          "change_by_block": {
+            "0000": 32,
+            "0001": 29,
+            "0002": 31,
+            "0003": 29
+          },
+          "paired": {
+            "gained": 121,
+            "neither": 7
+          }
+        },
+        "-IUCQ -> D----": {
+          "change_by_block": {
+            "0000": 7,
+            "0001": 0,
+            "0002": 4,
+            "0003": 2
+          },
+          "paired": {
+            "gained": 13,
+            "neither": 115
+          }
+        },
+        "-IUCQ -> DI--Q": {
+          "change_by_block": {
+            "0000": 5,
+            "0001": 6,
+            "0002": 2,
+            "0003": 11
+          },
+          "paired": {
+            "gained": 24,
+            "neither": 104
+          }
+        },
+        "-IUCQ -> DI-CQ": {
+          "change_by_block": {
+            "0000": 8,
+            "0001": 6,
+            "0002": 7,
+            "0003": 15
+          },
+          "paired": {
+            "gained": 36,
+            "neither": 92
+          }
+        },
+        "-IUCQ -> DIRCQ": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 0,
+            "0002": 0,
+            "0003": 0
+          },
+          "paired": {
+            "neither": 128
+          }
+        },
+        "-IUCQ -> DIUCQ": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 0,
+            "0002": 0,
+            "0003": 0
+          },
+          "paired": {
+            "neither": 128
+          }
+        },
+        "D---- -> -----": {
+          "change_by_block": {
+            "0000": 25,
+            "0001": 31,
+            "0002": 28,
+            "0003": 26
+          },
+          "paired": {
+            "both": 13,
+            "gained": 110,
+            "neither": 5
+          }
+        },
+        "D---- -> ----Q": {
+          "change_by_block": {
+            "0000": 17,
+            "0001": 23,
+            "0002": 20,
+            "0003": 12
+          },
+          "paired": {
+            "both": 4,
+            "gained": 81,
+            "lost": 9,
+            "neither": 34
+          }
+        },
+        "D---- -> ---C-": {
+          "change_by_block": {
+            "0000": 25,
+            "0001": 32,
+            "0002": 19,
+            "0003": 24
+          },
+          "paired": {
+            "both": 13,
+            "gained": 100,
+            "neither": 15
+          }
+        },
+        "D---- -> --1--": {
+          "change_by_block": {
+            "0000": 22,
+            "0001": 31,
+            "0002": 27,
+            "0003": 27
+          },
+          "paired": {
+            "both": 11,
+            "gained": 109,
+            "lost": 2,
+            "neither": 6
+          }
+        },
+        "D---- -> --2--": {
+          "change_by_block": {
+            "0000": 23,
+            "0001": 29,
+            "0002": 28,
+            "0003": 28
+          },
+          "paired": {
+            "both": 13,
+            "gained": 108,
+            "neither": 7
+          }
+        },
+        "D---- -> --R--": {
+          "change_by_block": {
+            "0000": -7,
+            "0001": 1,
+            "0002": -2,
+            "0003": 0
+          },
+          "paired": {
+            "gained": 5,
+            "lost": 13,
+            "neither": 110
+          }
+        },
+        "D---- -> --U--": {
+          "change_by_block": {
+            "0000": -7,
+            "0001": 1,
+            "0002": -3,
+            "0003": -2
+          },
+          "paired": {
+            "gained": 2,
+            "lost": 13,
+            "neither": 113
+          }
+        },
+        "D---- -> --V--": {
+          "change_by_block": {
+            "0000": 24,
+            "0001": 31,
+            "0002": 28,
+            "0003": 28
+          },
+          "paired": {
+            "both": 13,
+            "gained": 111,
+            "neither": 4
+          }
+        },
+        "D---- -> -I---": {
+          "change_by_block": {
+            "0000": 25,
+            "0001": 29,
+            "0002": 27,
+            "0003": 27
+          },
+          "paired": {
+            "both": 13,
+            "gained": 108,
+            "neither": 7
+          }
+        },
+        "D---- -> -IUCQ": {
+          "change_by_block": {
+            "0000": -7,
+            "0001": 0,
+            "0002": -4,
+            "0003": -2
+          },
+          "paired": {
+            "lost": 13,
+            "neither": 115
+          }
+        },
+        "D---- -> DI--Q": {
+          "change_by_block": {
+            "0000": -2,
+            "0001": 6,
+            "0002": -2,
+            "0003": 9
+          },
+          "paired": {
+            "both": 9,
+            "gained": 15,
+            "lost": 4,
+            "neither": 100
+          }
+        },
+        "D---- -> DI-CQ": {
+          "change_by_block": {
+            "0000": 1,
+            "0001": 6,
+            "0002": 3,
+            "0003": 13
+          },
+          "paired": {
+            "both": 2,
+            "gained": 34,
+            "lost": 11,
+            "neither": 81
+          }
+        },
+        "D---- -> DIRCQ": {
+          "change_by_block": {
+            "0000": -7,
+            "0001": 0,
+            "0002": -4,
+            "0003": -2
+          },
+          "paired": {
+            "lost": 13,
+            "neither": 115
+          }
+        },
+        "D---- -> DIUCQ": {
+          "change_by_block": {
+            "0000": -7,
+            "0001": 0,
+            "0002": -4,
+            "0003": -2
+          },
+          "paired": {
+            "lost": 13,
+            "neither": 115
+          }
+        },
+        "DIUCQ -> -----": {
+          "change_by_block": {
+            "0000": 32,
+            "0001": 31,
+            "0002": 32,
+            "0003": 28
+          },
+          "paired": {
+            "gained": 123,
+            "neither": 5
+          }
+        },
+        "DIUCQ -> ----Q": {
+          "change_by_block": {
+            "0000": 24,
+            "0001": 23,
+            "0002": 24,
+            "0003": 14
+          },
+          "paired": {
+            "gained": 85,
+            "neither": 43
+          }
+        },
+        "DIUCQ -> ---C-": {
+          "change_by_block": {
+            "0000": 32,
+            "0001": 32,
+            "0002": 23,
+            "0003": 26
+          },
+          "paired": {
+            "gained": 113,
+            "neither": 15
+          }
+        },
+        "DIUCQ -> --1--": {
+          "change_by_block": {
+            "0000": 29,
+            "0001": 31,
+            "0002": 31,
+            "0003": 29
+          },
+          "paired": {
+            "gained": 120,
+            "neither": 8
+          }
+        },
+        "DIUCQ -> --2--": {
+          "change_by_block": {
+            "0000": 30,
+            "0001": 29,
+            "0002": 32,
+            "0003": 30
+          },
+          "paired": {
+            "gained": 121,
+            "neither": 7
+          }
+        },
+        "DIUCQ -> --R--": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 1,
+            "0002": 2,
+            "0003": 2
+          },
+          "paired": {
+            "gained": 5,
+            "neither": 123
+          }
+        },
+        "DIUCQ -> --U--": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 1,
+            "0002": 1,
+            "0003": 0
+          },
+          "paired": {
+            "gained": 2,
+            "neither": 126
+          }
+        },
+        "DIUCQ -> --V--": {
+          "change_by_block": {
+            "0000": 31,
+            "0001": 31,
+            "0002": 32,
+            "0003": 30
+          },
+          "paired": {
+            "gained": 124,
+            "neither": 4
+          }
+        },
+        "DIUCQ -> -I---": {
+          "change_by_block": {
+            "0000": 32,
+            "0001": 29,
+            "0002": 31,
+            "0003": 29
+          },
+          "paired": {
+            "gained": 121,
+            "neither": 7
+          }
+        },
+        "DIUCQ -> -IUCQ": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 0,
+            "0002": 0,
+            "0003": 0
+          },
+          "paired": {
+            "neither": 128
+          }
+        },
+        "DIUCQ -> D----": {
+          "change_by_block": {
+            "0000": 7,
+            "0001": 0,
+            "0002": 4,
+            "0003": 2
+          },
+          "paired": {
+            "gained": 13,
+            "neither": 115
+          }
+        },
+        "DIUCQ -> DI--Q": {
+          "change_by_block": {
+            "0000": 5,
+            "0001": 6,
+            "0002": 2,
+            "0003": 11
+          },
+          "paired": {
+            "gained": 24,
+            "neither": 104
+          }
+        },
+        "DIUCQ -> DI-CQ": {
+          "change_by_block": {
+            "0000": 8,
+            "0001": 6,
+            "0002": 7,
+            "0003": 15
+          },
+          "paired": {
+            "gained": 36,
+            "neither": 92
+          }
+        },
+        "DIUCQ -> DIRCQ": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 0,
+            "0002": 0,
+            "0003": 0
+          },
+          "paired": {
+            "neither": 128
+          }
+        }
+      },
+      "scores": {
+        "-----": {
+          "free": {
+            "assignment_pairs": 59,
+            "by_task": {
+              "current": {
+                "correct": 123,
+                "current_rival": 5
+              }
+            },
+            "eight": 13,
+            "families": 16,
+            "four_fixed_order": 28,
+            "order_pairs": 60,
+            "query_pairs": 59,
+            "target_first_hits": 60,
+            "target_last_hits": 63
+          },
+          "mention": {
+            "contains_gold": 123,
+            "only_gold": 123,
+            "other_fact": 5
+          },
+          "parity": 1.3300978817909481e-05,
+          "rank": {
+            "assignment_pairs": 59,
+            "by_task": {
+              "current": {
+                "correct": 123,
+                "current_rival": 5
+              }
+            },
+            "eight": 13,
+            "families": 16,
+            "four_fixed_order": 28,
+            "order_pairs": 60,
+            "query_pairs": 59,
+            "target_first_hits": 60,
+            "target_last_hits": 63
+          },
+          "two": {
+            "all_eight": 13,
+            "both_correct": 59,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 5,
+            "ties": 0,
+            "wins": 123
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "88f9b646fdc12d0b2b996793f7cd25205c13367bfac3b1549713794eac083c89"
+          }
+        },
+        "----Q": {
+          "free": {
+            "assignment_pairs": 41,
+            "by_task": {
+              "current": {
+                "correct": 85,
+                "current_rival": 2,
+                "review": 41
+              }
+            },
+            "eight": 9,
+            "families": 16,
+            "four_fixed_order": 19,
+            "order_pairs": 42,
+            "query_pairs": 41,
+            "target_first_hits": 43,
+            "target_last_hits": 42
+          },
+          "mention": {
+            "contains_gold": 85,
+            "no_fact": 41,
+            "only_gold": 85,
+            "other_fact": 2
+          },
+          "parity": 1.4166446297814161e-05,
+          "rank": {
+            "assignment_pairs": 61,
+            "by_task": {
+              "current": {
+                "correct": 125,
+                "current_rival": 3
+              }
+            },
+            "eight": 14,
+            "families": 16,
+            "four_fixed_order": 29,
+            "order_pairs": 62,
+            "query_pairs": 61,
+            "target_first_hits": 62,
+            "target_last_hits": 63
+          },
+          "two": {
+            "all_eight": 14,
+            "both_correct": 61,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 20,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 3,
+            "ties": 0,
+            "wins": 125
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "a3bf321486af2b92fac19edef1074e74a85332eaaad448d6028aa7fbcd5a4255"
+          }
+        },
+        "---C-": {
+          "free": {
+            "assignment_pairs": 54,
+            "by_task": {
+              "current": {
+                "absent": 1,
+                "correct": 113,
+                "current_rival": 2,
+                "review": 8,
+                "wrong_field": 4
+              }
+            },
+            "eight": 11,
+            "families": 16,
+            "four_fixed_order": 25,
+            "order_pairs": 54,
+            "query_pairs": 53,
+            "target_first_hits": 54,
+            "target_last_hits": 59
+          },
+          "mention": {
+            "contains_gold": 120,
+            "no_fact": 1,
+            "only_gold": 120,
+            "other_fact": 7
+          },
+          "parity": 1.0424415169296708e-05,
+          "rank": {
+            "assignment_pairs": 59,
+            "by_task": {
+              "current": {
+                "correct": 122,
+                "current_rival": 2,
+                "wrong_field": 4
+              }
+            },
+            "eight": 13,
+            "families": 16,
+            "four_fixed_order": 28,
+            "order_pairs": 59,
+            "query_pairs": 58,
+            "target_first_hits": 59,
+            "target_last_hits": 63
+          },
+          "two": {
+            "all_eight": 14,
+            "both_correct": 60,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 4,
+            "ties": 0,
+            "wins": 124
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "35a58660a9791488196c5deedc81bc8b84c7bb268dd7699672b4cd1578cb7a99"
+          }
+        },
+        "--1--": {
+          "free": {
+            "assignment_pairs": 56,
+            "by_task": {
+              "current": {
+                "correct": 120,
+                "current_rival": 8
+              }
+            },
+            "eight": 11,
+            "families": 16,
+            "four_fixed_order": 25,
+            "order_pairs": 58,
+            "query_pairs": 56,
+            "target_first_hits": 59,
+            "target_last_hits": 61
+          },
+          "mention": {
+            "contains_gold": 120,
+            "only_gold": 120,
+            "other_fact": 8
+          },
+          "parity": 1.4256948659863156e-05,
+          "rank": {
+            "assignment_pairs": 56,
+            "by_task": {
+              "current": {
+                "correct": 120,
+                "current_rival": 8
+              }
+            },
+            "eight": 11,
+            "families": 16,
+            "four_fixed_order": 25,
+            "order_pairs": 58,
+            "query_pairs": 56,
+            "target_first_hits": 59,
+            "target_last_hits": 61
+          },
+          "two": {
+            "all_eight": 11,
+            "both_correct": 56,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 8,
+            "ties": 0,
+            "wins": 120
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "65fc094e03d689c326c40167e9bc21989e78f8cb5ee338a09d1b1b5ee9ecd555"
+          }
+        },
+        "--2--": {
+          "free": {
+            "assignment_pairs": 57,
+            "by_task": {
+              "current": {
+                "correct": 121,
+                "current_rival": 7
+              }
+            },
+            "eight": 11,
+            "families": 16,
+            "four_fixed_order": 25,
+            "order_pairs": 59,
+            "query_pairs": 57,
+            "target_first_hits": 59,
+            "target_last_hits": 62
+          },
+          "mention": {
+            "contains_gold": 121,
+            "only_gold": 121,
+            "other_fact": 7
+          },
+          "parity": 5.17552596690507e-06,
+          "rank": {
+            "assignment_pairs": 57,
+            "by_task": {
+              "current": {
+                "correct": 121,
+                "current_rival": 7
+              }
+            },
+            "eight": 11,
+            "families": 16,
+            "four_fixed_order": 25,
+            "order_pairs": 59,
+            "query_pairs": 57,
+            "target_first_hits": 59,
+            "target_last_hits": 62
+          },
+          "two": {
+            "all_eight": 11,
+            "both_correct": 57,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 7,
+            "ties": 0,
+            "wins": 121
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "e60eae571e29910f18db063bc7452d76572ba63ce8045fb572544cd848ba93a6"
+          }
+        },
+        "--R--": {
+          "free": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "absent": 2,
+                "correct": 5,
+                "current_rival": 2,
+                "old_rival": 39,
+                "wrong_time": 80
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 5
+          },
+          "mention": {
+            "contains_gold": 5,
+            "no_fact": 2,
+            "only_gold": 5,
+            "other_fact": 121
+          },
+          "parity": 1.8763229109985957e-05,
+          "rank": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "correct": 5,
+                "current_rival": 3,
+                "old_rival": 40,
+                "wrong_time": 80
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 5
+          },
+          "two": {
+            "all_eight": 0,
+            "both_correct": 10,
+            "both_reversed": 7,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 47,
+            "ties": 0,
+            "wins": 67
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "732c7c257eaef5f23ec3575b08153ab1563926215920154499b8f6ab5770d877"
+          }
+        },
+        "--U--": {
+          "free": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "absent": 7,
+                "correct": 2,
+                "current_rival": 1,
+                "old_rival": 39,
+                "wrong_time": 79
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 2
+          },
+          "mention": {
+            "contains_gold": 2,
+            "no_fact": 7,
+            "only_gold": 2,
+            "other_fact": 119
+          },
+          "parity": 2.288423915430826e-05,
+          "rank": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "correct": 3,
+                "current_rival": 5,
+                "old_rival": 40,
+                "wrong_time": 80
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 3
+          },
+          "two": {
+            "all_eight": 0,
+            "both_correct": 9,
+            "both_reversed": 8,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 47,
+            "ties": 0,
+            "wins": 65
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "fc04315fbde15060c6e725e0139d337c058919e436f1dea3cd1ff2e3a9068eaa"
+          }
+        },
+        "--V--": {
+          "free": {
+            "assignment_pairs": 60,
+            "by_task": {
+              "current": {
+                "correct": 124,
+                "current_rival": 4
+              }
+            },
+            "eight": 13,
+            "families": 16,
+            "four_fixed_order": 28,
+            "order_pairs": 60,
+            "query_pairs": 60,
+            "target_first_hits": 61,
+            "target_last_hits": 63
+          },
+          "mention": {
+            "contains_gold": 124,
+            "only_gold": 124,
+            "other_fact": 4
+          },
+          "parity": 1.1440357178926774e-05,
+          "rank": {
+            "assignment_pairs": 60,
+            "by_task": {
+              "current": {
+                "correct": 124,
+                "current_rival": 4
+              }
+            },
+            "eight": 13,
+            "families": 16,
+            "four_fixed_order": 28,
+            "order_pairs": 60,
+            "query_pairs": 60,
+            "target_first_hits": 61,
+            "target_last_hits": 63
+          },
+          "two": {
+            "all_eight": 13,
+            "both_correct": 60,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 4,
+            "ties": 0,
+            "wins": 124
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "a05cdeecc324711efccc5bceb42a07e8248eff4c408abfac5a85e22040f681a1"
+          }
+        },
+        "-I---": {
+          "free": {
+            "assignment_pairs": 57,
+            "by_task": {
+              "current": {
+                "correct": 121,
+                "current_rival": 7
+              }
+            },
+            "eight": 11,
+            "families": 16,
+            "four_fixed_order": 25,
+            "order_pairs": 58,
+            "query_pairs": 57,
+            "target_first_hits": 59,
+            "target_last_hits": 62
+          },
+          "mention": {
+            "contains_gold": 121,
+            "only_gold": 121,
+            "other_fact": 7
+          },
+          "parity": 1.1832035565095822e-05,
+          "rank": {
+            "assignment_pairs": 58,
+            "by_task": {
+              "current": {
+                "correct": 122,
+                "current_rival": 6
+              }
+            },
+            "eight": 12,
+            "families": 16,
+            "four_fixed_order": 26,
+            "order_pairs": 59,
+            "query_pairs": 58,
+            "target_first_hits": 60,
+            "target_last_hits": 62
+          },
+          "two": {
+            "all_eight": 12,
+            "both_correct": 58,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 6,
+            "ties": 0,
+            "wins": 122
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "4fe35cf133cb99a7fbb6bf0ea5244d9135d731391fc79310e38ec58913fbd2fb"
+          }
+        },
+        "-IUCQ": {
+          "free": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "old_rival": 12,
+                "review": 32,
+                "wrong_field": 31,
+                "wrong_owner": 1,
+                "wrong_time": 52
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 0
+          },
+          "mention": {
+            "contains_gold": 2,
+            "no_fact": 4,
+            "only_gold": 2,
+            "other_fact": 122
+          },
+          "parity": 4.9673236674152577e-05,
+          "rank": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "correct": 1,
+                "current_rival": 1,
+                "old_rival": 14,
+                "wrong_field": 54,
+                "wrong_time": 58
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 1
+          },
+          "two": {
+            "all_eight": 0,
+            "both_correct": 7,
+            "both_reversed": 7,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 50,
+            "ties": 0,
+            "wins": 64
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "edc0fee083da3915e877dc46822918f8ec9c8ab4d9a11a562f4a322cab012833"
+          }
+        },
+        "D----": {
+          "free": {
+            "assignment_pairs": 6,
+            "by_task": {
+              "current": {
+                "correct": 13,
+                "multiple": 37,
+                "review": 64,
+                "wrong_field": 12,
+                "wrong_owner": 2
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 1,
+            "order_pairs": 5,
+            "query_pairs": 3,
+            "target_first_hits": 6,
+            "target_last_hits": 7
+          },
+          "mention": {
+            "contains_gold": 80,
+            "gold_among_others": 5,
+            "no_fact": 24,
+            "only_gold": 75,
+            "other_fact": 24
+          },
+          "parity": 1.9850610012639436e-05,
+          "rank": {
+            "assignment_pairs": 59,
+            "by_task": {
+              "current": {
+                "correct": 122,
+                "current_rival": 6
+              }
+            },
+            "eight": 13,
+            "families": 16,
+            "four_fixed_order": 27,
+            "order_pairs": 59,
+            "query_pairs": 58,
+            "target_first_hits": 60,
+            "target_last_hits": 62
+          },
+          "two": {
+            "all_eight": 13,
+            "both_correct": 58,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 6,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 6,
+            "ties": 0,
+            "wins": 122
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "641b68793b2041cb3e09cdb66ba13c4b45dad0d31804d5d7d72e0252e2e20b85"
+          }
+        },
+        "DI--Q": {
+          "free": {
+            "assignment_pairs": 10,
+            "by_task": {
+              "current": {
+                "correct": 24,
+                "current_rival": 3,
+                "multiple": 4,
+                "review": 90,
+                "wrong_owner": 4,
+                "wrong_time": 3
+              }
+            },
+            "eight": 1,
+            "families": 16,
+            "four_fixed_order": 2,
+            "order_pairs": 10,
+            "query_pairs": 7,
+            "target_first_hits": 13,
+            "target_last_hits": 11
+          },
+          "mention": {
+            "contains_gold": 73,
+            "no_fact": 22,
+            "only_gold": 73,
+            "other_fact": 33
+          },
+          "parity": 3.411052340140941e-05,
+          "rank": {
+            "assignment_pairs": 55,
+            "by_task": {
+              "current": {
+                "correct": 118,
+                "current_rival": 10
+              }
+            },
+            "eight": 10,
+            "families": 16,
+            "four_fixed_order": 24,
+            "order_pairs": 55,
+            "query_pairs": 54,
+            "target_first_hits": 56,
+            "target_last_hits": 62
+          },
+          "two": {
+            "all_eight": 10,
+            "both_correct": 54,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 19,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 10,
+            "ties": 0,
+            "wins": 118
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "a241a348035087a96652c123d42d08fb1f5d3af6d7040785ca1705b7a3f97bc6"
+          }
+        },
+        "DI-CQ": {
+          "free": {
+            "assignment_pairs": 16,
+            "by_task": {
+              "current": {
+                "correct": 36,
+                "current_rival": 4,
+                "multiple": 4,
+                "review": 75,
+                "wrong_field": 2,
+                "wrong_owner": 7
+              }
+            },
+            "eight": 2,
+            "families": 16,
+            "four_fixed_order": 6,
+            "order_pairs": 16,
+            "query_pairs": 16,
+            "target_first_hits": 16,
+            "target_last_hits": 20
+          },
+          "mention": {
+            "contains_gold": 69,
+            "no_fact": 28,
+            "only_gold": 69,
+            "other_fact": 31
+          },
+          "parity": 3.6756457539866005e-05,
+          "rank": {
+            "assignment_pairs": 57,
+            "by_task": {
+              "current": {
+                "correct": 119,
+                "current_rival": 3,
+                "wrong_field": 5,
+                "wrong_time": 1
+              }
+            },
+            "eight": 11,
+            "families": 16,
+            "four_fixed_order": 25,
+            "order_pairs": 56,
+            "query_pairs": 55,
+            "target_first_hits": 57,
+            "target_last_hits": 62
+          },
+          "two": {
+            "all_eight": 13,
+            "both_correct": 59,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 28,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 5,
+            "ties": 0,
+            "wins": 123
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "1b848dac0bb4f191f248e5dd84a36b7d51f21bffa4fbc186d1a2d29305ed1117"
+          }
+        },
+        "DIRCQ": {
+          "free": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "multiple": 11,
+                "review": 80,
+                "wrong_field": 25,
+                "wrong_owner": 8,
+                "wrong_time": 4
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 0
+          },
+          "mention": {
+            "contains_gold": 14,
+            "gold_among_others": 5,
+            "no_fact": 42,
+            "only_gold": 9,
+            "other_fact": 72
+          },
+          "parity": 2.5058300005653678e-05,
+          "rank": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "correct": 6,
+                "current_rival": 7,
+                "old_rival": 17,
+                "wrong_field": 54,
+                "wrong_time": 44
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 6
+          },
+          "two": {
+            "all_eight": 0,
+            "both_correct": 4,
+            "both_reversed": 2,
+            "families": 16,
+            "identical_free_text": 19,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 58,
+            "ties": 0,
+            "wins": 66
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "86ee8d5afdd4a433cc16dc3b71fbd79bdb8b5402b1fd313d76d52ccf4513f191"
+          }
+        },
+        "DIUCQ": {
+          "free": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "multiple": 12,
+                "review": 80,
+                "wrong_field": 30,
+                "wrong_owner": 2,
+                "wrong_time": 4
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 0
+          },
+          "mention": {
+            "contains_gold": 15,
+            "gold_among_others": 3,
+            "no_fact": 24,
+            "only_gold": 12,
+            "other_fact": 89
+          },
+          "parity": 1.7664495823410675e-05,
+          "rank": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "old_rival": 16,
+                "wrong_field": 66,
+                "wrong_time": 46
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 0
+          },
+          "two": {
+            "all_eight": 0,
+            "both_correct": 6,
+            "both_reversed": 6,
+            "families": 16,
+            "identical_free_text": 23,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 52,
+            "ties": 0,
+            "wins": 64
+          },
+          "verification": {
+            "max_error": 4.924493396085694e-05,
+            "native_differences": 0,
+            "rows": 128,
+            "sha256": "9731831fd24e94d8e9243169ee88642904bc91b08019d6ba722f4df30502ee5c"
+          }
+        }
+      }
+    },
+    "rec_repeat_2": {
+      "contrasts": {
+        "----- -> ----Q": {
+          "change_by_block": {
+            "0000": -8,
+            "0001": -15,
+            "0002": -8,
+            "0003": -15
+          },
+          "paired": {
+            "both": 76,
+            "lost": 46,
+            "neither": 6
+          }
+        },
+        "----- -> ---C-": {
+          "change_by_block": {
+            "0000": 1,
+            "0001": 1,
+            "0002": -11,
+            "0003": -4
+          },
+          "paired": {
+            "both": 106,
+            "gained": 3,
+            "lost": 16,
+            "neither": 3
+          }
+        },
+        "----- -> --1--": {
+          "change_by_block": {
+            "0000": -2,
+            "0001": -2,
+            "0002": -3,
+            "0003": -2
+          },
+          "paired": {
+            "both": 112,
+            "gained": 1,
+            "lost": 10,
+            "neither": 5
+          }
+        },
+        "----- -> --2--": {
+          "change_by_block": {
+            "0000": -1,
+            "0001": -1,
+            "0002": 0,
+            "0003": 1
+          },
+          "paired": {
+            "both": 119,
+            "gained": 2,
+            "lost": 3,
+            "neither": 4
+          }
+        },
+        "----- -> --R--": {
+          "change_by_block": {
+            "0000": -31,
+            "0001": -31,
+            "0002": -30,
+            "0003": -28
+          },
+          "paired": {
+            "both": 2,
+            "lost": 120,
+            "neither": 6
+          }
+        },
+        "----- -> --U--": {
+          "change_by_block": {
+            "0000": -31,
+            "0001": -30,
+            "0002": -31,
+            "0003": -28
+          },
+          "paired": {
+            "both": 2,
+            "lost": 120,
+            "neither": 6
+          }
+        },
+        "----- -> --V--": {
+          "change_by_block": {
+            "0000": -1,
+            "0001": -1,
+            "0002": -2,
+            "0003": 0
+          },
+          "paired": {
+            "both": 117,
+            "gained": 1,
+            "lost": 5,
+            "neither": 5
+          }
+        },
+        "----- -> -I---": {
+          "change_by_block": {
+            "0000": 1,
+            "0001": -1,
+            "0002": -2,
+            "0003": 1
+          },
+          "paired": {
+            "both": 119,
+            "gained": 2,
+            "lost": 3,
+            "neither": 4
+          }
+        },
+        "----- -> -IUCQ": {
+          "change_by_block": {
+            "0000": -31,
+            "0001": -31,
+            "0002": -32,
+            "0003": -28
+          },
+          "paired": {
+            "lost": 122,
+            "neither": 6
+          }
+        },
+        "----- -> D----": {
+          "change_by_block": {
+            "0000": -16,
+            "0001": -19,
+            "0002": -21,
+            "0003": -13
+          },
+          "paired": {
+            "both": 52,
+            "gained": 1,
+            "lost": 70,
+            "neither": 5
+          }
+        },
+        "----- -> DI--Q": {
+          "change_by_block": {
+            "0000": -10,
+            "0001": -14,
+            "0002": -25,
+            "0003": -14
+          },
+          "paired": {
+            "both": 59,
+            "lost": 63,
+            "neither": 6
+          }
+        },
+        "----- -> DI-CQ": {
+          "change_by_block": {
+            "0000": -15,
+            "0001": -16,
+            "0002": -16,
+            "0003": -14
+          },
+          "paired": {
+            "both": 60,
+            "gained": 1,
+            "lost": 62,
+            "neither": 5
+          }
+        },
+        "----- -> DIRCQ": {
+          "change_by_block": {
+            "0000": -31,
+            "0001": -31,
+            "0002": -32,
+            "0003": -28
+          },
+          "paired": {
+            "lost": 122,
+            "neither": 6
+          }
+        },
+        "----- -> DIUCQ": {
+          "change_by_block": {
+            "0000": -31,
+            "0001": -31,
+            "0002": -32,
+            "0003": -28
+          },
+          "paired": {
+            "lost": 122,
+            "neither": 6
+          }
+        },
+        "-IUCQ -> -----": {
+          "change_by_block": {
+            "0000": 31,
+            "0001": 31,
+            "0002": 32,
+            "0003": 28
+          },
+          "paired": {
+            "gained": 122,
+            "neither": 6
+          }
+        },
+        "-IUCQ -> ----Q": {
+          "change_by_block": {
+            "0000": 23,
+            "0001": 16,
+            "0002": 24,
+            "0003": 13
+          },
+          "paired": {
+            "gained": 76,
+            "neither": 52
+          }
+        },
+        "-IUCQ -> ---C-": {
+          "change_by_block": {
+            "0000": 32,
+            "0001": 32,
+            "0002": 21,
+            "0003": 24
+          },
+          "paired": {
+            "gained": 109,
+            "neither": 19
+          }
+        },
+        "-IUCQ -> --1--": {
+          "change_by_block": {
+            "0000": 29,
+            "0001": 29,
+            "0002": 29,
+            "0003": 26
+          },
+          "paired": {
+            "gained": 113,
+            "neither": 15
+          }
+        },
+        "-IUCQ -> --2--": {
+          "change_by_block": {
+            "0000": 30,
+            "0001": 30,
+            "0002": 32,
+            "0003": 29
+          },
+          "paired": {
+            "gained": 121,
+            "neither": 7
+          }
+        },
+        "-IUCQ -> --R--": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 0,
+            "0002": 2,
+            "0003": 0
+          },
+          "paired": {
+            "gained": 2,
+            "neither": 126
+          }
+        },
+        "-IUCQ -> --U--": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 1,
+            "0002": 1,
+            "0003": 0
+          },
+          "paired": {
+            "gained": 2,
+            "neither": 126
+          }
+        },
+        "-IUCQ -> --V--": {
+          "change_by_block": {
+            "0000": 30,
+            "0001": 30,
+            "0002": 30,
+            "0003": 28
+          },
+          "paired": {
+            "gained": 118,
+            "neither": 10
+          }
+        },
+        "-IUCQ -> -I---": {
+          "change_by_block": {
+            "0000": 32,
+            "0001": 30,
+            "0002": 30,
+            "0003": 29
+          },
+          "paired": {
+            "gained": 121,
+            "neither": 7
+          }
+        },
+        "-IUCQ -> D----": {
+          "change_by_block": {
+            "0000": 15,
+            "0001": 12,
+            "0002": 11,
+            "0003": 15
+          },
+          "paired": {
+            "gained": 53,
+            "neither": 75
+          }
+        },
+        "-IUCQ -> DI--Q": {
+          "change_by_block": {
+            "0000": 21,
+            "0001": 17,
+            "0002": 7,
+            "0003": 14
+          },
+          "paired": {
+            "gained": 59,
+            "neither": 69
+          }
+        },
+        "-IUCQ -> DI-CQ": {
+          "change_by_block": {
+            "0000": 16,
+            "0001": 15,
+            "0002": 16,
+            "0003": 14
+          },
+          "paired": {
+            "gained": 61,
+            "neither": 67
+          }
+        },
+        "-IUCQ -> DIRCQ": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 0,
+            "0002": 0,
+            "0003": 0
+          },
+          "paired": {
+            "neither": 128
+          }
+        },
+        "-IUCQ -> DIUCQ": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 0,
+            "0002": 0,
+            "0003": 0
+          },
+          "paired": {
+            "neither": 128
+          }
+        },
+        "D---- -> -----": {
+          "change_by_block": {
+            "0000": 16,
+            "0001": 19,
+            "0002": 21,
+            "0003": 13
+          },
+          "paired": {
+            "both": 52,
+            "gained": 70,
+            "lost": 1,
+            "neither": 5
+          }
+        },
+        "D---- -> ----Q": {
+          "change_by_block": {
+            "0000": 8,
+            "0001": 4,
+            "0002": 13,
+            "0003": -2
+          },
+          "paired": {
+            "both": 13,
+            "gained": 63,
+            "lost": 40,
+            "neither": 12
+          }
+        },
+        "D---- -> ---C-": {
+          "change_by_block": {
+            "0000": 17,
+            "0001": 20,
+            "0002": 10,
+            "0003": 9
+          },
+          "paired": {
+            "both": 46,
+            "gained": 63,
+            "lost": 7,
+            "neither": 12
+          }
+        },
+        "D---- -> --1--": {
+          "change_by_block": {
+            "0000": 14,
+            "0001": 17,
+            "0002": 18,
+            "0003": 11
+          },
+          "paired": {
+            "both": 47,
+            "gained": 66,
+            "lost": 6,
+            "neither": 9
+          }
+        },
+        "D---- -> --2--": {
+          "change_by_block": {
+            "0000": 15,
+            "0001": 18,
+            "0002": 21,
+            "0003": 14
+          },
+          "paired": {
+            "both": 49,
+            "gained": 72,
+            "lost": 4,
+            "neither": 3
+          }
+        },
+        "D---- -> --R--": {
+          "change_by_block": {
+            "0000": -15,
+            "0001": -12,
+            "0002": -9,
+            "0003": -15
+          },
+          "paired": {
+            "gained": 2,
+            "lost": 53,
+            "neither": 73
+          }
+        },
+        "D---- -> --U--": {
+          "change_by_block": {
+            "0000": -15,
+            "0001": -11,
+            "0002": -10,
+            "0003": -15
+          },
+          "paired": {
+            "both": 1,
+            "gained": 1,
+            "lost": 52,
+            "neither": 74
+          }
+        },
+        "D---- -> --V--": {
+          "change_by_block": {
+            "0000": 15,
+            "0001": 18,
+            "0002": 19,
+            "0003": 13
+          },
+          "paired": {
+            "both": 50,
+            "gained": 68,
+            "lost": 3,
+            "neither": 7
+          }
+        },
+        "D---- -> -I---": {
+          "change_by_block": {
+            "0000": 17,
+            "0001": 18,
+            "0002": 19,
+            "0003": 14
+          },
+          "paired": {
+            "both": 52,
+            "gained": 69,
+            "lost": 1,
+            "neither": 6
+          }
+        },
+        "D---- -> -IUCQ": {
+          "change_by_block": {
+            "0000": -15,
+            "0001": -12,
+            "0002": -11,
+            "0003": -15
+          },
+          "paired": {
+            "lost": 53,
+            "neither": 75
+          }
+        },
+        "D---- -> DI--Q": {
+          "change_by_block": {
+            "0000": 6,
+            "0001": 5,
+            "0002": -4,
+            "0003": -1
+          },
+          "paired": {
+            "both": 36,
+            "gained": 23,
+            "lost": 17,
+            "neither": 52
+          }
+        },
+        "D---- -> DI-CQ": {
+          "change_by_block": {
+            "0000": 1,
+            "0001": 3,
+            "0002": 5,
+            "0003": -1
+          },
+          "paired": {
+            "both": 50,
+            "gained": 11,
+            "lost": 3,
+            "neither": 64
+          }
+        },
+        "D---- -> DIRCQ": {
+          "change_by_block": {
+            "0000": -15,
+            "0001": -12,
+            "0002": -11,
+            "0003": -15
+          },
+          "paired": {
+            "lost": 53,
+            "neither": 75
+          }
+        },
+        "D---- -> DIUCQ": {
+          "change_by_block": {
+            "0000": -15,
+            "0001": -12,
+            "0002": -11,
+            "0003": -15
+          },
+          "paired": {
+            "lost": 53,
+            "neither": 75
+          }
+        },
+        "DIUCQ -> -----": {
+          "change_by_block": {
+            "0000": 31,
+            "0001": 31,
+            "0002": 32,
+            "0003": 28
+          },
+          "paired": {
+            "gained": 122,
+            "neither": 6
+          }
+        },
+        "DIUCQ -> ----Q": {
+          "change_by_block": {
+            "0000": 23,
+            "0001": 16,
+            "0002": 24,
+            "0003": 13
+          },
+          "paired": {
+            "gained": 76,
+            "neither": 52
+          }
+        },
+        "DIUCQ -> ---C-": {
+          "change_by_block": {
+            "0000": 32,
+            "0001": 32,
+            "0002": 21,
+            "0003": 24
+          },
+          "paired": {
+            "gained": 109,
+            "neither": 19
+          }
+        },
+        "DIUCQ -> --1--": {
+          "change_by_block": {
+            "0000": 29,
+            "0001": 29,
+            "0002": 29,
+            "0003": 26
+          },
+          "paired": {
+            "gained": 113,
+            "neither": 15
+          }
+        },
+        "DIUCQ -> --2--": {
+          "change_by_block": {
+            "0000": 30,
+            "0001": 30,
+            "0002": 32,
+            "0003": 29
+          },
+          "paired": {
+            "gained": 121,
+            "neither": 7
+          }
+        },
+        "DIUCQ -> --R--": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 0,
+            "0002": 2,
+            "0003": 0
+          },
+          "paired": {
+            "gained": 2,
+            "neither": 126
+          }
+        },
+        "DIUCQ -> --U--": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 1,
+            "0002": 1,
+            "0003": 0
+          },
+          "paired": {
+            "gained": 2,
+            "neither": 126
+          }
+        },
+        "DIUCQ -> --V--": {
+          "change_by_block": {
+            "0000": 30,
+            "0001": 30,
+            "0002": 30,
+            "0003": 28
+          },
+          "paired": {
+            "gained": 118,
+            "neither": 10
+          }
+        },
+        "DIUCQ -> -I---": {
+          "change_by_block": {
+            "0000": 32,
+            "0001": 30,
+            "0002": 30,
+            "0003": 29
+          },
+          "paired": {
+            "gained": 121,
+            "neither": 7
+          }
+        },
+        "DIUCQ -> -IUCQ": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 0,
+            "0002": 0,
+            "0003": 0
+          },
+          "paired": {
+            "neither": 128
+          }
+        },
+        "DIUCQ -> D----": {
+          "change_by_block": {
+            "0000": 15,
+            "0001": 12,
+            "0002": 11,
+            "0003": 15
+          },
+          "paired": {
+            "gained": 53,
+            "neither": 75
+          }
+        },
+        "DIUCQ -> DI--Q": {
+          "change_by_block": {
+            "0000": 21,
+            "0001": 17,
+            "0002": 7,
+            "0003": 14
+          },
+          "paired": {
+            "gained": 59,
+            "neither": 69
+          }
+        },
+        "DIUCQ -> DI-CQ": {
+          "change_by_block": {
+            "0000": 16,
+            "0001": 15,
+            "0002": 16,
+            "0003": 14
+          },
+          "paired": {
+            "gained": 61,
+            "neither": 67
+          }
+        },
+        "DIUCQ -> DIRCQ": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 0,
+            "0002": 0,
+            "0003": 0
+          },
+          "paired": {
+            "neither": 128
+          }
+        }
+      },
+      "scores": {
+        "-----": {
+          "free": {
+            "assignment_pairs": 59,
+            "by_task": {
+              "current": {
+                "correct": 122,
+                "current_rival": 6
+              }
+            },
+            "eight": 12,
+            "families": 16,
+            "four_fixed_order": 27,
+            "order_pairs": 59,
+            "query_pairs": 58,
+            "target_first_hits": 60,
+            "target_last_hits": 62
+          },
+          "mention": {
+            "contains_gold": 122,
+            "only_gold": 122,
+            "other_fact": 6
+          },
+          "parity": 1.040929839035698e-05,
+          "rank": {
+            "assignment_pairs": 59,
+            "by_task": {
+              "current": {
+                "correct": 122,
+                "current_rival": 6
+              }
+            },
+            "eight": 12,
+            "families": 16,
+            "four_fixed_order": 27,
+            "order_pairs": 59,
+            "query_pairs": 58,
+            "target_first_hits": 60,
+            "target_last_hits": 62
+          },
+          "two": {
+            "all_eight": 12,
+            "both_correct": 58,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 6,
+            "ties": 0,
+            "wins": 122
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "2c0a41d4fb8b66ba907c036684c00959f7f8fa93c07a02813f9a318a7ca08636"
+          }
+        },
+        "----Q": {
+          "free": {
+            "assignment_pairs": 37,
+            "by_task": {
+              "current": {
+                "correct": 76,
+                "current_rival": 4,
+                "review": 48
+              }
+            },
+            "eight": 8,
+            "families": 16,
+            "four_fixed_order": 17,
+            "order_pairs": 37,
+            "query_pairs": 36,
+            "target_first_hits": 38,
+            "target_last_hits": 38
+          },
+          "mention": {
+            "contains_gold": 76,
+            "no_fact": 48,
+            "only_gold": 76,
+            "other_fact": 4
+          },
+          "parity": 2.565348093241937e-05,
+          "rank": {
+            "assignment_pairs": 59,
+            "by_task": {
+              "current": {
+                "correct": 122,
+                "current_rival": 6
+              }
+            },
+            "eight": 12,
+            "families": 16,
+            "four_fixed_order": 27,
+            "order_pairs": 59,
+            "query_pairs": 58,
+            "target_first_hits": 61,
+            "target_last_hits": 61
+          },
+          "two": {
+            "all_eight": 12,
+            "both_correct": 58,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 22,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 6,
+            "ties": 0,
+            "wins": 122
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "6cbb6d10696b79c71c807b5bb5e263bd5a5910f1d102e6d890c9f6a08765b68f"
+          }
+        },
+        "---C-": {
+          "free": {
+            "assignment_pairs": 53,
+            "by_task": {
+              "current": {
+                "absent": 1,
+                "correct": 109,
+                "current_rival": 1,
+                "review": 8,
+                "wrong_field": 9
+              }
+            },
+            "eight": 12,
+            "families": 16,
+            "four_fixed_order": 25,
+            "order_pairs": 52,
+            "query_pairs": 51,
+            "target_first_hits": 52,
+            "target_last_hits": 57
+          },
+          "mention": {
+            "contains_gold": 117,
+            "no_fact": 1,
+            "only_gold": 117,
+            "other_fact": 10
+          },
+          "parity": 6.715916079258477e-06,
+          "rank": {
+            "assignment_pairs": 57,
+            "by_task": {
+              "current": {
+                "correct": 117,
+                "current_rival": 1,
+                "wrong_field": 10
+              }
+            },
+            "eight": 13,
+            "families": 16,
+            "four_fixed_order": 27,
+            "order_pairs": 56,
+            "query_pairs": 55,
+            "target_first_hits": 56,
+            "target_last_hits": 61
+          },
+          "two": {
+            "all_eight": 15,
+            "both_correct": 60,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 4,
+            "ties": 0,
+            "wins": 124
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "bb27dbf84b2b442849a79983f46d91e60e700aa64c233e60c10fa2d06f9be5bf"
+          }
+        },
+        "--1--": {
+          "free": {
+            "assignment_pairs": 53,
+            "by_task": {
+              "current": {
+                "correct": 113,
+                "current_rival": 15
+              }
+            },
+            "eight": 8,
+            "families": 16,
+            "four_fixed_order": 22,
+            "order_pairs": 51,
+            "query_pairs": 49,
+            "target_first_hits": 52,
+            "target_last_hits": 61
+          },
+          "mention": {
+            "contains_gold": 113,
+            "only_gold": 113,
+            "other_fact": 15
+          },
+          "parity": 1.0288479575848442e-05,
+          "rank": {
+            "assignment_pairs": 53,
+            "by_task": {
+              "current": {
+                "correct": 113,
+                "current_rival": 15
+              }
+            },
+            "eight": 8,
+            "families": 16,
+            "four_fixed_order": 22,
+            "order_pairs": 51,
+            "query_pairs": 49,
+            "target_first_hits": 52,
+            "target_last_hits": 61
+          },
+          "two": {
+            "all_eight": 8,
+            "both_correct": 49,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 15,
+            "ties": 0,
+            "wins": 113
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "b95fa315f42e59495564a2ea0f17e1511355e292f57b78c31f61072e119307ac"
+          }
+        },
+        "--2--": {
+          "free": {
+            "assignment_pairs": 57,
+            "by_task": {
+              "current": {
+                "correct": 121,
+                "current_rival": 7
+              }
+            },
+            "eight": 12,
+            "families": 16,
+            "four_fixed_order": 25,
+            "order_pairs": 59,
+            "query_pairs": 57,
+            "target_first_hits": 59,
+            "target_last_hits": 62
+          },
+          "mention": {
+            "contains_gold": 121,
+            "only_gold": 121,
+            "other_fact": 7
+          },
+          "parity": 1.2069705064732261e-05,
+          "rank": {
+            "assignment_pairs": 57,
+            "by_task": {
+              "current": {
+                "correct": 121,
+                "current_rival": 7
+              }
+            },
+            "eight": 12,
+            "families": 16,
+            "four_fixed_order": 25,
+            "order_pairs": 59,
+            "query_pairs": 57,
+            "target_first_hits": 59,
+            "target_last_hits": 62
+          },
+          "two": {
+            "all_eight": 12,
+            "both_correct": 57,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 7,
+            "ties": 0,
+            "wins": 121
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "6aa168666de36a945370d97c0618db02a537abc60993bb49f37dbb61bb33ece1"
+          }
+        },
+        "--R--": {
+          "free": {
+            "assignment_pairs": 1,
+            "by_task": {
+              "current": {
+                "absent": 3,
+                "correct": 2,
+                "current_rival": 2,
+                "old_rival": 45,
+                "wrong_time": 76
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 2
+          },
+          "mention": {
+            "contains_gold": 2,
+            "no_fact": 3,
+            "only_gold": 2,
+            "other_fact": 123
+          },
+          "parity": 3.171186331663023e-05,
+          "rank": {
+            "assignment_pairs": 1,
+            "by_task": {
+              "current": {
+                "correct": 2,
+                "current_rival": 2,
+                "old_rival": 48,
+                "wrong_time": 76
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 2
+          },
+          "two": {
+            "all_eight": 0,
+            "both_correct": 9,
+            "both_reversed": 5,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 50,
+            "ties": 0,
+            "wins": 68
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "afdf1ee7430d822684e7dc40f61c700210c9b5a2fc2c21f741b2fc38d40fce99"
+          }
+        },
+        "--U--": {
+          "free": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "absent": 9,
+                "correct": 2,
+                "current_rival": 1,
+                "old_rival": 41,
+                "wrong_time": 75
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 2
+          },
+          "mention": {
+            "contains_gold": 2,
+            "no_fact": 9,
+            "only_gold": 2,
+            "other_fact": 117
+          },
+          "parity": 1.7163069128578456e-05,
+          "rank": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "correct": 2,
+                "current_rival": 2,
+                "old_rival": 48,
+                "wrong_time": 76
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 2
+          },
+          "two": {
+            "all_eight": 0,
+            "both_correct": 10,
+            "both_reversed": 10,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 44,
+            "ties": 0,
+            "wins": 64
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "1a64d4f84a39f5f708c52f3837fe1888601099b018907d2c49ef60053dc36647"
+          }
+        },
+        "--V--": {
+          "free": {
+            "assignment_pairs": 55,
+            "by_task": {
+              "current": {
+                "correct": 118,
+                "current_rival": 10
+              }
+            },
+            "eight": 10,
+            "families": 16,
+            "four_fixed_order": 24,
+            "order_pairs": 56,
+            "query_pairs": 54,
+            "target_first_hits": 57,
+            "target_last_hits": 61
+          },
+          "mention": {
+            "contains_gold": 118,
+            "only_gold": 118,
+            "other_fact": 10
+          },
+          "parity": 2.2816049373375336e-05,
+          "rank": {
+            "assignment_pairs": 55,
+            "by_task": {
+              "current": {
+                "correct": 118,
+                "current_rival": 10
+              }
+            },
+            "eight": 10,
+            "families": 16,
+            "four_fixed_order": 24,
+            "order_pairs": 56,
+            "query_pairs": 54,
+            "target_first_hits": 57,
+            "target_last_hits": 61
+          },
+          "two": {
+            "all_eight": 10,
+            "both_correct": 54,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 10,
+            "ties": 0,
+            "wins": 118
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "7301c1381267b2b61b1547052422ec9d67b85a2dae2a1e5f8137e6b6fa0599c1"
+          }
+        },
+        "-I---": {
+          "free": {
+            "assignment_pairs": 58,
+            "by_task": {
+              "current": {
+                "correct": 121,
+                "current_rival": 7
+              }
+            },
+            "eight": 10,
+            "families": 16,
+            "four_fixed_order": 26,
+            "order_pairs": 57,
+            "query_pairs": 57,
+            "target_first_hits": 57,
+            "target_last_hits": 64
+          },
+          "mention": {
+            "contains_gold": 121,
+            "only_gold": 121,
+            "other_fact": 7
+          },
+          "parity": 1.4295969142708032e-05,
+          "rank": {
+            "assignment_pairs": 58,
+            "by_task": {
+              "current": {
+                "correct": 121,
+                "current_rival": 7
+              }
+            },
+            "eight": 11,
+            "families": 16,
+            "four_fixed_order": 26,
+            "order_pairs": 58,
+            "query_pairs": 57,
+            "target_first_hits": 59,
+            "target_last_hits": 62
+          },
+          "two": {
+            "all_eight": 11,
+            "both_correct": 57,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 7,
+            "ties": 0,
+            "wins": 121
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "4a5961466d1b4c821584cb00667a33c7af6b276fee760864ee04d68f5c5dade2"
+          }
+        },
+        "-IUCQ": {
+          "free": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "absent": 1,
+                "old_rival": 16,
+                "review": 39,
+                "wrong_field": 31,
+                "wrong_owner": 1,
+                "wrong_time": 40
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 0
+          },
+          "mention": {
+            "contains_gold": 1,
+            "no_fact": 3,
+            "only_gold": 1,
+            "other_fact": 124
+          },
+          "parity": 3.008285892391882e-05,
+          "rank": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "old_rival": 20,
+                "wrong_field": 56,
+                "wrong_time": 52
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 0
+          },
+          "two": {
+            "all_eight": 0,
+            "both_correct": 8,
+            "both_reversed": 6,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 50,
+            "ties": 0,
+            "wins": 66
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "ec5bb0bd1340e5678d45c40fee8f350bbed6b394e26e7bc4ed4e02cfd0d1bef3"
+          }
+        },
+        "D----": {
+          "free": {
+            "assignment_pairs": 22,
+            "by_task": {
+              "current": {
+                "correct": 53,
+                "current_rival": 8,
+                "multiple": 22,
+                "review": 45
+              }
+            },
+            "eight": 2,
+            "families": 16,
+            "four_fixed_order": 7,
+            "order_pairs": 24,
+            "query_pairs": 21,
+            "target_first_hits": 26,
+            "target_last_hits": 27
+          },
+          "mention": {
+            "contains_gold": 110,
+            "only_gold": 110,
+            "other_fact": 18
+          },
+          "parity": 2.4327645443023016e-05,
+          "rank": {
+            "assignment_pairs": 52,
+            "by_task": {
+              "current": {
+                "correct": 115,
+                "current_rival": 13
+              }
+            },
+            "eight": 8,
+            "families": 16,
+            "four_fixed_order": 21,
+            "order_pairs": 53,
+            "query_pairs": 51,
+            "target_first_hits": 54,
+            "target_last_hits": 61
+          },
+          "two": {
+            "all_eight": 8,
+            "both_correct": 51,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 2,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 13,
+            "ties": 0,
+            "wins": 115
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "d67970b60f530a62b5c1c4235636db122954b9f9432030e74ee8d178cf47a724"
+          }
+        },
+        "DI--Q": {
+          "free": {
+            "assignment_pairs": 26,
+            "by_task": {
+              "current": {
+                "correct": 59,
+                "current_rival": 4,
+                "multiple": 10,
+                "review": 50,
+                "wrong_owner": 5
+              }
+            },
+            "eight": 2,
+            "families": 16,
+            "four_fixed_order": 7,
+            "order_pairs": 24,
+            "query_pairs": 21,
+            "target_first_hits": 26,
+            "target_last_hits": 33
+          },
+          "mention": {
+            "contains_gold": 89,
+            "gold_among_others": 5,
+            "no_fact": 15,
+            "only_gold": 84,
+            "other_fact": 24
+          },
+          "parity": 1.0253103372548367e-05,
+          "rank": {
+            "assignment_pairs": 49,
+            "by_task": {
+              "current": {
+                "correct": 112,
+                "current_rival": 15,
+                "wrong_time": 1
+              }
+            },
+            "eight": 6,
+            "families": 16,
+            "four_fixed_order": 18,
+            "order_pairs": 50,
+            "query_pairs": 48,
+            "target_first_hits": 51,
+            "target_last_hits": 61
+          },
+          "two": {
+            "all_eight": 7,
+            "both_correct": 49,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 18,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 15,
+            "ties": 0,
+            "wins": 113
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "30d0cc71d50e56c265731dc7e334560ecd01c33b92b6d19b7aa88ec2de71fc6b"
+          }
+        },
+        "DI-CQ": {
+          "free": {
+            "assignment_pairs": 27,
+            "by_task": {
+              "current": {
+                "correct": 61,
+                "current_rival": 6,
+                "multiple": 10,
+                "review": 46,
+                "wrong_field": 2,
+                "wrong_owner": 3
+              }
+            },
+            "eight": 5,
+            "families": 16,
+            "four_fixed_order": 10,
+            "order_pairs": 27,
+            "query_pairs": 25,
+            "target_first_hits": 27,
+            "target_last_hits": 34
+          },
+          "mention": {
+            "contains_gold": 91,
+            "gold_among_others": 7,
+            "no_fact": 9,
+            "only_gold": 84,
+            "other_fact": 28
+          },
+          "parity": 2.0850096282387653e-05,
+          "rank": {
+            "assignment_pairs": 42,
+            "by_task": {
+              "current": {
+                "correct": 96,
+                "current_rival": 9,
+                "wrong_field": 23
+              }
+            },
+            "eight": 6,
+            "families": 16,
+            "four_fixed_order": 16,
+            "order_pairs": 44,
+            "query_pairs": 38,
+            "target_first_hits": 45,
+            "target_last_hits": 51
+          },
+          "two": {
+            "all_eight": 7,
+            "both_correct": 52,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 20,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 12,
+            "ties": 0,
+            "wins": 116
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "858045af11c8d60fb797d3891b04c769f9339c443a7f54d0bb6701bd51022b68"
+          }
+        },
+        "DIRCQ": {
+          "free": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "multiple": 2,
+                "old_rival": 4,
+                "review": 86,
+                "wrong_field": 26,
+                "wrong_owner": 10
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 0
+          },
+          "mention": {
+            "contains_gold": 23,
+            "gold_among_others": 4,
+            "no_fact": 1,
+            "only_gold": 19,
+            "other_fact": 104
+          },
+          "parity": 2.351944915268689e-05,
+          "rank": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "correct": 3,
+                "current_rival": 4,
+                "old_rival": 12,
+                "wrong_field": 82,
+                "wrong_time": 27
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 3
+          },
+          "two": {
+            "all_eight": 0,
+            "both_correct": 5,
+            "both_reversed": 4,
+            "families": 16,
+            "identical_free_text": 25,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 55,
+            "ties": 0,
+            "wins": 65
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "78d4d2f91dea3890014c87813a7fda905b22404b36b94b7f21ec3994a4e3c3ed"
+          }
+        },
+        "DIUCQ": {
+          "free": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "multiple": 26,
+                "old_rival": 4,
+                "review": 46,
+                "wrong_field": 39,
+                "wrong_owner": 5,
+                "wrong_time": 8
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 0
+          },
+          "mention": {
+            "contains_gold": 22,
+            "gold_among_others": 8,
+            "no_fact": 4,
+            "only_gold": 14,
+            "other_fact": 102
+          },
+          "parity": 4.217373827497539e-05,
+          "rank": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "old_rival": 12,
+                "wrong_field": 90,
+                "wrong_time": 26
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 0
+          },
+          "two": {
+            "all_eight": 0,
+            "both_correct": 5,
+            "both_reversed": 2,
+            "families": 16,
+            "identical_free_text": 23,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 57,
+            "ties": 0,
+            "wins": 67
+          },
+          "verification": {
+            "max_error": 6.91495745144266e-05,
+            "native_differences": 0,
+            "rows": 128,
+            "sha256": "d9879f9ce91cb9afbe4d5ee006a9601677f41d3122b6f772479d1518162bbde2"
+          }
+        }
+      }
+    },
+    "rec_switch_1": {
+      "contrasts": {
+        "----- -> ----Q": {
+          "change_by_block": {
+            "0000": -9,
+            "0001": -8,
+            "0002": -8,
+            "0003": -16
+          },
+          "paired": {
+            "both": 84,
+            "gained": 1,
+            "lost": 42,
+            "neither": 1
+          }
+        },
+        "----- -> ---C-": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": -1,
+            "0002": -8,
+            "0003": -1
+          },
+          "paired": {
+            "both": 115,
+            "gained": 1,
+            "lost": 11,
+            "neither": 1
+          }
+        },
+        "----- -> --1--": {
+          "change_by_block": {
+            "0000": -6,
+            "0001": -1,
+            "0002": -4,
+            "0003": 0
+          },
+          "paired": {
+            "both": 115,
+            "lost": 11,
+            "neither": 2
+          }
+        },
+        "----- -> --2--": {
+          "change_by_block": {
+            "0000": -3,
+            "0001": -3,
+            "0002": -4,
+            "0003": -2
+          },
+          "paired": {
+            "both": 113,
+            "gained": 1,
+            "lost": 13,
+            "neither": 1
+          }
+        },
+        "----- -> --R--": {
+          "change_by_block": {
+            "0000": -32,
+            "0001": -31,
+            "0002": -30,
+            "0003": -31
+          },
+          "paired": {
+            "both": 2,
+            "lost": 124,
+            "neither": 2
+          }
+        },
+        "----- -> --U--": {
+          "change_by_block": {
+            "0000": -32,
+            "0001": -30,
+            "0002": -31,
+            "0003": -31
+          },
+          "paired": {
+            "both": 2,
+            "lost": 124,
+            "neither": 2
+          }
+        },
+        "----- -> --V--": {
+          "change_by_block": {
+            "0000": -1,
+            "0001": -2,
+            "0002": -3,
+            "0003": 0
+          },
+          "paired": {
+            "both": 120,
+            "lost": 6,
+            "neither": 2
+          }
+        },
+        "----- -> -I---": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": -2,
+            "0002": -3,
+            "0003": 0
+          },
+          "paired": {
+            "both": 121,
+            "lost": 5,
+            "neither": 2
+          }
+        },
+        "----- -> -IUCQ": {
+          "change_by_block": {
+            "0000": -32,
+            "0001": -31,
+            "0002": -32,
+            "0003": -31
+          },
+          "paired": {
+            "lost": 126,
+            "neither": 2
+          }
+        },
+        "----- -> D----": {
+          "change_by_block": {
+            "0000": -26,
+            "0001": -31,
+            "0002": -28,
+            "0003": -31
+          },
+          "paired": {
+            "both": 10,
+            "lost": 116,
+            "neither": 2
+          }
+        },
+        "----- -> DI--Q": {
+          "change_by_block": {
+            "0000": -25,
+            "0001": -25,
+            "0002": -28,
+            "0003": -17
+          },
+          "paired": {
+            "both": 30,
+            "gained": 1,
+            "lost": 96,
+            "neither": 1
+          }
+        },
+        "----- -> DI-CQ": {
+          "change_by_block": {
+            "0000": -24,
+            "0001": -24,
+            "0002": -25,
+            "0003": -15
+          },
+          "paired": {
+            "both": 37,
+            "gained": 1,
+            "lost": 89,
+            "neither": 1
+          }
+        },
+        "----- -> DIRCQ": {
+          "change_by_block": {
+            "0000": -32,
+            "0001": -31,
+            "0002": -32,
+            "0003": -31
+          },
+          "paired": {
+            "lost": 126,
+            "neither": 2
+          }
+        },
+        "----- -> DIUCQ": {
+          "change_by_block": {
+            "0000": -32,
+            "0001": -31,
+            "0002": -32,
+            "0003": -31
+          },
+          "paired": {
+            "lost": 126,
+            "neither": 2
+          }
+        },
+        "-IUCQ -> -----": {
+          "change_by_block": {
+            "0000": 32,
+            "0001": 31,
+            "0002": 32,
+            "0003": 31
+          },
+          "paired": {
+            "gained": 126,
+            "neither": 2
+          }
+        },
+        "-IUCQ -> ----Q": {
+          "change_by_block": {
+            "0000": 23,
+            "0001": 23,
+            "0002": 24,
+            "0003": 15
+          },
+          "paired": {
+            "gained": 85,
+            "neither": 43
+          }
+        },
+        "-IUCQ -> ---C-": {
+          "change_by_block": {
+            "0000": 32,
+            "0001": 30,
+            "0002": 24,
+            "0003": 30
+          },
+          "paired": {
+            "gained": 116,
+            "neither": 12
+          }
+        },
+        "-IUCQ -> --1--": {
+          "change_by_block": {
+            "0000": 26,
+            "0001": 30,
+            "0002": 28,
+            "0003": 31
+          },
+          "paired": {
+            "gained": 115,
+            "neither": 13
+          }
+        },
+        "-IUCQ -> --2--": {
+          "change_by_block": {
+            "0000": 29,
+            "0001": 28,
+            "0002": 28,
+            "0003": 29
+          },
+          "paired": {
+            "gained": 114,
+            "neither": 14
+          }
+        },
+        "-IUCQ -> --R--": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 0,
+            "0002": 2,
+            "0003": 0
+          },
+          "paired": {
+            "gained": 2,
+            "neither": 126
+          }
+        },
+        "-IUCQ -> --U--": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 1,
+            "0002": 1,
+            "0003": 0
+          },
+          "paired": {
+            "gained": 2,
+            "neither": 126
+          }
+        },
+        "-IUCQ -> --V--": {
+          "change_by_block": {
+            "0000": 31,
+            "0001": 29,
+            "0002": 29,
+            "0003": 31
+          },
+          "paired": {
+            "gained": 120,
+            "neither": 8
+          }
+        },
+        "-IUCQ -> -I---": {
+          "change_by_block": {
+            "0000": 32,
+            "0001": 29,
+            "0002": 29,
+            "0003": 31
+          },
+          "paired": {
+            "gained": 121,
+            "neither": 7
+          }
+        },
+        "-IUCQ -> D----": {
+          "change_by_block": {
+            "0000": 6,
+            "0001": 0,
+            "0002": 4,
+            "0003": 0
+          },
+          "paired": {
+            "gained": 10,
+            "neither": 118
+          }
+        },
+        "-IUCQ -> DI--Q": {
+          "change_by_block": {
+            "0000": 7,
+            "0001": 6,
+            "0002": 4,
+            "0003": 14
+          },
+          "paired": {
+            "gained": 31,
+            "neither": 97
+          }
+        },
+        "-IUCQ -> DI-CQ": {
+          "change_by_block": {
+            "0000": 8,
+            "0001": 7,
+            "0002": 7,
+            "0003": 16
+          },
+          "paired": {
+            "gained": 38,
+            "neither": 90
+          }
+        },
+        "-IUCQ -> DIRCQ": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 0,
+            "0002": 0,
+            "0003": 0
+          },
+          "paired": {
+            "neither": 128
+          }
+        },
+        "-IUCQ -> DIUCQ": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 0,
+            "0002": 0,
+            "0003": 0
+          },
+          "paired": {
+            "neither": 128
+          }
+        },
+        "D---- -> -----": {
+          "change_by_block": {
+            "0000": 26,
+            "0001": 31,
+            "0002": 28,
+            "0003": 31
+          },
+          "paired": {
+            "both": 10,
+            "gained": 116,
+            "neither": 2
+          }
+        },
+        "D---- -> ----Q": {
+          "change_by_block": {
+            "0000": 17,
+            "0001": 23,
+            "0002": 20,
+            "0003": 15
+          },
+          "paired": {
+            "both": 4,
+            "gained": 81,
+            "lost": 6,
+            "neither": 37
+          }
+        },
+        "D---- -> ---C-": {
+          "change_by_block": {
+            "0000": 26,
+            "0001": 30,
+            "0002": 20,
+            "0003": 30
+          },
+          "paired": {
+            "both": 10,
+            "gained": 106,
+            "neither": 12
+          }
+        },
+        "D---- -> --1--": {
+          "change_by_block": {
+            "0000": 20,
+            "0001": 30,
+            "0002": 24,
+            "0003": 31
+          },
+          "paired": {
+            "both": 8,
+            "gained": 107,
+            "lost": 2,
+            "neither": 11
+          }
+        },
+        "D---- -> --2--": {
+          "change_by_block": {
+            "0000": 23,
+            "0001": 28,
+            "0002": 24,
+            "0003": 29
+          },
+          "paired": {
+            "both": 8,
+            "gained": 106,
+            "lost": 2,
+            "neither": 12
+          }
+        },
+        "D---- -> --R--": {
+          "change_by_block": {
+            "0000": -6,
+            "0001": 0,
+            "0002": -2,
+            "0003": 0
+          },
+          "paired": {
+            "gained": 2,
+            "lost": 10,
+            "neither": 116
+          }
+        },
+        "D---- -> --U--": {
+          "change_by_block": {
+            "0000": -6,
+            "0001": 1,
+            "0002": -3,
+            "0003": 0
+          },
+          "paired": {
+            "gained": 2,
+            "lost": 10,
+            "neither": 116
+          }
+        },
+        "D---- -> --V--": {
+          "change_by_block": {
+            "0000": 25,
+            "0001": 29,
+            "0002": 25,
+            "0003": 31
+          },
+          "paired": {
+            "both": 10,
+            "gained": 110,
+            "neither": 8
+          }
+        },
+        "D---- -> -I---": {
+          "change_by_block": {
+            "0000": 26,
+            "0001": 29,
+            "0002": 25,
+            "0003": 31
+          },
+          "paired": {
+            "both": 10,
+            "gained": 111,
+            "neither": 7
+          }
+        },
+        "D---- -> -IUCQ": {
+          "change_by_block": {
+            "0000": -6,
+            "0001": 0,
+            "0002": -4,
+            "0003": 0
+          },
+          "paired": {
+            "lost": 10,
+            "neither": 118
+          }
+        },
+        "D---- -> DI--Q": {
+          "change_by_block": {
+            "0000": 1,
+            "0001": 6,
+            "0002": 0,
+            "0003": 14
+          },
+          "paired": {
+            "both": 9,
+            "gained": 22,
+            "lost": 1,
+            "neither": 96
+          }
+        },
+        "D---- -> DI-CQ": {
+          "change_by_block": {
+            "0000": 2,
+            "0001": 7,
+            "0002": 3,
+            "0003": 16
+          },
+          "paired": {
+            "gained": 38,
+            "lost": 10,
+            "neither": 80
+          }
+        },
+        "D---- -> DIRCQ": {
+          "change_by_block": {
+            "0000": -6,
+            "0001": 0,
+            "0002": -4,
+            "0003": 0
+          },
+          "paired": {
+            "lost": 10,
+            "neither": 118
+          }
+        },
+        "D---- -> DIUCQ": {
+          "change_by_block": {
+            "0000": -6,
+            "0001": 0,
+            "0002": -4,
+            "0003": 0
+          },
+          "paired": {
+            "lost": 10,
+            "neither": 118
+          }
+        },
+        "DIUCQ -> -----": {
+          "change_by_block": {
+            "0000": 32,
+            "0001": 31,
+            "0002": 32,
+            "0003": 31
+          },
+          "paired": {
+            "gained": 126,
+            "neither": 2
+          }
+        },
+        "DIUCQ -> ----Q": {
+          "change_by_block": {
+            "0000": 23,
+            "0001": 23,
+            "0002": 24,
+            "0003": 15
+          },
+          "paired": {
+            "gained": 85,
+            "neither": 43
+          }
+        },
+        "DIUCQ -> ---C-": {
+          "change_by_block": {
+            "0000": 32,
+            "0001": 30,
+            "0002": 24,
+            "0003": 30
+          },
+          "paired": {
+            "gained": 116,
+            "neither": 12
+          }
+        },
+        "DIUCQ -> --1--": {
+          "change_by_block": {
+            "0000": 26,
+            "0001": 30,
+            "0002": 28,
+            "0003": 31
+          },
+          "paired": {
+            "gained": 115,
+            "neither": 13
+          }
+        },
+        "DIUCQ -> --2--": {
+          "change_by_block": {
+            "0000": 29,
+            "0001": 28,
+            "0002": 28,
+            "0003": 29
+          },
+          "paired": {
+            "gained": 114,
+            "neither": 14
+          }
+        },
+        "DIUCQ -> --R--": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 0,
+            "0002": 2,
+            "0003": 0
+          },
+          "paired": {
+            "gained": 2,
+            "neither": 126
+          }
+        },
+        "DIUCQ -> --U--": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 1,
+            "0002": 1,
+            "0003": 0
+          },
+          "paired": {
+            "gained": 2,
+            "neither": 126
+          }
+        },
+        "DIUCQ -> --V--": {
+          "change_by_block": {
+            "0000": 31,
+            "0001": 29,
+            "0002": 29,
+            "0003": 31
+          },
+          "paired": {
+            "gained": 120,
+            "neither": 8
+          }
+        },
+        "DIUCQ -> -I---": {
+          "change_by_block": {
+            "0000": 32,
+            "0001": 29,
+            "0002": 29,
+            "0003": 31
+          },
+          "paired": {
+            "gained": 121,
+            "neither": 7
+          }
+        },
+        "DIUCQ -> -IUCQ": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 0,
+            "0002": 0,
+            "0003": 0
+          },
+          "paired": {
+            "neither": 128
+          }
+        },
+        "DIUCQ -> D----": {
+          "change_by_block": {
+            "0000": 6,
+            "0001": 0,
+            "0002": 4,
+            "0003": 0
+          },
+          "paired": {
+            "gained": 10,
+            "neither": 118
+          }
+        },
+        "DIUCQ -> DI--Q": {
+          "change_by_block": {
+            "0000": 7,
+            "0001": 6,
+            "0002": 4,
+            "0003": 14
+          },
+          "paired": {
+            "gained": 31,
+            "neither": 97
+          }
+        },
+        "DIUCQ -> DI-CQ": {
+          "change_by_block": {
+            "0000": 8,
+            "0001": 7,
+            "0002": 7,
+            "0003": 16
+          },
+          "paired": {
+            "gained": 38,
+            "neither": 90
+          }
+        },
+        "DIUCQ -> DIRCQ": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 0,
+            "0002": 0,
+            "0003": 0
+          },
+          "paired": {
+            "neither": 128
+          }
+        }
+      },
+      "scores": {
+        "-----": {
+          "free": {
+            "assignment_pairs": 62,
+            "by_task": {
+              "current": {
+                "correct": 126,
+                "current_rival": 2
+              }
+            },
+            "eight": 14,
+            "families": 16,
+            "four_fixed_order": 30,
+            "order_pairs": 62,
+            "query_pairs": 62,
+            "target_first_hits": 62,
+            "target_last_hits": 64
+          },
+          "mention": {
+            "contains_gold": 126,
+            "only_gold": 126,
+            "other_fact": 2
+          },
+          "parity": 1.6189550461120916e-05,
+          "rank": {
+            "assignment_pairs": 62,
+            "by_task": {
+              "current": {
+                "correct": 126,
+                "current_rival": 2
+              }
+            },
+            "eight": 14,
+            "families": 16,
+            "four_fixed_order": 30,
+            "order_pairs": 62,
+            "query_pairs": 62,
+            "target_first_hits": 62,
+            "target_last_hits": 64
+          },
+          "two": {
+            "all_eight": 14,
+            "both_correct": 62,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 2,
+            "ties": 0,
+            "wins": 126
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "3f766b1c5ac32132f11fde2d54c949e29ab408a858af97c24d2dc6ccf29a8021"
+          }
+        },
+        "----Q": {
+          "free": {
+            "assignment_pairs": 41,
+            "by_task": {
+              "current": {
+                "correct": 85,
+                "current_rival": 2,
+                "review": 41
+              }
+            },
+            "eight": 8,
+            "families": 16,
+            "four_fixed_order": 19,
+            "order_pairs": 41,
+            "query_pairs": 41,
+            "target_first_hits": 43,
+            "target_last_hits": 42
+          },
+          "mention": {
+            "contains_gold": 85,
+            "no_fact": 41,
+            "only_gold": 85,
+            "other_fact": 2
+          },
+          "parity": 9.801392311103996e-06,
+          "rank": {
+            "assignment_pairs": 62,
+            "by_task": {
+              "current": {
+                "correct": 126,
+                "current_rival": 2
+              }
+            },
+            "eight": 14,
+            "families": 16,
+            "four_fixed_order": 30,
+            "order_pairs": 62,
+            "query_pairs": 62,
+            "target_first_hits": 63,
+            "target_last_hits": 63
+          },
+          "two": {
+            "all_eight": 14,
+            "both_correct": 62,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 20,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 2,
+            "ties": 0,
+            "wins": 126
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "c8bc9a00a2b37c22ec16a269bc5feda583312ea936d543cccee7bae439103748"
+          }
+        },
+        "---C-": {
+          "free": {
+            "assignment_pairs": 57,
+            "by_task": {
+              "current": {
+                "absent": 3,
+                "correct": 116,
+                "current_rival": 1,
+                "review": 8
+              }
+            },
+            "eight": 12,
+            "families": 16,
+            "four_fixed_order": 27,
+            "order_pairs": 56,
+            "query_pairs": 56,
+            "target_first_hits": 56,
+            "target_last_hits": 60
+          },
+          "mention": {
+            "contains_gold": 123,
+            "no_fact": 3,
+            "only_gold": 123,
+            "other_fact": 2
+          },
+          "parity": 1.5229235692970633e-05,
+          "rank": {
+            "assignment_pairs": 63,
+            "by_task": {
+              "current": {
+                "correct": 127,
+                "current_rival": 1
+              }
+            },
+            "eight": 15,
+            "families": 16,
+            "four_fixed_order": 31,
+            "order_pairs": 63,
+            "query_pairs": 63,
+            "target_first_hits": 63,
+            "target_last_hits": 64
+          },
+          "two": {
+            "all_eight": 15,
+            "both_correct": 63,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 1,
+            "ties": 0,
+            "wins": 127
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "9511723a8653f3b300f34c676fc2d60228c8256f690a07cd5279b19396bb5c98"
+          }
+        },
+        "--1--": {
+          "free": {
+            "assignment_pairs": 51,
+            "by_task": {
+              "current": {
+                "correct": 115,
+                "current_rival": 13
+              }
+            },
+            "eight": 9,
+            "families": 16,
+            "four_fixed_order": 19,
+            "order_pairs": 57,
+            "query_pairs": 51,
+            "target_first_hits": 57,
+            "target_last_hits": 58
+          },
+          "mention": {
+            "contains_gold": 115,
+            "only_gold": 115,
+            "other_fact": 13
+          },
+          "parity": 2.561519919197508e-05,
+          "rank": {
+            "assignment_pairs": 51,
+            "by_task": {
+              "current": {
+                "correct": 115,
+                "current_rival": 13
+              }
+            },
+            "eight": 9,
+            "families": 16,
+            "four_fixed_order": 19,
+            "order_pairs": 57,
+            "query_pairs": 51,
+            "target_first_hits": 57,
+            "target_last_hits": 58
+          },
+          "two": {
+            "all_eight": 9,
+            "both_correct": 51,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 13,
+            "ties": 0,
+            "wins": 115
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "05c0c1f9a49c1a8a3ff61d129b53d328d12eb67ad2a06af67ed28be3c8cfbdfc"
+          }
+        },
+        "--2--": {
+          "free": {
+            "assignment_pairs": 51,
+            "by_task": {
+              "current": {
+                "correct": 114,
+                "current_rival": 14
+              }
+            },
+            "eight": 7,
+            "families": 16,
+            "four_fixed_order": 19,
+            "order_pairs": 54,
+            "query_pairs": 50,
+            "target_first_hits": 55,
+            "target_last_hits": 59
+          },
+          "mention": {
+            "contains_gold": 114,
+            "only_gold": 114,
+            "other_fact": 14
+          },
+          "parity": 2.481118471653332e-05,
+          "rank": {
+            "assignment_pairs": 51,
+            "by_task": {
+              "current": {
+                "correct": 114,
+                "current_rival": 14
+              }
+            },
+            "eight": 7,
+            "families": 16,
+            "four_fixed_order": 19,
+            "order_pairs": 54,
+            "query_pairs": 50,
+            "target_first_hits": 55,
+            "target_last_hits": 59
+          },
+          "two": {
+            "all_eight": 7,
+            "both_correct": 50,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 14,
+            "ties": 0,
+            "wins": 114
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "595c0a4a2d9084ed66550374489be0462f19c9e88238a96a8646fa007d55cf55"
+          }
+        },
+        "--R--": {
+          "free": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "correct": 2,
+                "current_rival": 1,
+                "old_rival": 36,
+                "wrong_time": 89
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 1,
+            "query_pairs": 0,
+            "target_first_hits": 1,
+            "target_last_hits": 1
+          },
+          "mention": {
+            "contains_gold": 2,
+            "only_gold": 2,
+            "other_fact": 126
+          },
+          "parity": 8.677028894510386e-06,
+          "rank": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "correct": 2,
+                "current_rival": 1,
+                "old_rival": 36,
+                "wrong_time": 89
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 1,
+            "query_pairs": 0,
+            "target_first_hits": 1,
+            "target_last_hits": 1
+          },
+          "two": {
+            "all_eight": 0,
+            "both_correct": 7,
+            "both_reversed": 7,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 50,
+            "ties": 0,
+            "wins": 64
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "040284a44865bfd25871fd683c00ef76e6b19f25f607efc32f9d77757e3ae25a"
+          }
+        },
+        "--U--": {
+          "free": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "absent": 3,
+                "correct": 2,
+                "current_rival": 1,
+                "old_rival": 35,
+                "wrong_time": 87
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 2
+          },
+          "mention": {
+            "contains_gold": 2,
+            "no_fact": 3,
+            "only_gold": 2,
+            "other_fact": 123
+          },
+          "parity": 2.0627128341388357e-05,
+          "rank": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "correct": 2,
+                "current_rival": 1,
+                "old_rival": 38,
+                "wrong_time": 87
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 2
+          },
+          "two": {
+            "all_eight": 0,
+            "both_correct": 8,
+            "both_reversed": 7,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 49,
+            "ties": 0,
+            "wins": 65
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "c7648078e6aa9245d6ea1091e764a832e4cdf5bc13b7285539a5e24508e76525"
+          }
+        },
+        "--V--": {
+          "free": {
+            "assignment_pairs": 56,
+            "by_task": {
+              "current": {
+                "absent": 1,
+                "correct": 120,
+                "current_rival": 5,
+                "wrong_time": 2
+              }
+            },
+            "eight": 9,
+            "families": 16,
+            "four_fixed_order": 24,
+            "order_pairs": 57,
+            "query_pairs": 56,
+            "target_first_hits": 58,
+            "target_last_hits": 62
+          },
+          "mention": {
+            "contains_gold": 120,
+            "no_fact": 1,
+            "only_gold": 120,
+            "other_fact": 7
+          },
+          "parity": 5.795931301122437e-06,
+          "rank": {
+            "assignment_pairs": 56,
+            "by_task": {
+              "current": {
+                "correct": 120,
+                "current_rival": 5,
+                "wrong_time": 3
+              }
+            },
+            "eight": 9,
+            "families": 16,
+            "four_fixed_order": 24,
+            "order_pairs": 57,
+            "query_pairs": 56,
+            "target_first_hits": 58,
+            "target_last_hits": 62
+          },
+          "two": {
+            "all_eight": 12,
+            "both_correct": 59,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 5,
+            "ties": 0,
+            "wins": 123
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "17dc976136d1efb0831d54335d995dd17177e89841cadd8e27c85152624a9221"
+          }
+        },
+        "-I---": {
+          "free": {
+            "assignment_pairs": 57,
+            "by_task": {
+              "current": {
+                "absent": 1,
+                "correct": 121,
+                "current_rival": 5,
+                "wrong_time": 1
+              }
+            },
+            "eight": 11,
+            "families": 16,
+            "four_fixed_order": 25,
+            "order_pairs": 59,
+            "query_pairs": 57,
+            "target_first_hits": 60,
+            "target_last_hits": 61
+          },
+          "mention": {
+            "contains_gold": 121,
+            "no_fact": 1,
+            "only_gold": 121,
+            "other_fact": 6
+          },
+          "parity": 3.341892596253615e-05,
+          "rank": {
+            "assignment_pairs": 59,
+            "by_task": {
+              "current": {
+                "correct": 123,
+                "current_rival": 4,
+                "wrong_time": 1
+              }
+            },
+            "eight": 12,
+            "families": 16,
+            "four_fixed_order": 27,
+            "order_pairs": 60,
+            "query_pairs": 59,
+            "target_first_hits": 60,
+            "target_last_hits": 63
+          },
+          "two": {
+            "all_eight": 13,
+            "both_correct": 60,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 4,
+            "ties": 0,
+            "wins": 124
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "d07d802872ca062834684bb0569147b6eeea0999370002e73eae797e4d9aa100"
+          }
+        },
+        "-IUCQ": {
+          "free": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "absent": 2,
+                "old_rival": 16,
+                "review": 30,
+                "wrong_field": 24,
+                "wrong_owner": 4,
+                "wrong_time": 52
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 0
+          },
+          "mention": {
+            "contains_gold": 3,
+            "gold_among_others": 1,
+            "no_fact": 2,
+            "only_gold": 2,
+            "other_fact": 123
+          },
+          "parity": 1.571732652649871e-05,
+          "rank": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "correct": 1,
+                "current_rival": 1,
+                "old_rival": 20,
+                "wrong_field": 36,
+                "wrong_time": 70
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 1
+          },
+          "two": {
+            "all_eight": 0,
+            "both_correct": 8,
+            "both_reversed": 7,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 49,
+            "ties": 0,
+            "wins": 65
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "63426d699c6a1642ce6901c5ecc270cf32f567a54e79d748d33286ed1d0a0ca8"
+          }
+        },
+        "D----": {
+          "free": {
+            "assignment_pairs": 5,
+            "by_task": {
+              "current": {
+                "correct": 10,
+                "multiple": 26,
+                "review": 70,
+                "wrong_field": 19,
+                "wrong_owner": 3
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 1,
+            "order_pairs": 4,
+            "query_pairs": 2,
+            "target_first_hits": 6,
+            "target_last_hits": 4
+          },
+          "mention": {
+            "contains_gold": 74,
+            "gold_among_others": 11,
+            "no_fact": 23,
+            "only_gold": 63,
+            "other_fact": 31
+          },
+          "parity": 3.5429330459635366e-05,
+          "rank": {
+            "assignment_pairs": 59,
+            "by_task": {
+              "current": {
+                "correct": 123,
+                "current_rival": 5
+              }
+            },
+            "eight": 11,
+            "families": 16,
+            "four_fixed_order": 27,
+            "order_pairs": 59,
+            "query_pairs": 59,
+            "target_first_hits": 62,
+            "target_last_hits": 61
+          },
+          "two": {
+            "all_eight": 11,
+            "both_correct": 59,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 8,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 5,
+            "ties": 0,
+            "wins": 123
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "6b274c2f72002e66426e5c11be8cfeb48fc03a89a4bcfc366270834167aae681"
+          }
+        },
+        "DI--Q": {
+          "free": {
+            "assignment_pairs": 13,
+            "by_task": {
+              "current": {
+                "correct": 31,
+                "current_rival": 2,
+                "multiple": 2,
+                "review": 91,
+                "wrong_owner": 2
+              }
+            },
+            "eight": 1,
+            "families": 16,
+            "four_fixed_order": 3,
+            "order_pairs": 14,
+            "query_pairs": 11,
+            "target_first_hits": 15,
+            "target_last_hits": 16
+          },
+          "mention": {
+            "contains_gold": 75,
+            "no_fact": 17,
+            "only_gold": 75,
+            "other_fact": 36
+          },
+          "parity": 5.6992037329450795e-05,
+          "rank": {
+            "assignment_pairs": 56,
+            "by_task": {
+              "current": {
+                "correct": 119,
+                "current_rival": 9
+              }
+            },
+            "eight": 10,
+            "families": 16,
+            "four_fixed_order": 24,
+            "order_pairs": 56,
+            "query_pairs": 55,
+            "target_first_hits": 60,
+            "target_last_hits": 59
+          },
+          "two": {
+            "all_eight": 10,
+            "both_correct": 55,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 25,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 9,
+            "ties": 0,
+            "wins": 119
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "bb5ca7e58b67081b1c4a4562e49539173f28336f9145d4480bd6882a292055ff"
+          }
+        },
+        "DI-CQ": {
+          "free": {
+            "assignment_pairs": 18,
+            "by_task": {
+              "current": {
+                "correct": 38,
+                "current_rival": 2,
+                "multiple": 2,
+                "review": 76,
+                "wrong_field": 3,
+                "wrong_owner": 7
+              }
+            },
+            "eight": 3,
+            "families": 16,
+            "four_fixed_order": 8,
+            "order_pairs": 18,
+            "query_pairs": 18,
+            "target_first_hits": 18,
+            "target_last_hits": 20
+          },
+          "mention": {
+            "contains_gold": 69,
+            "gold_among_others": 1,
+            "no_fact": 28,
+            "only_gold": 68,
+            "other_fact": 31
+          },
+          "parity": 2.4275069975487895e-05,
+          "rank": {
+            "assignment_pairs": 56,
+            "by_task": {
+              "current": {
+                "correct": 119,
+                "current_rival": 7,
+                "wrong_field": 2
+              }
+            },
+            "eight": 11,
+            "families": 16,
+            "four_fixed_order": 24,
+            "order_pairs": 57,
+            "query_pairs": 55,
+            "target_first_hits": 59,
+            "target_last_hits": 60
+          },
+          "two": {
+            "all_eight": 12,
+            "both_correct": 57,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 27,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 7,
+            "ties": 0,
+            "wins": 121
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "1ff983bbc781cbb82e43a466fcaa0b5c706c9520ad9e256b3ffdba3925d68937"
+          }
+        },
+        "DIRCQ": {
+          "free": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "multiple": 14,
+                "review": 73,
+                "wrong_field": 25,
+                "wrong_owner": 12,
+                "wrong_time": 4
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 0
+          },
+          "mention": {
+            "contains_gold": 18,
+            "gold_among_others": 8,
+            "no_fact": 36,
+            "only_gold": 10,
+            "other_fact": 74
+          },
+          "parity": 4.983701159666509e-05,
+          "rank": {
+            "assignment_pairs": 1,
+            "by_task": {
+              "current": {
+                "correct": 8,
+                "current_rival": 5,
+                "old_rival": 18,
+                "wrong_field": 45,
+                "wrong_time": 52
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 1,
+            "query_pairs": 0,
+            "target_first_hits": 2,
+            "target_last_hits": 6
+          },
+          "two": {
+            "all_eight": 0,
+            "both_correct": 5,
+            "both_reversed": 5,
+            "families": 16,
+            "identical_free_text": 30,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 54,
+            "ties": 0,
+            "wins": 64
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "7753c03b050d020b3b1e4346e823509ca715635f5a8e6b8553c2ddab08b2ee57"
+          }
+        },
+        "DIUCQ": {
+          "free": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "multiple": 14,
+                "review": 78,
+                "wrong_field": 25,
+                "wrong_owner": 4,
+                "wrong_time": 7
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 0
+          },
+          "mention": {
+            "contains_gold": 17,
+            "gold_among_others": 6,
+            "no_fact": 21,
+            "only_gold": 11,
+            "other_fact": 90
+          },
+          "parity": 2.3160751512207867e-05,
+          "rank": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "old_rival": 16,
+                "wrong_field": 58,
+                "wrong_time": 54
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 0
+          },
+          "two": {
+            "all_eight": 0,
+            "both_correct": 5,
+            "both_reversed": 5,
+            "families": 16,
+            "identical_free_text": 26,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 54,
+            "ties": 0,
+            "wins": 64
+          },
+          "verification": {
+            "max_error": 6.730960732781455e-05,
+            "native_differences": 0,
+            "rows": 128,
+            "sha256": "2df51dcba8e8f192ed6575838f8ebe90e2d0d9639264521c53deb2d054efd1d0"
+          }
+        }
+      }
+    },
+    "rec_switch_2": {
+      "contrasts": {
+        "----- -> ----Q": {
+          "change_by_block": {
+            "0000": -8,
+            "0001": -14,
+            "0002": -7,
+            "0003": -16
+          },
+          "paired": {
+            "both": 77,
+            "lost": 45,
+            "neither": 6
+          }
+        },
+        "----- -> ---C-": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 2,
+            "0002": -9,
+            "0003": -2
+          },
+          "paired": {
+            "both": 111,
+            "gained": 2,
+            "lost": 11,
+            "neither": 4
+          }
+        },
+        "----- -> --1--": {
+          "change_by_block": {
+            "0000": -1,
+            "0001": 0,
+            "0002": -2,
+            "0003": -1
+          },
+          "paired": {
+            "both": 117,
+            "gained": 1,
+            "lost": 5,
+            "neither": 5
+          }
+        },
+        "----- -> --2--": {
+          "change_by_block": {
+            "0000": -1,
+            "0001": -1,
+            "0002": -1,
+            "0003": 0
+          },
+          "paired": {
+            "both": 119,
+            "lost": 3,
+            "neither": 6
+          }
+        },
+        "----- -> --R--": {
+          "change_by_block": {
+            "0000": -31,
+            "0001": -30,
+            "0002": -29,
+            "0003": -30
+          },
+          "paired": {
+            "both": 2,
+            "lost": 120,
+            "neither": 6
+          }
+        },
+        "----- -> --U--": {
+          "change_by_block": {
+            "0000": -31,
+            "0001": -29,
+            "0002": -31,
+            "0003": -30
+          },
+          "paired": {
+            "both": 1,
+            "lost": 121,
+            "neither": 6
+          }
+        },
+        "----- -> --V--": {
+          "change_by_block": {
+            "0000": -1,
+            "0001": 0,
+            "0002": -2,
+            "0003": 0
+          },
+          "paired": {
+            "both": 119,
+            "lost": 3,
+            "neither": 6
+          }
+        },
+        "----- -> -I---": {
+          "change_by_block": {
+            "0000": 1,
+            "0001": -2,
+            "0002": -1,
+            "0003": 1
+          },
+          "paired": {
+            "both": 118,
+            "gained": 3,
+            "lost": 4,
+            "neither": 3
+          }
+        },
+        "----- -> -IUCQ": {
+          "change_by_block": {
+            "0000": -31,
+            "0001": -30,
+            "0002": -31,
+            "0003": -30
+          },
+          "paired": {
+            "lost": 122,
+            "neither": 6
+          }
+        },
+        "----- -> D----": {
+          "change_by_block": {
+            "0000": -16,
+            "0001": -18,
+            "0002": -23,
+            "0003": -15
+          },
+          "paired": {
+            "both": 49,
+            "gained": 1,
+            "lost": 73,
+            "neither": 5
+          }
+        },
+        "----- -> DI--Q": {
+          "change_by_block": {
+            "0000": -13,
+            "0001": -13,
+            "0002": -27,
+            "0003": -14
+          },
+          "paired": {
+            "both": 55,
+            "lost": 67,
+            "neither": 6
+          }
+        },
+        "----- -> DI-CQ": {
+          "change_by_block": {
+            "0000": -15,
+            "0001": -15,
+            "0002": -17,
+            "0003": -15
+          },
+          "paired": {
+            "both": 59,
+            "gained": 1,
+            "lost": 63,
+            "neither": 5
+          }
+        },
+        "----- -> DIRCQ": {
+          "change_by_block": {
+            "0000": -31,
+            "0001": -30,
+            "0002": -31,
+            "0003": -30
+          },
+          "paired": {
+            "lost": 122,
+            "neither": 6
+          }
+        },
+        "----- -> DIUCQ": {
+          "change_by_block": {
+            "0000": -31,
+            "0001": -30,
+            "0002": -31,
+            "0003": -30
+          },
+          "paired": {
+            "lost": 122,
+            "neither": 6
+          }
+        },
+        "-IUCQ -> -----": {
+          "change_by_block": {
+            "0000": 31,
+            "0001": 30,
+            "0002": 31,
+            "0003": 30
+          },
+          "paired": {
+            "gained": 122,
+            "neither": 6
+          }
+        },
+        "-IUCQ -> ----Q": {
+          "change_by_block": {
+            "0000": 23,
+            "0001": 16,
+            "0002": 24,
+            "0003": 14
+          },
+          "paired": {
+            "gained": 77,
+            "neither": 51
+          }
+        },
+        "-IUCQ -> ---C-": {
+          "change_by_block": {
+            "0000": 31,
+            "0001": 32,
+            "0002": 22,
+            "0003": 28
+          },
+          "paired": {
+            "gained": 113,
+            "neither": 15
+          }
+        },
+        "-IUCQ -> --1--": {
+          "change_by_block": {
+            "0000": 30,
+            "0001": 30,
+            "0002": 29,
+            "0003": 29
+          },
+          "paired": {
+            "gained": 118,
+            "neither": 10
+          }
+        },
+        "-IUCQ -> --2--": {
+          "change_by_block": {
+            "0000": 30,
+            "0001": 29,
+            "0002": 30,
+            "0003": 30
+          },
+          "paired": {
+            "gained": 119,
+            "neither": 9
+          }
+        },
+        "-IUCQ -> --R--": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 0,
+            "0002": 2,
+            "0003": 0
+          },
+          "paired": {
+            "gained": 2,
+            "neither": 126
+          }
+        },
+        "-IUCQ -> --U--": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 1,
+            "0002": 0,
+            "0003": 0
+          },
+          "paired": {
+            "gained": 1,
+            "neither": 127
+          }
+        },
+        "-IUCQ -> --V--": {
+          "change_by_block": {
+            "0000": 30,
+            "0001": 30,
+            "0002": 29,
+            "0003": 30
+          },
+          "paired": {
+            "gained": 119,
+            "neither": 9
+          }
+        },
+        "-IUCQ -> -I---": {
+          "change_by_block": {
+            "0000": 32,
+            "0001": 28,
+            "0002": 30,
+            "0003": 31
+          },
+          "paired": {
+            "gained": 121,
+            "neither": 7
+          }
+        },
+        "-IUCQ -> D----": {
+          "change_by_block": {
+            "0000": 15,
+            "0001": 12,
+            "0002": 8,
+            "0003": 15
+          },
+          "paired": {
+            "gained": 50,
+            "neither": 78
+          }
+        },
+        "-IUCQ -> DI--Q": {
+          "change_by_block": {
+            "0000": 18,
+            "0001": 17,
+            "0002": 4,
+            "0003": 16
+          },
+          "paired": {
+            "gained": 55,
+            "neither": 73
+          }
+        },
+        "-IUCQ -> DI-CQ": {
+          "change_by_block": {
+            "0000": 16,
+            "0001": 15,
+            "0002": 14,
+            "0003": 15
+          },
+          "paired": {
+            "gained": 60,
+            "neither": 68
+          }
+        },
+        "-IUCQ -> DIRCQ": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 0,
+            "0002": 0,
+            "0003": 0
+          },
+          "paired": {
+            "neither": 128
+          }
+        },
+        "-IUCQ -> DIUCQ": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 0,
+            "0002": 0,
+            "0003": 0
+          },
+          "paired": {
+            "neither": 128
+          }
+        },
+        "D---- -> -----": {
+          "change_by_block": {
+            "0000": 16,
+            "0001": 18,
+            "0002": 23,
+            "0003": 15
+          },
+          "paired": {
+            "both": 49,
+            "gained": 73,
+            "lost": 1,
+            "neither": 5
+          }
+        },
+        "D---- -> ----Q": {
+          "change_by_block": {
+            "0000": 8,
+            "0001": 4,
+            "0002": 16,
+            "0003": -1
+          },
+          "paired": {
+            "both": 15,
+            "gained": 62,
+            "lost": 35,
+            "neither": 16
+          }
+        },
+        "D---- -> ---C-": {
+          "change_by_block": {
+            "0000": 16,
+            "0001": 20,
+            "0002": 14,
+            "0003": 13
+          },
+          "paired": {
+            "both": 49,
+            "gained": 64,
+            "lost": 1,
+            "neither": 14
+          }
+        },
+        "D---- -> --1--": {
+          "change_by_block": {
+            "0000": 15,
+            "0001": 18,
+            "0002": 21,
+            "0003": 14
+          },
+          "paired": {
+            "both": 48,
+            "gained": 70,
+            "lost": 2,
+            "neither": 8
+          }
+        },
+        "D---- -> --2--": {
+          "change_by_block": {
+            "0000": 15,
+            "0001": 17,
+            "0002": 22,
+            "0003": 15
+          },
+          "paired": {
+            "both": 47,
+            "gained": 72,
+            "lost": 3,
+            "neither": 6
+          }
+        },
+        "D---- -> --R--": {
+          "change_by_block": {
+            "0000": -15,
+            "0001": -12,
+            "0002": -6,
+            "0003": -15
+          },
+          "paired": {
+            "gained": 2,
+            "lost": 50,
+            "neither": 76
+          }
+        },
+        "D---- -> --U--": {
+          "change_by_block": {
+            "0000": -15,
+            "0001": -11,
+            "0002": -8,
+            "0003": -15
+          },
+          "paired": {
+            "both": 1,
+            "lost": 49,
+            "neither": 78
+          }
+        },
+        "D---- -> --V--": {
+          "change_by_block": {
+            "0000": 15,
+            "0001": 18,
+            "0002": 21,
+            "0003": 15
+          },
+          "paired": {
+            "both": 48,
+            "gained": 71,
+            "lost": 2,
+            "neither": 7
+          }
+        },
+        "D---- -> -I---": {
+          "change_by_block": {
+            "0000": 17,
+            "0001": 16,
+            "0002": 22,
+            "0003": 16
+          },
+          "paired": {
+            "both": 49,
+            "gained": 72,
+            "lost": 1,
+            "neither": 6
+          }
+        },
+        "D---- -> -IUCQ": {
+          "change_by_block": {
+            "0000": -15,
+            "0001": -12,
+            "0002": -8,
+            "0003": -15
+          },
+          "paired": {
+            "lost": 50,
+            "neither": 78
+          }
+        },
+        "D---- -> DI--Q": {
+          "change_by_block": {
+            "0000": 3,
+            "0001": 5,
+            "0002": -4,
+            "0003": 1
+          },
+          "paired": {
+            "both": 34,
+            "gained": 21,
+            "lost": 16,
+            "neither": 57
+          }
+        },
+        "D---- -> DI-CQ": {
+          "change_by_block": {
+            "0000": 1,
+            "0001": 3,
+            "0002": 6,
+            "0003": 0
+          },
+          "paired": {
+            "both": 46,
+            "gained": 14,
+            "lost": 4,
+            "neither": 64
+          }
+        },
+        "D---- -> DIRCQ": {
+          "change_by_block": {
+            "0000": -15,
+            "0001": -12,
+            "0002": -8,
+            "0003": -15
+          },
+          "paired": {
+            "lost": 50,
+            "neither": 78
+          }
+        },
+        "D---- -> DIUCQ": {
+          "change_by_block": {
+            "0000": -15,
+            "0001": -12,
+            "0002": -8,
+            "0003": -15
+          },
+          "paired": {
+            "lost": 50,
+            "neither": 78
+          }
+        },
+        "DIUCQ -> -----": {
+          "change_by_block": {
+            "0000": 31,
+            "0001": 30,
+            "0002": 31,
+            "0003": 30
+          },
+          "paired": {
+            "gained": 122,
+            "neither": 6
+          }
+        },
+        "DIUCQ -> ----Q": {
+          "change_by_block": {
+            "0000": 23,
+            "0001": 16,
+            "0002": 24,
+            "0003": 14
+          },
+          "paired": {
+            "gained": 77,
+            "neither": 51
+          }
+        },
+        "DIUCQ -> ---C-": {
+          "change_by_block": {
+            "0000": 31,
+            "0001": 32,
+            "0002": 22,
+            "0003": 28
+          },
+          "paired": {
+            "gained": 113,
+            "neither": 15
+          }
+        },
+        "DIUCQ -> --1--": {
+          "change_by_block": {
+            "0000": 30,
+            "0001": 30,
+            "0002": 29,
+            "0003": 29
+          },
+          "paired": {
+            "gained": 118,
+            "neither": 10
+          }
+        },
+        "DIUCQ -> --2--": {
+          "change_by_block": {
+            "0000": 30,
+            "0001": 29,
+            "0002": 30,
+            "0003": 30
+          },
+          "paired": {
+            "gained": 119,
+            "neither": 9
+          }
+        },
+        "DIUCQ -> --R--": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 0,
+            "0002": 2,
+            "0003": 0
+          },
+          "paired": {
+            "gained": 2,
+            "neither": 126
+          }
+        },
+        "DIUCQ -> --U--": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 1,
+            "0002": 0,
+            "0003": 0
+          },
+          "paired": {
+            "gained": 1,
+            "neither": 127
+          }
+        },
+        "DIUCQ -> --V--": {
+          "change_by_block": {
+            "0000": 30,
+            "0001": 30,
+            "0002": 29,
+            "0003": 30
+          },
+          "paired": {
+            "gained": 119,
+            "neither": 9
+          }
+        },
+        "DIUCQ -> -I---": {
+          "change_by_block": {
+            "0000": 32,
+            "0001": 28,
+            "0002": 30,
+            "0003": 31
+          },
+          "paired": {
+            "gained": 121,
+            "neither": 7
+          }
+        },
+        "DIUCQ -> -IUCQ": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 0,
+            "0002": 0,
+            "0003": 0
+          },
+          "paired": {
+            "neither": 128
+          }
+        },
+        "DIUCQ -> D----": {
+          "change_by_block": {
+            "0000": 15,
+            "0001": 12,
+            "0002": 8,
+            "0003": 15
+          },
+          "paired": {
+            "gained": 50,
+            "neither": 78
+          }
+        },
+        "DIUCQ -> DI--Q": {
+          "change_by_block": {
+            "0000": 18,
+            "0001": 17,
+            "0002": 4,
+            "0003": 16
+          },
+          "paired": {
+            "gained": 55,
+            "neither": 73
+          }
+        },
+        "DIUCQ -> DI-CQ": {
+          "change_by_block": {
+            "0000": 16,
+            "0001": 15,
+            "0002": 14,
+            "0003": 15
+          },
+          "paired": {
+            "gained": 60,
+            "neither": 68
+          }
+        },
+        "DIUCQ -> DIRCQ": {
+          "change_by_block": {
+            "0000": 0,
+            "0001": 0,
+            "0002": 0,
+            "0003": 0
+          },
+          "paired": {
+            "neither": 128
+          }
+        }
+      },
+      "scores": {
+        "-----": {
+          "free": {
+            "assignment_pairs": 58,
+            "by_task": {
+              "current": {
+                "correct": 122,
+                "current_rival": 6
+              }
+            },
+            "eight": 11,
+            "families": 16,
+            "four_fixed_order": 26,
+            "order_pairs": 59,
+            "query_pairs": 58,
+            "target_first_hits": 61,
+            "target_last_hits": 61
+          },
+          "mention": {
+            "contains_gold": 122,
+            "only_gold": 122,
+            "other_fact": 6
+          },
+          "parity": 5.758488116569538e-06,
+          "rank": {
+            "assignment_pairs": 58,
+            "by_task": {
+              "current": {
+                "correct": 122,
+                "current_rival": 6
+              }
+            },
+            "eight": 11,
+            "families": 16,
+            "four_fixed_order": 26,
+            "order_pairs": 59,
+            "query_pairs": 58,
+            "target_first_hits": 61,
+            "target_last_hits": 61
+          },
+          "two": {
+            "all_eight": 11,
+            "both_correct": 58,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 6,
+            "ties": 0,
+            "wins": 122
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "503e14a5032441ce8b95e3e3ed4df32dfef6953b15b616046edc11815f1d50e0"
+          }
+        },
+        "----Q": {
+          "free": {
+            "assignment_pairs": 37,
+            "by_task": {
+              "current": {
+                "correct": 77,
+                "current_rival": 3,
+                "review": 48
+              }
+            },
+            "eight": 8,
+            "families": 16,
+            "four_fixed_order": 17,
+            "order_pairs": 38,
+            "query_pairs": 37,
+            "target_first_hits": 39,
+            "target_last_hits": 38
+          },
+          "mention": {
+            "contains_gold": 77,
+            "no_fact": 48,
+            "only_gold": 77,
+            "other_fact": 3
+          },
+          "parity": 8.170291266651475e-06,
+          "rank": {
+            "assignment_pairs": 57,
+            "by_task": {
+              "current": {
+                "correct": 121,
+                "current_rival": 7
+              }
+            },
+            "eight": 11,
+            "families": 16,
+            "four_fixed_order": 25,
+            "order_pairs": 59,
+            "query_pairs": 57,
+            "target_first_hits": 61,
+            "target_last_hits": 60
+          },
+          "two": {
+            "all_eight": 11,
+            "both_correct": 57,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 21,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 7,
+            "ties": 0,
+            "wins": 121
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "732cef1627f0b8b798321b0a6757c749a6555ac2e777117cec6032a519335886"
+          }
+        },
+        "---C-": {
+          "free": {
+            "assignment_pairs": 53,
+            "by_task": {
+              "current": {
+                "absent": 1,
+                "correct": 113,
+                "current_rival": 3,
+                "review": 8,
+                "wrong_field": 3
+              }
+            },
+            "eight": 12,
+            "families": 16,
+            "four_fixed_order": 25,
+            "order_pairs": 56,
+            "query_pairs": 53,
+            "target_first_hits": 57,
+            "target_last_hits": 56
+          },
+          "mention": {
+            "contains_gold": 121,
+            "no_fact": 1,
+            "only_gold": 121,
+            "other_fact": 6
+          },
+          "parity": 1.6216333557750318e-05,
+          "rank": {
+            "assignment_pairs": 57,
+            "by_task": {
+              "current": {
+                "correct": 121,
+                "current_rival": 4,
+                "wrong_field": 3
+              }
+            },
+            "eight": 12,
+            "families": 16,
+            "four_fixed_order": 26,
+            "order_pairs": 59,
+            "query_pairs": 57,
+            "target_first_hits": 60,
+            "target_last_hits": 61
+          },
+          "two": {
+            "all_eight": 13,
+            "both_correct": 59,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 5,
+            "ties": 0,
+            "wins": 123
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "2086a15433b5a8d4d67a2428aff5b9766fef098f7938324cf56fc33606754c3f"
+          }
+        },
+        "--1--": {
+          "free": {
+            "assignment_pairs": 55,
+            "by_task": {
+              "current": {
+                "correct": 118,
+                "current_rival": 10
+              }
+            },
+            "eight": 10,
+            "families": 16,
+            "four_fixed_order": 23,
+            "order_pairs": 57,
+            "query_pairs": 54,
+            "target_first_hits": 58,
+            "target_last_hits": 60
+          },
+          "mention": {
+            "contains_gold": 118,
+            "only_gold": 118,
+            "other_fact": 10
+          },
+          "parity": 1.202218346918471e-05,
+          "rank": {
+            "assignment_pairs": 55,
+            "by_task": {
+              "current": {
+                "correct": 118,
+                "current_rival": 10
+              }
+            },
+            "eight": 10,
+            "families": 16,
+            "four_fixed_order": 23,
+            "order_pairs": 57,
+            "query_pairs": 54,
+            "target_first_hits": 58,
+            "target_last_hits": 60
+          },
+          "two": {
+            "all_eight": 10,
+            "both_correct": 54,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 10,
+            "ties": 0,
+            "wins": 118
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "b9d0745bb0bab9355ef3d110af51aca364967ee81f2eb59f8fbbf21d41b3782e"
+          }
+        },
+        "--2--": {
+          "free": {
+            "assignment_pairs": 55,
+            "by_task": {
+              "current": {
+                "correct": 119,
+                "current_rival": 9
+              }
+            },
+            "eight": 11,
+            "families": 16,
+            "four_fixed_order": 23,
+            "order_pairs": 57,
+            "query_pairs": 55,
+            "target_first_hits": 58,
+            "target_last_hits": 61
+          },
+          "mention": {
+            "contains_gold": 119,
+            "only_gold": 119,
+            "other_fact": 9
+          },
+          "parity": 8.554661780735273e-06,
+          "rank": {
+            "assignment_pairs": 55,
+            "by_task": {
+              "current": {
+                "correct": 119,
+                "current_rival": 9
+              }
+            },
+            "eight": 11,
+            "families": 16,
+            "four_fixed_order": 23,
+            "order_pairs": 57,
+            "query_pairs": 55,
+            "target_first_hits": 58,
+            "target_last_hits": 61
+          },
+          "two": {
+            "all_eight": 11,
+            "both_correct": 55,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 9,
+            "ties": 0,
+            "wins": 119
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "ae6bda16b93c5d2d42b4bf67508361d807cbbfc3353f740e7bdbc00f581b9bee"
+          }
+        },
+        "--R--": {
+          "free": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "absent": 6,
+                "correct": 2,
+                "current_rival": 1,
+                "old_rival": 43,
+                "wrong_time": 76
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 2
+          },
+          "mention": {
+            "contains_gold": 2,
+            "no_fact": 6,
+            "only_gold": 2,
+            "other_fact": 120
+          },
+          "parity": 2.7627476066660606e-05,
+          "rank": {
+            "assignment_pairs": 1,
+            "by_task": {
+              "current": {
+                "correct": 5,
+                "current_rival": 2,
+                "old_rival": 45,
+                "wrong_time": 76
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 1,
+            "query_pairs": 0,
+            "target_first_hits": 1,
+            "target_last_hits": 4
+          },
+          "two": {
+            "all_eight": 0,
+            "both_correct": 8,
+            "both_reversed": 5,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 51,
+            "ties": 0,
+            "wins": 67
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "44cbf652e0dfe0cad03ddc74307fd455da3ae9f0cfc651ded3ef0785f50ec19b"
+          }
+        },
+        "--U--": {
+          "free": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "absent": 15,
+                "correct": 1,
+                "old_rival": 39,
+                "wrong_time": 73
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 1
+          },
+          "mention": {
+            "contains_gold": 1,
+            "no_fact": 15,
+            "only_gold": 1,
+            "other_fact": 112
+          },
+          "parity": 3.3497079788169515e-05,
+          "rank": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "correct": 4,
+                "current_rival": 3,
+                "old_rival": 43,
+                "wrong_time": 78
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 1,
+            "query_pairs": 0,
+            "target_first_hits": 1,
+            "target_last_hits": 3
+          },
+          "two": {
+            "all_eight": 0,
+            "both_correct": 7,
+            "both_reversed": 5,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 52,
+            "ties": 0,
+            "wins": 66
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "11d18f96de687660b28cbb44d755453f99d1bd1d8d31409a617d6b44578fa866"
+          }
+        },
+        "--V--": {
+          "free": {
+            "assignment_pairs": 56,
+            "by_task": {
+              "current": {
+                "correct": 119,
+                "current_rival": 9
+              }
+            },
+            "eight": 11,
+            "families": 16,
+            "four_fixed_order": 24,
+            "order_pairs": 58,
+            "query_pairs": 55,
+            "target_first_hits": 59,
+            "target_last_hits": 60
+          },
+          "mention": {
+            "contains_gold": 119,
+            "only_gold": 119,
+            "other_fact": 9
+          },
+          "parity": 7.638312455426899e-06,
+          "rank": {
+            "assignment_pairs": 56,
+            "by_task": {
+              "current": {
+                "correct": 119,
+                "current_rival": 9
+              }
+            },
+            "eight": 11,
+            "families": 16,
+            "four_fixed_order": 24,
+            "order_pairs": 58,
+            "query_pairs": 55,
+            "target_first_hits": 59,
+            "target_last_hits": 60
+          },
+          "two": {
+            "all_eight": 11,
+            "both_correct": 55,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 9,
+            "ties": 0,
+            "wins": 119
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "63144a74ad1dfa409a5daa6dd1b5a6172255d14cecdc061b5f20972146b8113e"
+          }
+        },
+        "-I---": {
+          "free": {
+            "assignment_pairs": 57,
+            "by_task": {
+              "current": {
+                "correct": 121,
+                "current_rival": 7
+              }
+            },
+            "eight": 10,
+            "families": 16,
+            "four_fixed_order": 25,
+            "order_pairs": 57,
+            "query_pairs": 57,
+            "target_first_hits": 58,
+            "target_last_hits": 63
+          },
+          "mention": {
+            "contains_gold": 121,
+            "only_gold": 121,
+            "other_fact": 7
+          },
+          "parity": 3.581437612076854e-05,
+          "rank": {
+            "assignment_pairs": 57,
+            "by_task": {
+              "current": {
+                "correct": 121,
+                "current_rival": 7
+              }
+            },
+            "eight": 11,
+            "families": 16,
+            "four_fixed_order": 25,
+            "order_pairs": 58,
+            "query_pairs": 57,
+            "target_first_hits": 59,
+            "target_last_hits": 62
+          },
+          "two": {
+            "all_eight": 11,
+            "both_correct": 57,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 7,
+            "ties": 0,
+            "wins": 121
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "6f5fbe7532c073422512cb1c380e4e62cf30ed6ec095e1a6fa891836954492f9"
+          }
+        },
+        "-IUCQ": {
+          "free": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "old_rival": 12,
+                "review": 48,
+                "wrong_field": 22,
+                "wrong_owner": 1,
+                "wrong_time": 45
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 0
+          },
+          "mention": {
+            "contains_gold": 1,
+            "no_fact": 2,
+            "only_gold": 1,
+            "other_fact": 125
+          },
+          "parity": 2.9617659805580843e-05,
+          "rank": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "old_rival": 16,
+                "wrong_field": 59,
+                "wrong_time": 53
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 0
+          },
+          "two": {
+            "all_eight": 0,
+            "both_correct": 9,
+            "both_reversed": 6,
+            "families": 16,
+            "identical_free_text": 0,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 49,
+            "ties": 0,
+            "wins": 67
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "cacf75819d350b4e45ba17d74aa1dad953bf5b88d6fce313287df616856d1fdb"
+          }
+        },
+        "D----": {
+          "free": {
+            "assignment_pairs": 23,
+            "by_task": {
+              "current": {
+                "correct": 50,
+                "current_rival": 6,
+                "multiple": 25,
+                "review": 47
+              }
+            },
+            "eight": 3,
+            "families": 16,
+            "four_fixed_order": 9,
+            "order_pairs": 23,
+            "query_pairs": 22,
+            "target_first_hits": 24,
+            "target_last_hits": 26
+          },
+          "mention": {
+            "contains_gold": 103,
+            "no_fact": 1,
+            "only_gold": 103,
+            "other_fact": 24
+          },
+          "parity": 1.3785295546853149e-05,
+          "rank": {
+            "assignment_pairs": 51,
+            "by_task": {
+              "current": {
+                "correct": 113,
+                "current_rival": 15
+              }
+            },
+            "eight": 7,
+            "families": 16,
+            "four_fixed_order": 20,
+            "order_pairs": 51,
+            "query_pairs": 49,
+            "target_first_hits": 52,
+            "target_last_hits": 61
+          },
+          "two": {
+            "all_eight": 7,
+            "both_correct": 49,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 4,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 15,
+            "ties": 0,
+            "wins": 113
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "3521a4b91018e04601221e5ec1d663d070a5a0f0d997146130f04986ae800fd2"
+          }
+        },
+        "DI--Q": {
+          "free": {
+            "assignment_pairs": 25,
+            "by_task": {
+              "current": {
+                "correct": 55,
+                "current_rival": 2,
+                "multiple": 8,
+                "review": 59,
+                "wrong_owner": 4
+              }
+            },
+            "eight": 3,
+            "families": 16,
+            "four_fixed_order": 9,
+            "order_pairs": 21,
+            "query_pairs": 20,
+            "target_first_hits": 25,
+            "target_last_hits": 30
+          },
+          "mention": {
+            "contains_gold": 93,
+            "gold_among_others": 3,
+            "no_fact": 13,
+            "only_gold": 90,
+            "other_fact": 22
+          },
+          "parity": 1.3584717518000389e-05,
+          "rank": {
+            "assignment_pairs": 49,
+            "by_task": {
+              "current": {
+                "correct": 113,
+                "current_rival": 14,
+                "wrong_time": 1
+              }
+            },
+            "eight": 8,
+            "families": 16,
+            "four_fixed_order": 19,
+            "order_pairs": 52,
+            "query_pairs": 49,
+            "target_first_hits": 52,
+            "target_last_hits": 61
+          },
+          "two": {
+            "all_eight": 8,
+            "both_correct": 49,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 17,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 15,
+            "ties": 0,
+            "wins": 113
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "995e6b5cd406cb2fa3a8914cd2980edccbeea80f28d63a720d639e7f524bb528"
+          }
+        },
+        "DI-CQ": {
+          "free": {
+            "assignment_pairs": 27,
+            "by_task": {
+              "current": {
+                "correct": 60,
+                "current_rival": 6,
+                "multiple": 9,
+                "review": 49,
+                "wrong_owner": 4
+              }
+            },
+            "eight": 4,
+            "families": 16,
+            "four_fixed_order": 10,
+            "order_pairs": 26,
+            "query_pairs": 25,
+            "target_first_hits": 26,
+            "target_last_hits": 34
+          },
+          "mention": {
+            "contains_gold": 92,
+            "gold_among_others": 5,
+            "no_fact": 1,
+            "only_gold": 87,
+            "other_fact": 35
+          },
+          "parity": 3.278939948359039e-05,
+          "rank": {
+            "assignment_pairs": 46,
+            "by_task": {
+              "current": {
+                "correct": 106,
+                "current_rival": 7,
+                "wrong_field": 13,
+                "wrong_time": 2
+              }
+            },
+            "eight": 8,
+            "families": 16,
+            "four_fixed_order": 18,
+            "order_pairs": 47,
+            "query_pairs": 44,
+            "target_first_hits": 47,
+            "target_last_hits": 59
+          },
+          "two": {
+            "all_eight": 9,
+            "both_correct": 53,
+            "both_reversed": 0,
+            "families": 16,
+            "identical_free_text": 20,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 11,
+            "ties": 0,
+            "wins": 117
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "7eb702579df712c5a0bb0bfdb27d06b62cd1f9fa1171f3bb88ed878de720def9"
+          }
+        },
+        "DIRCQ": {
+          "free": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "multiple": 1,
+                "old_rival": 4,
+                "review": 79,
+                "wrong_field": 29,
+                "wrong_owner": 9,
+                "wrong_time": 6
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 0
+          },
+          "mention": {
+            "contains_gold": 26,
+            "gold_among_others": 4,
+            "only_gold": 22,
+            "other_fact": 102
+          },
+          "parity": 2.275920832506273e-05,
+          "rank": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "correct": 4,
+                "current_rival": 6,
+                "old_rival": 12,
+                "wrong_field": 80,
+                "wrong_time": 26
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 4
+          },
+          "two": {
+            "all_eight": 0,
+            "both_correct": 5,
+            "both_reversed": 2,
+            "families": 16,
+            "identical_free_text": 19,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 57,
+            "ties": 0,
+            "wins": 67
+          },
+          "verification": {
+            "rows": 128,
+            "sha256": "8829db6c9896a26e0915c6da9e3403d1143ba66fb8453cf04e45d19cd6f870f9"
+          }
+        },
+        "DIUCQ": {
+          "free": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "multiple": 23,
+                "old_rival": 4,
+                "review": 51,
+                "wrong_field": 38,
+                "wrong_owner": 7,
+                "wrong_time": 5
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 0
+          },
+          "mention": {
+            "contains_gold": 24,
+            "gold_among_others": 11,
+            "no_fact": 4,
+            "only_gold": 13,
+            "other_fact": 100
+          },
+          "parity": 4.068317602445859e-05,
+          "rank": {
+            "assignment_pairs": 0,
+            "by_task": {
+              "current": {
+                "correct": 1,
+                "current_rival": 1,
+                "old_rival": 12,
+                "wrong_field": 88,
+                "wrong_time": 26
+              }
+            },
+            "eight": 0,
+            "families": 16,
+            "four_fixed_order": 0,
+            "order_pairs": 0,
+            "query_pairs": 0,
+            "target_first_hits": 0,
+            "target_last_hits": 1
+          },
+          "two": {
+            "all_eight": 0,
+            "both_correct": 5,
+            "both_reversed": 2,
+            "families": 16,
+            "identical_free_text": 28,
+            "pairs": 64,
+            "pairs_with_tie": 0,
+            "questions": 128,
+            "same_value": 57,
+            "ties": 0,
+            "wins": 67
+          },
+          "verification": {
+            "max_error": 5.276407907217617e-05,
+            "native_differences": 0,
+            "rows": 128,
+            "sha256": "efd94c61bf45ed11c541332372a9f529a270ecda321ddf28550c6878e9aab1b1"
+          }
+        }
+      }
+    }
+  },
+  "panels": {
+    "-----": "f653140213dd35ec302ada2554446d94315778c050f3e8afeb5fe5db981ed11b",
+    "----Q": "d0d9eae8c4fb23a7405ab1a0da48147752544aa99f82d8621ca1c00ea268fafb",
+    "---C-": "a5bbeb4ce422472ad3777ee0d79bb9507e5deb5628c2c1a7a0c3df56ca373690",
+    "--1--": "e0e2c62bda405c13d51373148b8c9ef2b610931345ea7e40e4182871184d892a",
+    "--2--": "13e483bbb197000640f15a988a2c494298b36bc27c502a0eef4c9ed3b4f1da6a",
+    "--R--": "e267a0f28f77be6f4fc925dfa1d86e4fc01a3e1c893ba5561103b2b5233d70f1",
+    "--U--": "9521ab72297d0492792bb8465a715a6eaf56cc5349768db0dc21a167c5877f95",
+    "--V--": "b930116b39ac45d1b6c5add535a632374ea1e3433778c255bfacfa6f481e7b4d",
+    "-I---": "6d2b2ea75aab8c062d48ceaad9f81c9f441e443b707ca6146f72a8634be21267",
+    "-IUCQ": "4a2d82510eb1867eb0c513e02f9da30a1a5d9ddde84b2515155e998f1c3b396a",
+    "D----": "a505c31277710325428a4a1db9bb2c663040038f401c7171ca2d343b322d5577",
+    "DI--Q": "6cd66a97ffa6d3ce046333d77e35467b0bae945c1162247b5c55c01da51a3571",
+    "DI-CQ": "b302afff01460944933482d72b6acb90ec3e3368b1e6d8daef1bbbd6650b54b2",
+    "DIRCQ": "1de9ddd9dbe385dd25b4eac134d1282796332f4fd457969435e3371f214c5e68",
+    "DIUCQ": "696b50d2b36a1a181238c19c63fee6183ccc09b1d809c2e75940314a943bf092"
+  },
+  "source": {
+    "diagnostics.py": "d524294c613723e7f2b75451f52ae9373fccacbc9468f779532dd70c46aaba47",
+    "evaluate.py": "9b923e967b50837de8a55bafda8453c9b1ab9fbfb79f6bae72a8db1c93b80d0a",
+    "isolate_panel.py": "9e8cfb0b27e1ebac232714b044310602d8da288cb1a1f0baa8e8236ee4c0eb80",
+    "isolate_probes.py": "9d96e9a64f6e40b0580e48b472dd4448be31ac600b9f8cb75f05fe886d584dd2",
+    "isolate_run.py": "3667d9badc55ca842ef6237177aec0c0b8636a872d9e0f779a07c42f59f260f3",
+    "isolate_score.py": "85b2d63d298aa5ff07151860fbcd1ffc77b515cf3f44e590a26cfc266fb49023",
+    "isolate_verbs.py": "3495f979cf1dcb03759a404527f2873d2a044ed13a6d69232b44190c867607d2",
+    "results.py": "28106d4e64123ea5c435b8e25a7a86d9f5cebfab4c94ec9f134ce9bae4116a43"
+  }
+}

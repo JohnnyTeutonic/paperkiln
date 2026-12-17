@@ -1,0 +1,1764 @@
+{
+  "models": {
+    "rec_repeat_1": {
+      "free": {
+        "assignment_pairs": 120,
+        "by_task": {
+          "before": {
+            "correct": 44,
+            "current_rival": 22,
+            "review": 21,
+            "wrong_field": 4,
+            "wrong_owner": 5
+          },
+          "changed": {
+            "absent": 2,
+            "correct": 62,
+            "multiple": 2,
+            "review": 23,
+            "wrong_field": 6,
+            "wrong_owner": 1
+          },
+          "count": {
+            "absent": 10,
+            "correct": 23,
+            "multiple": 1,
+            "review": 3,
+            "wrong_field": 9,
+            "wrong_owner": 2
+          },
+          "current": {
+            "absent": 2,
+            "correct": 247,
+            "current_rival": 7,
+            "multiple": 12,
+            "review": 80,
+            "wrong_field": 30,
+            "wrong_owner": 2,
+            "wrong_time": 4
+          },
+          "original": {
+            "absent": 1,
+            "correct": 2,
+            "current_rival": 2,
+            "multiple": 3,
+            "review": 44,
+            "wrong_field": 1,
+            "wrong_owner": 3,
+            "wrong_time": 40
+          },
+          "untouched": {
+            "absent": 2,
+            "correct": 20,
+            "current_rival": 40,
+            "multiple": 1,
+            "old_rival": 2,
+            "review": 23,
+            "wrong_field": 5,
+            "wrong_owner": 2,
+            "wrong_time": 1
+          }
+        },
+        "eight": 26,
+        "families": 48,
+        "four_fixed_order": 56,
+        "order_pairs": 120,
+        "query_pairs": 119,
+        "target_first_hits": 122,
+        "target_last_hits": 125
+      },
+      "free_predictions": "650803c4c1addebc246ac99adea287566b01b3ca63c6d2b55a4dd2db61e1a161",
+      "free_splits": {
+        "familiar": {
+          "assignment_pairs": 64,
+          "by_task": {
+            "before": {
+              "correct": 26,
+              "current_rival": 6
+            },
+            "changed": {
+              "correct": 32
+            },
+            "count": {
+              "absent": 3,
+              "correct": 7,
+              "review": 1,
+              "wrong_field": 4,
+              "wrong_owner": 1
+            },
+            "current": {
+              "correct": 128
+            },
+            "original": {
+              "current_rival": 1,
+              "review": 10,
+              "wrong_time": 21
+            },
+            "untouched": {
+              "absent": 1,
+              "correct": 15,
+              "current_rival": 15,
+              "old_rival": 1
+            }
+          },
+          "eight": 16,
+          "families": 16,
+          "four_fixed_order": 32,
+          "order_pairs": 64,
+          "query_pairs": 64,
+          "target_first_hits": 64,
+          "target_last_hits": 64
+        },
+        "long": {
+          "assignment_pairs": 56,
+          "by_task": {
+            "before": {
+              "correct": 17,
+              "current_rival": 15
+            },
+            "changed": {
+              "absent": 2,
+              "correct": 30
+            },
+            "count": {
+              "absent": 1,
+              "correct": 12,
+              "multiple": 1,
+              "review": 1,
+              "wrong_field": 1
+            },
+            "current": {
+              "absent": 2,
+              "correct": 119,
+              "current_rival": 7
+            },
+            "original": {
+              "absent": 1,
+              "current_rival": 1,
+              "review": 10,
+              "wrong_owner": 1,
+              "wrong_time": 19
+            },
+            "untouched": {
+              "absent": 1,
+              "correct": 5,
+              "current_rival": 25,
+              "old_rival": 1
+            }
+          },
+          "eight": 10,
+          "families": 16,
+          "four_fixed_order": 24,
+          "order_pairs": 56,
+          "query_pairs": 55,
+          "target_first_hits": 58,
+          "target_last_hits": 61
+        },
+        "transfer": {
+          "assignment_pairs": 0,
+          "by_task": {
+            "before": {
+              "correct": 1,
+              "current_rival": 1,
+              "review": 21,
+              "wrong_field": 4,
+              "wrong_owner": 5
+            },
+            "changed": {
+              "multiple": 2,
+              "review": 23,
+              "wrong_field": 6,
+              "wrong_owner": 1
+            },
+            "count": {
+              "absent": 6,
+              "correct": 4,
+              "review": 1,
+              "wrong_field": 4,
+              "wrong_owner": 1
+            },
+            "current": {
+              "multiple": 12,
+              "review": 80,
+              "wrong_field": 30,
+              "wrong_owner": 2,
+              "wrong_time": 4
+            },
+            "original": {
+              "correct": 2,
+              "multiple": 3,
+              "review": 24,
+              "wrong_field": 1,
+              "wrong_owner": 2
+            },
+            "untouched": {
+              "multiple": 1,
+              "review": 23,
+              "wrong_field": 5,
+              "wrong_owner": 2,
+              "wrong_time": 1
+            }
+          },
+          "eight": 0,
+          "families": 16,
+          "four_fixed_order": 0,
+          "order_pairs": 0,
+          "query_pairs": 0,
+          "target_first_hits": 0,
+          "target_last_hits": 0
+        }
+      },
+      "hashes": {
+        "events.jsonl": "425c2ef8a6caa1e98c9e56091aaacf48ba7465779cb56524cdc8fd349926bea7",
+        "rec_repeat_1.gguf": "8bef7449507ba94e484e3e3cf3c9d1aff834d1b51451909b01bb4899d82fd894",
+        "rec_repeat_1.safetensors": "09672a011e9114369dc5edf9f03ab07b962386bcc518fe55bada4c3114857e4d",
+        "rec_repeat_1_spec.json": "2920c4389567a2bc6f52cd592ba8b3bcc86080b37ef6bc0bbb0190a7fd9a7d51",
+        "result.json": "3fad4fd9c2ef5980bfb126e1dfbf5c73e1b6ee8f854d57106af4cfc84f0b72d7"
+      },
+      "rank": {
+        "assignment_pairs": 121,
+        "by_task": {
+          "before": {
+            "correct": 56,
+            "current_rival": 25,
+            "wrong_field": 15
+          },
+          "changed": {
+            "correct": 64,
+            "current_rival": 4,
+            "wrong_field": 14,
+            "wrong_time": 14
+          },
+          "count": {
+            "correct": 17,
+            "wrong_field": 31
+          },
+          "current": {
+            "correct": 249,
+            "current_rival": 7,
+            "old_rival": 16,
+            "wrong_field": 66,
+            "wrong_time": 46
+          },
+          "original": {
+            "correct": 11,
+            "current_rival": 2,
+            "old_rival": 4,
+            "wrong_field": 17,
+            "wrong_time": 62
+          },
+          "untouched": {
+            "correct": 34,
+            "current_rival": 41,
+            "old_rival": 5,
+            "wrong_field": 16
+          }
+        },
+        "eight": 27,
+        "families": 48,
+        "four_fixed_order": 57,
+        "order_pairs": 122,
+        "query_pairs": 121,
+        "target_first_hits": 123,
+        "target_last_hits": 126
+      },
+      "rank_predictions": "927868795cff0b20396cdc68721658832794ba79bbfa0bb32d856de3bac9a6ce",
+      "rank_splits": {
+        "familiar": {
+          "assignment_pairs": 64,
+          "by_task": {
+            "before": {
+              "correct": 26,
+              "current_rival": 6
+            },
+            "changed": {
+              "correct": 32
+            },
+            "count": {
+              "correct": 4,
+              "wrong_field": 12
+            },
+            "current": {
+              "correct": 128
+            },
+            "original": {
+              "current_rival": 1,
+              "wrong_time": 31
+            },
+            "untouched": {
+              "correct": 16,
+              "current_rival": 15,
+              "old_rival": 1
+            }
+          },
+          "eight": 16,
+          "families": 16,
+          "four_fixed_order": 32,
+          "order_pairs": 64,
+          "query_pairs": 64,
+          "target_first_hits": 64,
+          "target_last_hits": 64
+        },
+        "long": {
+          "assignment_pairs": 57,
+          "by_task": {
+            "before": {
+              "correct": 17,
+              "current_rival": 15
+            },
+            "changed": {
+              "correct": 32
+            },
+            "count": {
+              "correct": 9,
+              "wrong_field": 7
+            },
+            "current": {
+              "correct": 121,
+              "current_rival": 7
+            },
+            "original": {
+              "current_rival": 1,
+              "wrong_time": 31
+            },
+            "untouched": {
+              "correct": 5,
+              "current_rival": 26,
+              "old_rival": 1
+            }
+          },
+          "eight": 11,
+          "families": 16,
+          "four_fixed_order": 25,
+          "order_pairs": 58,
+          "query_pairs": 57,
+          "target_first_hits": 59,
+          "target_last_hits": 62
+        },
+        "transfer": {
+          "assignment_pairs": 0,
+          "by_task": {
+            "before": {
+              "correct": 13,
+              "current_rival": 4,
+              "wrong_field": 15
+            },
+            "changed": {
+              "current_rival": 4,
+              "wrong_field": 14,
+              "wrong_time": 14
+            },
+            "count": {
+              "correct": 4,
+              "wrong_field": 12
+            },
+            "current": {
+              "old_rival": 16,
+              "wrong_field": 66,
+              "wrong_time": 46
+            },
+            "original": {
+              "correct": 11,
+              "old_rival": 4,
+              "wrong_field": 17
+            },
+            "untouched": {
+              "correct": 13,
+              "old_rival": 3,
+              "wrong_field": 16
+            }
+          },
+          "eight": 0,
+          "families": 16,
+          "four_fixed_order": 0,
+          "order_pairs": 0,
+          "query_pairs": 0,
+          "target_first_hits": 0,
+          "target_last_hits": 0
+        }
+      },
+      "steps": 1176,
+      "transfer_gold_anywhere": 15,
+      "transfer_gold_only_stated_value": 12,
+      "two_choice": {
+        "all": {
+          "all_eight": 27,
+          "both_correct": 127,
+          "both_reversed": 6,
+          "families": 48,
+          "identical_free_text": 23,
+          "pairs": 192,
+          "pairs_with_tie": 0,
+          "questions": 384,
+          "same_value": 59,
+          "ties": 0,
+          "wins": 313
+        },
+        "familiar": {
+          "all_eight": 16,
+          "both_correct": 64,
+          "both_reversed": 0,
+          "families": 16,
+          "identical_free_text": 0,
+          "pairs": 64,
+          "pairs_with_tie": 0,
+          "questions": 128,
+          "same_value": 0,
+          "ties": 0,
+          "wins": 128
+        },
+        "long": {
+          "all_eight": 11,
+          "both_correct": 57,
+          "both_reversed": 0,
+          "families": 16,
+          "identical_free_text": 0,
+          "pairs": 64,
+          "pairs_with_tie": 0,
+          "questions": 128,
+          "same_value": 7,
+          "ties": 0,
+          "wins": 121
+        },
+        "transfer": {
+          "all_eight": 0,
+          "both_correct": 6,
+          "both_reversed": 6,
+          "families": 16,
+          "identical_free_text": 23,
+          "pairs": 64,
+          "pairs_with_tie": 0,
+          "questions": 128,
+          "same_value": 52,
+          "ties": 0,
+          "wins": 64
+        }
+      }
+    },
+    "rec_repeat_2": {
+      "free": {
+        "assignment_pairs": 119,
+        "by_task": {
+          "before": {
+            "correct": 42,
+            "current_rival": 26,
+            "review": 22,
+            "wrong_field": 4,
+            "wrong_owner": 2
+          },
+          "changed": {
+            "correct": 64,
+            "multiple": 3,
+            "review": 19,
+            "wrong_field": 8,
+            "wrong_owner": 1,
+            "wrong_time": 1
+          },
+          "count": {
+            "absent": 12,
+            "correct": 22,
+            "review": 2,
+            "wrong_field": 12
+          },
+          "current": {
+            "absent": 1,
+            "correct": 247,
+            "current_rival": 8,
+            "multiple": 26,
+            "old_rival": 4,
+            "review": 46,
+            "wrong_field": 39,
+            "wrong_owner": 5,
+            "wrong_time": 8
+          },
+          "original": {
+            "absent": 2,
+            "correct": 2,
+            "current_rival": 3,
+            "multiple": 2,
+            "review": 45,
+            "wrong_owner": 14,
+            "wrong_time": 28
+          },
+          "untouched": {
+            "absent": 2,
+            "correct": 15,
+            "current_rival": 44,
+            "multiple": 3,
+            "old_rival": 3,
+            "review": 17,
+            "wrong_field": 9,
+            "wrong_owner": 3
+          }
+        },
+        "eight": 25,
+        "families": 48,
+        "four_fixed_order": 55,
+        "order_pairs": 119,
+        "query_pairs": 119,
+        "target_first_hits": 123,
+        "target_last_hits": 124
+      },
+      "free_predictions": "f48a3b856f9df3fa69d1a1865e5fec461f4f5f8840d6c5690c5a99786b7a64ba",
+      "free_splits": {
+        "familiar": {
+          "assignment_pairs": 62,
+          "by_task": {
+            "before": {
+              "correct": 24,
+              "current_rival": 8
+            },
+            "changed": {
+              "correct": 32
+            },
+            "count": {
+              "absent": 4,
+              "correct": 7,
+              "wrong_field": 5
+            },
+            "current": {
+              "correct": 126,
+              "current_rival": 2
+            },
+            "original": {
+              "current_rival": 1,
+              "review": 12,
+              "wrong_owner": 3,
+              "wrong_time": 16
+            },
+            "untouched": {
+              "absent": 2,
+              "correct": 12,
+              "current_rival": 16,
+              "old_rival": 2
+            }
+          },
+          "eight": 14,
+          "families": 16,
+          "four_fixed_order": 30,
+          "order_pairs": 62,
+          "query_pairs": 62,
+          "target_first_hits": 63,
+          "target_last_hits": 63
+        },
+        "long": {
+          "assignment_pairs": 57,
+          "by_task": {
+            "before": {
+              "correct": 16,
+              "current_rival": 16
+            },
+            "changed": {
+              "correct": 32
+            },
+            "count": {
+              "absent": 3,
+              "correct": 11,
+              "review": 2
+            },
+            "current": {
+              "absent": 1,
+              "correct": 121,
+              "current_rival": 6
+            },
+            "original": {
+              "absent": 1,
+              "current_rival": 2,
+              "review": 10,
+              "wrong_owner": 7,
+              "wrong_time": 12
+            },
+            "untouched": {
+              "correct": 3,
+              "current_rival": 28,
+              "old_rival": 1
+            }
+          },
+          "eight": 11,
+          "families": 16,
+          "four_fixed_order": 25,
+          "order_pairs": 57,
+          "query_pairs": 57,
+          "target_first_hits": 60,
+          "target_last_hits": 61
+        },
+        "transfer": {
+          "assignment_pairs": 0,
+          "by_task": {
+            "before": {
+              "correct": 2,
+              "current_rival": 2,
+              "review": 22,
+              "wrong_field": 4,
+              "wrong_owner": 2
+            },
+            "changed": {
+              "multiple": 3,
+              "review": 19,
+              "wrong_field": 8,
+              "wrong_owner": 1,
+              "wrong_time": 1
+            },
+            "count": {
+              "absent": 5,
+              "correct": 4,
+              "wrong_field": 7
+            },
+            "current": {
+              "multiple": 26,
+              "old_rival": 4,
+              "review": 46,
+              "wrong_field": 39,
+              "wrong_owner": 5,
+              "wrong_time": 8
+            },
+            "original": {
+              "absent": 1,
+              "correct": 2,
+              "multiple": 2,
+              "review": 23,
+              "wrong_owner": 4
+            },
+            "untouched": {
+              "multiple": 3,
+              "review": 17,
+              "wrong_field": 9,
+              "wrong_owner": 3
+            }
+          },
+          "eight": 0,
+          "families": 16,
+          "four_fixed_order": 0,
+          "order_pairs": 0,
+          "query_pairs": 0,
+          "target_first_hits": 0,
+          "target_last_hits": 0
+        }
+      },
+      "hashes": {
+        "events.jsonl": "b907658274f408f85a19af05bc4a5aa94b66c9c7d63c8210171ece4ac5f6e0c3",
+        "rec_repeat_2.gguf": "3f22b8c13a5f7318e5b2961e83a074a45e4adeea9c3dd3aa9fd7a4630ce3de95",
+        "rec_repeat_2.safetensors": "57d99e918fb7036fdf813199357a9dcf698ccbbc964ede24b571ae67d26012da",
+        "rec_repeat_2_spec.json": "8c24d67f7ac84896d1c9df9901cbb07821192f1b83e35ce8ea64eb5751da5b87",
+        "result.json": "e87f012cca63f7f5ec169225399b9cf12bc3ce0e98bf792c0e49fc13d5d8a3f3"
+      },
+      "rank": {
+        "assignment_pairs": 120,
+        "by_task": {
+          "before": {
+            "correct": 51,
+            "current_rival": 29,
+            "wrong_field": 16
+          },
+          "changed": {
+            "correct": 64,
+            "current_rival": 4,
+            "wrong_field": 18,
+            "wrong_time": 10
+          },
+          "count": {
+            "correct": 21,
+            "wrong_field": 27
+          },
+          "current": {
+            "correct": 248,
+            "current_rival": 8,
+            "old_rival": 12,
+            "wrong_field": 90,
+            "wrong_time": 26
+          },
+          "original": {
+            "correct": 7,
+            "current_rival": 4,
+            "old_rival": 2,
+            "wrong_field": 23,
+            "wrong_time": 60
+          },
+          "untouched": {
+            "correct": 26,
+            "current_rival": 45,
+            "old_rival": 7,
+            "wrong_field": 18
+          }
+        },
+        "eight": 26,
+        "families": 48,
+        "four_fixed_order": 56,
+        "order_pairs": 120,
+        "query_pairs": 120,
+        "target_first_hits": 124,
+        "target_last_hits": 124
+      },
+      "rank_predictions": "2cdcd23faa7ce06345dbd54e8d2c0b60e32c05eb3986dd917a0718ed6dcb855a",
+      "rank_splits": {
+        "familiar": {
+          "assignment_pairs": 62,
+          "by_task": {
+            "before": {
+              "correct": 24,
+              "current_rival": 8
+            },
+            "changed": {
+              "correct": 32
+            },
+            "count": {
+              "correct": 8,
+              "wrong_field": 8
+            },
+            "current": {
+              "correct": 126,
+              "current_rival": 2
+            },
+            "original": {
+              "current_rival": 1,
+              "wrong_time": 31
+            },
+            "untouched": {
+              "correct": 13,
+              "current_rival": 17,
+              "old_rival": 2
+            }
+          },
+          "eight": 14,
+          "families": 16,
+          "four_fixed_order": 30,
+          "order_pairs": 62,
+          "query_pairs": 62,
+          "target_first_hits": 63,
+          "target_last_hits": 63
+        },
+        "long": {
+          "assignment_pairs": 58,
+          "by_task": {
+            "before": {
+              "correct": 16,
+              "current_rival": 16
+            },
+            "changed": {
+              "correct": 32
+            },
+            "count": {
+              "correct": 9,
+              "wrong_field": 7
+            },
+            "current": {
+              "correct": 122,
+              "current_rival": 6
+            },
+            "original": {
+              "current_rival": 3,
+              "wrong_time": 29
+            },
+            "untouched": {
+              "correct": 3,
+              "current_rival": 28,
+              "old_rival": 1
+            }
+          },
+          "eight": 12,
+          "families": 16,
+          "four_fixed_order": 26,
+          "order_pairs": 58,
+          "query_pairs": 58,
+          "target_first_hits": 61,
+          "target_last_hits": 61
+        },
+        "transfer": {
+          "assignment_pairs": 0,
+          "by_task": {
+            "before": {
+              "correct": 11,
+              "current_rival": 5,
+              "wrong_field": 16
+            },
+            "changed": {
+              "current_rival": 4,
+              "wrong_field": 18,
+              "wrong_time": 10
+            },
+            "count": {
+              "correct": 4,
+              "wrong_field": 12
+            },
+            "current": {
+              "old_rival": 12,
+              "wrong_field": 90,
+              "wrong_time": 26
+            },
+            "original": {
+              "correct": 7,
+              "old_rival": 2,
+              "wrong_field": 23
+            },
+            "untouched": {
+              "correct": 10,
+              "old_rival": 4,
+              "wrong_field": 18
+            }
+          },
+          "eight": 0,
+          "families": 16,
+          "four_fixed_order": 0,
+          "order_pairs": 0,
+          "query_pairs": 0,
+          "target_first_hits": 0,
+          "target_last_hits": 0
+        }
+      },
+      "steps": 1176,
+      "transfer_gold_anywhere": 22,
+      "transfer_gold_only_stated_value": 14,
+      "two_choice": {
+        "all": {
+          "all_eight": 26,
+          "both_correct": 125,
+          "both_reversed": 2,
+          "families": 48,
+          "identical_free_text": 23,
+          "pairs": 192,
+          "pairs_with_tie": 0,
+          "questions": 384,
+          "same_value": 65,
+          "ties": 0,
+          "wins": 315
+        },
+        "familiar": {
+          "all_eight": 14,
+          "both_correct": 62,
+          "both_reversed": 0,
+          "families": 16,
+          "identical_free_text": 0,
+          "pairs": 64,
+          "pairs_with_tie": 0,
+          "questions": 128,
+          "same_value": 2,
+          "ties": 0,
+          "wins": 126
+        },
+        "long": {
+          "all_eight": 12,
+          "both_correct": 58,
+          "both_reversed": 0,
+          "families": 16,
+          "identical_free_text": 0,
+          "pairs": 64,
+          "pairs_with_tie": 0,
+          "questions": 128,
+          "same_value": 6,
+          "ties": 0,
+          "wins": 122
+        },
+        "transfer": {
+          "all_eight": 0,
+          "both_correct": 5,
+          "both_reversed": 2,
+          "families": 16,
+          "identical_free_text": 23,
+          "pairs": 64,
+          "pairs_with_tie": 0,
+          "questions": 128,
+          "same_value": 57,
+          "ties": 0,
+          "wins": 67
+        }
+      }
+    },
+    "rec_switch_1": {
+      "free": {
+        "assignment_pairs": 118,
+        "by_task": {
+          "before": {
+            "correct": 45,
+            "current_rival": 21,
+            "review": 19,
+            "wrong_field": 4,
+            "wrong_owner": 6,
+            "wrong_time": 1
+          },
+          "changed": {
+            "absent": 1,
+            "correct": 63,
+            "current_rival": 1,
+            "multiple": 3,
+            "review": 21,
+            "wrong_field": 5,
+            "wrong_owner": 2
+          },
+          "count": {
+            "absent": 11,
+            "correct": 25,
+            "review": 3,
+            "wrong_field": 7,
+            "wrong_owner": 2
+          },
+          "current": {
+            "absent": 2,
+            "correct": 246,
+            "current_rival": 8,
+            "multiple": 14,
+            "review": 78,
+            "wrong_field": 25,
+            "wrong_owner": 4,
+            "wrong_time": 7
+          },
+          "original": {
+            "correct": 3,
+            "current_rival": 1,
+            "multiple": 5,
+            "review": 40,
+            "wrong_field": 1,
+            "wrong_owner": 9,
+            "wrong_time": 37
+          },
+          "untouched": {
+            "absent": 1,
+            "correct": 24,
+            "current_rival": 38,
+            "multiple": 1,
+            "old_rival": 2,
+            "review": 22,
+            "wrong_field": 5,
+            "wrong_owner": 3
+          }
+        },
+        "eight": 27,
+        "families": 48,
+        "four_fixed_order": 55,
+        "order_pairs": 121,
+        "query_pairs": 118,
+        "target_first_hits": 124,
+        "target_last_hits": 122
+      },
+      "free_predictions": "8675854190dba43c1dd09f984d76b44af6a71783b753109c6d992cf90d0c1b83",
+      "free_splits": {
+        "familiar": {
+          "assignment_pairs": 64,
+          "by_task": {
+            "before": {
+              "correct": 26,
+              "current_rival": 6
+            },
+            "changed": {
+              "correct": 32
+            },
+            "count": {
+              "absent": 3,
+              "correct": 9,
+              "wrong_field": 3,
+              "wrong_owner": 1
+            },
+            "current": {
+              "correct": 128
+            },
+            "original": {
+              "review": 10,
+              "wrong_owner": 2,
+              "wrong_time": 20
+            },
+            "untouched": {
+              "correct": 18,
+              "current_rival": 13,
+              "old_rival": 1
+            }
+          },
+          "eight": 16,
+          "families": 16,
+          "four_fixed_order": 32,
+          "order_pairs": 64,
+          "query_pairs": 64,
+          "target_first_hits": 64,
+          "target_last_hits": 64
+        },
+        "long": {
+          "assignment_pairs": 54,
+          "by_task": {
+            "before": {
+              "correct": 18,
+              "current_rival": 14
+            },
+            "changed": {
+              "absent": 1,
+              "correct": 31
+            },
+            "count": {
+              "absent": 2,
+              "correct": 12,
+              "review": 2
+            },
+            "current": {
+              "absent": 2,
+              "correct": 118,
+              "current_rival": 8
+            },
+            "original": {
+              "current_rival": 1,
+              "review": 10,
+              "wrong_owner": 4,
+              "wrong_time": 17
+            },
+            "untouched": {
+              "absent": 1,
+              "correct": 5,
+              "current_rival": 25,
+              "old_rival": 1
+            }
+          },
+          "eight": 11,
+          "families": 16,
+          "four_fixed_order": 23,
+          "order_pairs": 57,
+          "query_pairs": 54,
+          "target_first_hits": 60,
+          "target_last_hits": 58
+        },
+        "transfer": {
+          "assignment_pairs": 0,
+          "by_task": {
+            "before": {
+              "correct": 1,
+              "current_rival": 1,
+              "review": 19,
+              "wrong_field": 4,
+              "wrong_owner": 6,
+              "wrong_time": 1
+            },
+            "changed": {
+              "current_rival": 1,
+              "multiple": 3,
+              "review": 21,
+              "wrong_field": 5,
+              "wrong_owner": 2
+            },
+            "count": {
+              "absent": 6,
+              "correct": 4,
+              "review": 1,
+              "wrong_field": 4,
+              "wrong_owner": 1
+            },
+            "current": {
+              "multiple": 14,
+              "review": 78,
+              "wrong_field": 25,
+              "wrong_owner": 4,
+              "wrong_time": 7
+            },
+            "original": {
+              "correct": 3,
+              "multiple": 5,
+              "review": 20,
+              "wrong_field": 1,
+              "wrong_owner": 3
+            },
+            "untouched": {
+              "correct": 1,
+              "multiple": 1,
+              "review": 22,
+              "wrong_field": 5,
+              "wrong_owner": 3
+            }
+          },
+          "eight": 0,
+          "families": 16,
+          "four_fixed_order": 0,
+          "order_pairs": 0,
+          "query_pairs": 0,
+          "target_first_hits": 0,
+          "target_last_hits": 0
+        }
+      },
+      "hashes": {
+        "events.jsonl": "865e78ef01ca8602625875e6b57f9ce992aafd8d2e8a5e5bbc3ff264b194bf09",
+        "rec_switch_1.gguf": "7b87d461085f515cb3c41006dbd1c4dd83883dde0a769fdc68768bc7705f8194",
+        "rec_switch_1.safetensors": "cc19fb401b496f3386e190ccda8f9518c04c59871bf72f27865e3e873e1ce1c7",
+        "rec_switch_1_spec.json": "0ae0c8537ddfc27137d004afe3fff7b624b8526bd88cffa3a6e241b47055a3ae",
+        "result.json": "a871d70a2eb6575d9c6d45da26df9fb12e30a888a9d3795e3d23664a8ce59891"
+      },
+      "rank": {
+        "assignment_pairs": 120,
+        "by_task": {
+          "before": {
+            "correct": 60,
+            "current_rival": 24,
+            "wrong_field": 12
+          },
+          "changed": {
+            "correct": 64,
+            "current_rival": 5,
+            "wrong_field": 12,
+            "wrong_time": 15
+          },
+          "count": {
+            "correct": 17,
+            "wrong_field": 31
+          },
+          "current": {
+            "correct": 248,
+            "current_rival": 8,
+            "old_rival": 16,
+            "wrong_field": 58,
+            "wrong_time": 54
+          },
+          "original": {
+            "correct": 12,
+            "current_rival": 2,
+            "old_rival": 6,
+            "wrong_field": 14,
+            "wrong_time": 62
+          },
+          "untouched": {
+            "correct": 38,
+            "current_rival": 39,
+            "old_rival": 8,
+            "wrong_field": 11
+          }
+        },
+        "eight": 28,
+        "families": 48,
+        "four_fixed_order": 57,
+        "order_pairs": 122,
+        "query_pairs": 120,
+        "target_first_hits": 125,
+        "target_last_hits": 123
+      },
+      "rank_predictions": "4c01260b6507aa8361e5747deb75c970aa46556ee3611300b0125e069a7fe3d9",
+      "rank_splits": {
+        "familiar": {
+          "assignment_pairs": 64,
+          "by_task": {
+            "before": {
+              "correct": 26,
+              "current_rival": 6
+            },
+            "changed": {
+              "correct": 32
+            },
+            "count": {
+              "correct": 4,
+              "wrong_field": 12
+            },
+            "current": {
+              "correct": 128
+            },
+            "original": {
+              "wrong_time": 32
+            },
+            "untouched": {
+              "correct": 18,
+              "current_rival": 13,
+              "old_rival": 1
+            }
+          },
+          "eight": 16,
+          "families": 16,
+          "four_fixed_order": 32,
+          "order_pairs": 64,
+          "query_pairs": 64,
+          "target_first_hits": 64,
+          "target_last_hits": 64
+        },
+        "long": {
+          "assignment_pairs": 56,
+          "by_task": {
+            "before": {
+              "correct": 18,
+              "current_rival": 14
+            },
+            "changed": {
+              "correct": 32
+            },
+            "count": {
+              "correct": 9,
+              "wrong_field": 7
+            },
+            "current": {
+              "correct": 120,
+              "current_rival": 8
+            },
+            "original": {
+              "current_rival": 2,
+              "wrong_time": 30
+            },
+            "untouched": {
+              "correct": 5,
+              "current_rival": 26,
+              "old_rival": 1
+            }
+          },
+          "eight": 12,
+          "families": 16,
+          "four_fixed_order": 25,
+          "order_pairs": 58,
+          "query_pairs": 56,
+          "target_first_hits": 61,
+          "target_last_hits": 59
+        },
+        "transfer": {
+          "assignment_pairs": 0,
+          "by_task": {
+            "before": {
+              "correct": 16,
+              "current_rival": 4,
+              "wrong_field": 12
+            },
+            "changed": {
+              "current_rival": 5,
+              "wrong_field": 12,
+              "wrong_time": 15
+            },
+            "count": {
+              "correct": 4,
+              "wrong_field": 12
+            },
+            "current": {
+              "old_rival": 16,
+              "wrong_field": 58,
+              "wrong_time": 54
+            },
+            "original": {
+              "correct": 12,
+              "old_rival": 6,
+              "wrong_field": 14
+            },
+            "untouched": {
+              "correct": 15,
+              "old_rival": 6,
+              "wrong_field": 11
+            }
+          },
+          "eight": 0,
+          "families": 16,
+          "four_fixed_order": 0,
+          "order_pairs": 0,
+          "query_pairs": 0,
+          "target_first_hits": 0,
+          "target_last_hits": 0
+        }
+      },
+      "steps": 1176,
+      "transfer_gold_anywhere": 17,
+      "transfer_gold_only_stated_value": 11,
+      "two_choice": {
+        "all": {
+          "all_eight": 28,
+          "both_correct": 125,
+          "both_reversed": 5,
+          "families": 48,
+          "identical_free_text": 26,
+          "pairs": 192,
+          "pairs_with_tie": 0,
+          "questions": 384,
+          "same_value": 62,
+          "ties": 0,
+          "wins": 312
+        },
+        "familiar": {
+          "all_eight": 16,
+          "both_correct": 64,
+          "both_reversed": 0,
+          "families": 16,
+          "identical_free_text": 0,
+          "pairs": 64,
+          "pairs_with_tie": 0,
+          "questions": 128,
+          "same_value": 0,
+          "ties": 0,
+          "wins": 128
+        },
+        "long": {
+          "all_eight": 12,
+          "both_correct": 56,
+          "both_reversed": 0,
+          "families": 16,
+          "identical_free_text": 0,
+          "pairs": 64,
+          "pairs_with_tie": 0,
+          "questions": 128,
+          "same_value": 8,
+          "ties": 0,
+          "wins": 120
+        },
+        "transfer": {
+          "all_eight": 0,
+          "both_correct": 5,
+          "both_reversed": 5,
+          "families": 16,
+          "identical_free_text": 26,
+          "pairs": 64,
+          "pairs_with_tie": 0,
+          "questions": 128,
+          "same_value": 54,
+          "ties": 0,
+          "wins": 64
+        }
+      }
+    },
+    "rec_switch_2": {
+      "free": {
+        "assignment_pairs": 117,
+        "by_task": {
+          "before": {
+            "correct": 45,
+            "current_rival": 24,
+            "review": 22,
+            "wrong_field": 2,
+            "wrong_owner": 3
+          },
+          "changed": {
+            "absent": 1,
+            "correct": 63,
+            "multiple": 5,
+            "review": 19,
+            "wrong_field": 7,
+            "wrong_owner": 1
+          },
+          "count": {
+            "absent": 10,
+            "correct": 22,
+            "review": 2,
+            "wrong_field": 14
+          },
+          "current": {
+            "absent": 4,
+            "correct": 245,
+            "current_rival": 7,
+            "multiple": 23,
+            "old_rival": 4,
+            "review": 51,
+            "wrong_field": 38,
+            "wrong_owner": 7,
+            "wrong_time": 5
+          },
+          "original": {
+            "correct": 1,
+            "current_rival": 1,
+            "multiple": 2,
+            "old_rival": 1,
+            "review": 49,
+            "wrong_owner": 11,
+            "wrong_time": 31
+          },
+          "untouched": {
+            "absent": 1,
+            "correct": 19,
+            "current_rival": 43,
+            "multiple": 4,
+            "old_rival": 1,
+            "review": 18,
+            "wrong_field": 7,
+            "wrong_owner": 3
+          }
+        },
+        "eight": 26,
+        "families": 48,
+        "four_fixed_order": 56,
+        "order_pairs": 120,
+        "query_pairs": 117,
+        "target_first_hits": 121,
+        "target_last_hits": 124
+      },
+      "free_predictions": "f1cc577e0ef1e5ecaf07a4edf2fd688d546de96f26fec939f1023e94c4ef8bb6",
+      "free_splits": {
+        "familiar": {
+          "assignment_pairs": 63,
+          "by_task": {
+            "before": {
+              "correct": 26,
+              "current_rival": 6
+            },
+            "changed": {
+              "correct": 32
+            },
+            "count": {
+              "absent": 3,
+              "correct": 7,
+              "wrong_field": 6
+            },
+            "current": {
+              "correct": 127,
+              "current_rival": 1
+            },
+            "original": {
+              "review": 12,
+              "wrong_owner": 3,
+              "wrong_time": 17
+            },
+            "untouched": {
+              "correct": 15,
+              "current_rival": 17
+            }
+          },
+          "eight": 15,
+          "families": 16,
+          "four_fixed_order": 31,
+          "order_pairs": 63,
+          "query_pairs": 63,
+          "target_first_hits": 63,
+          "target_last_hits": 64
+        },
+        "long": {
+          "assignment_pairs": 54,
+          "by_task": {
+            "before": {
+              "correct": 16,
+              "current_rival": 16
+            },
+            "changed": {
+              "absent": 1,
+              "correct": 31
+            },
+            "count": {
+              "absent": 3,
+              "correct": 11,
+              "review": 2
+            },
+            "current": {
+              "absent": 4,
+              "correct": 118,
+              "current_rival": 6
+            },
+            "original": {
+              "current_rival": 1,
+              "review": 14,
+              "wrong_owner": 3,
+              "wrong_time": 14
+            },
+            "untouched": {
+              "absent": 1,
+              "correct": 4,
+              "current_rival": 26,
+              "old_rival": 1
+            }
+          },
+          "eight": 11,
+          "families": 16,
+          "four_fixed_order": 25,
+          "order_pairs": 57,
+          "query_pairs": 54,
+          "target_first_hits": 58,
+          "target_last_hits": 60
+        },
+        "transfer": {
+          "assignment_pairs": 0,
+          "by_task": {
+            "before": {
+              "correct": 3,
+              "current_rival": 2,
+              "review": 22,
+              "wrong_field": 2,
+              "wrong_owner": 3
+            },
+            "changed": {
+              "multiple": 5,
+              "review": 19,
+              "wrong_field": 7,
+              "wrong_owner": 1
+            },
+            "count": {
+              "absent": 4,
+              "correct": 4,
+              "wrong_field": 8
+            },
+            "current": {
+              "multiple": 23,
+              "old_rival": 4,
+              "review": 51,
+              "wrong_field": 38,
+              "wrong_owner": 7,
+              "wrong_time": 5
+            },
+            "original": {
+              "correct": 1,
+              "multiple": 2,
+              "old_rival": 1,
+              "review": 23,
+              "wrong_owner": 5
+            },
+            "untouched": {
+              "multiple": 4,
+              "review": 18,
+              "wrong_field": 7,
+              "wrong_owner": 3
+            }
+          },
+          "eight": 0,
+          "families": 16,
+          "four_fixed_order": 0,
+          "order_pairs": 0,
+          "query_pairs": 0,
+          "target_first_hits": 0,
+          "target_last_hits": 0
+        }
+      },
+      "hashes": {
+        "events.jsonl": "4d122e8562b0dff6157054e6c138e8cd4d76e0d2a1c3cc9f5847a8618901f726",
+        "rec_switch_2.gguf": "b1a1eb3aeed86c36f13abacf194acf45bf5b95397fa6c6edd177e827c7ba02ff",
+        "rec_switch_2.safetensors": "2330c6d946e3867b3305f7fe9ca9bbdeb94fe526b1f93b78bca0d18acb8b3265",
+        "rec_switch_2_spec.json": "b86cab08c5e79ed79f912ff80be323291d5fe09dde40781b5ab3948daf819df8",
+        "result.json": "b3c91f197f55547bd494d1bd899f6fa88a86e1fd06520b523989fd8bc1863259"
+      },
+      "rank": {
+        "assignment_pairs": 120,
+        "by_task": {
+          "before": {
+            "correct": 55,
+            "current_rival": 26,
+            "wrong_field": 15
+          },
+          "changed": {
+            "correct": 64,
+            "current_rival": 4,
+            "wrong_field": 16,
+            "wrong_time": 12
+          },
+          "count": {
+            "correct": 21,
+            "wrong_field": 27
+          },
+          "current": {
+            "correct": 249,
+            "current_rival": 9,
+            "old_rival": 12,
+            "wrong_field": 88,
+            "wrong_time": 26
+          },
+          "original": {
+            "correct": 6,
+            "current_rival": 3,
+            "old_rival": 2,
+            "wrong_field": 24,
+            "wrong_time": 61
+          },
+          "untouched": {
+            "correct": 30,
+            "current_rival": 44,
+            "old_rival": 5,
+            "wrong_field": 17
+          }
+        },
+        "eight": 26,
+        "families": 48,
+        "four_fixed_order": 57,
+        "order_pairs": 121,
+        "query_pairs": 120,
+        "target_first_hits": 122,
+        "target_last_hits": 127
+      },
+      "rank_predictions": "b68b72116e89692379bb392c0828e9eaebfe3be21fb97add5257b3d1fa727352",
+      "rank_splits": {
+        "familiar": {
+          "assignment_pairs": 63,
+          "by_task": {
+            "before": {
+              "correct": 26,
+              "current_rival": 6
+            },
+            "changed": {
+              "correct": 32
+            },
+            "count": {
+              "correct": 8,
+              "wrong_field": 8
+            },
+            "current": {
+              "correct": 127,
+              "current_rival": 1
+            },
+            "original": {
+              "wrong_time": 32
+            },
+            "untouched": {
+              "correct": 15,
+              "current_rival": 17
+            }
+          },
+          "eight": 15,
+          "families": 16,
+          "four_fixed_order": 31,
+          "order_pairs": 63,
+          "query_pairs": 63,
+          "target_first_hits": 63,
+          "target_last_hits": 64
+        },
+        "long": {
+          "assignment_pairs": 57,
+          "by_task": {
+            "before": {
+              "correct": 16,
+              "current_rival": 16
+            },
+            "changed": {
+              "correct": 32
+            },
+            "count": {
+              "correct": 9,
+              "wrong_field": 7
+            },
+            "current": {
+              "correct": 121,
+              "current_rival": 7
+            },
+            "original": {
+              "current_rival": 3,
+              "wrong_time": 29
+            },
+            "untouched": {
+              "correct": 4,
+              "current_rival": 27,
+              "old_rival": 1
+            }
+          },
+          "eight": 11,
+          "families": 16,
+          "four_fixed_order": 26,
+          "order_pairs": 58,
+          "query_pairs": 57,
+          "target_first_hits": 59,
+          "target_last_hits": 62
+        },
+        "transfer": {
+          "assignment_pairs": 0,
+          "by_task": {
+            "before": {
+              "correct": 13,
+              "current_rival": 4,
+              "wrong_field": 15
+            },
+            "changed": {
+              "current_rival": 4,
+              "wrong_field": 16,
+              "wrong_time": 12
+            },
+            "count": {
+              "correct": 4,
+              "wrong_field": 12
+            },
+            "current": {
+              "correct": 1,
+              "current_rival": 1,
+              "old_rival": 12,
+              "wrong_field": 88,
+              "wrong_time": 26
+            },
+            "original": {
+              "correct": 6,
+              "old_rival": 2,
+              "wrong_field": 24
+            },
+            "untouched": {
+              "correct": 11,
+              "old_rival": 4,
+              "wrong_field": 17
+            }
+          },
+          "eight": 0,
+          "families": 16,
+          "four_fixed_order": 0,
+          "order_pairs": 0,
+          "query_pairs": 0,
+          "target_first_hits": 0,
+          "target_last_hits": 1
+        }
+      },
+      "steps": 1176,
+      "transfer_gold_anywhere": 24,
+      "transfer_gold_only_stated_value": 13,
+      "two_choice": {
+        "all": {
+          "all_eight": 26,
+          "both_correct": 125,
+          "both_reversed": 2,
+          "families": 48,
+          "identical_free_text": 28,
+          "pairs": 192,
+          "pairs_with_tie": 0,
+          "questions": 384,
+          "same_value": 65,
+          "ties": 0,
+          "wins": 315
+        },
+        "familiar": {
+          "all_eight": 15,
+          "both_correct": 63,
+          "both_reversed": 0,
+          "families": 16,
+          "identical_free_text": 0,
+          "pairs": 64,
+          "pairs_with_tie": 0,
+          "questions": 128,
+          "same_value": 1,
+          "ties": 0,
+          "wins": 127
+        },
+        "long": {
+          "all_eight": 11,
+          "both_correct": 57,
+          "both_reversed": 0,
+          "families": 16,
+          "identical_free_text": 0,
+          "pairs": 64,
+          "pairs_with_tie": 0,
+          "questions": 128,
+          "same_value": 7,
+          "ties": 0,
+          "wins": 121
+        },
+        "transfer": {
+          "all_eight": 0,
+          "both_correct": 5,
+          "both_reversed": 2,
+          "families": 16,
+          "identical_free_text": 28,
+          "pairs": 64,
+          "pairs_with_tie": 0,
+          "questions": 128,
+          "same_value": 57,
+          "ties": 0,
+          "wins": 67
+        }
+      }
+    }
+  },
+  "panel": "eaf7722ca4b52bc8a4bceb720e3bf05b805a1d73edcd103739bb487d613eb3c3",
+  "switch_vs_repeat": {
+    "1": {
+      "bootstrap": {
+        "blocks": 12,
+        "caveat": "Resamples rotation blocks within split. Small synthetic panel, no training-seed uncertainty.",
+        "descriptive_percentiles": [
+          0.0,
+          0.0625
+        ],
+        "families": 48,
+        "right_minus_left": 0.020833333333333332
+      },
+      "families": {
+        "hit_to_hit": 26,
+        "miss_to_hit": 1,
+        "miss_to_miss": 21
+      },
+      "questions_gained": 4,
+      "questions_lost": 5
+    },
+    "2": {
+      "bootstrap": {
+        "blocks": 12,
+        "caveat": "Resamples rotation blocks within split. Small synthetic panel, no training-seed uncertainty.",
+        "descriptive_percentiles": [
+          -0.041666666666666664,
+          0.08333333333333333
+        ],
+        "families": 48,
+        "right_minus_left": 0.020833333333333332
+      },
+      "families": {
+        "hit_to_hit": 24,
+        "hit_to_miss": 1,
+        "miss_to_hit": 2,
+        "miss_to_miss": 21
+      },
+      "questions_gained": 3,
+      "questions_lost": 5
+    }
+  }
+}

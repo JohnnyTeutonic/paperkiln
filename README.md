@@ -58,6 +58,11 @@ from judged and rule-scored results; comparisons only within one protocol; and t
 baselines, the 3 November 2026 S-full pilot among them, with the experiments that failed their
 bars.
 
+**[Ember record selection](experiments/ember_record_selection/README.md)** (17 December 2026).
+In a four-checkpoint pilot, rephrasing two updates dropped strict accuracy from 122–126
+to 1–2 correct answers on the same 128 synthetic questions. The experiment includes
+the generator, scoring code and an offline replay of the model responses.
+
 The links above into the research programme point at fixed commits. The registry and the run
 scripts live on research branches, not on master, and a pinned commit shows each cited file as
 it stood when the result was read, however the branch moves on afterwards.
